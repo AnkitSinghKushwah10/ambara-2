@@ -9,6 +9,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://ambara-api.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/Ambara.apk"
   [headers.values]
