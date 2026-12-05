@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambara 2.0</title>
+
+
+<link rel="stylesheet" href="fonts/f.css">
+<style>
+/* VOICE occasion: a heirloom handloom house, hushed and luxurious, now with motion
+   IDEA a woven sari unfolding: zari gold threads, indigo night, rani pink, each piece signed with its weaving town
+   PICTURE full-bleed outdoor photo of an Indian couple in festive handloom, the spaced AMBARA wordmark rising over it
+   COLOUR warm paper #f4f3f0, indigo #14122a, zari gold #c8a96a / #94733a, rani pink #9e2a5b; night indigo #0e0d1a
+   TYPE Italiana display + Jost text + Tiro Devanagari for अम्बर
+   LAYOUT laptop: announce bar, centred wordmark header, photo fills first screen with title in its lower left; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#0e0d1a);--surface:light-dark(#ffffff,#16142a);--ink:light-dark(#17151f,#ece6da);--mut:light-dark(#6b6774,#a39fb3);--line:light-dark(#e0dde3,#2a2740);--deep:#14122a;--deep2:#1d1a38;--gold:light-dark(#94733a,#c8a96a);--zari:#c8a96a;--rani:light-dark(#9e2a5b,#d0628f);--btn:light-dark(#17151f,#c8a96a);--btnink:light-dark(#f4f3f0,#14122a);--fd:"Italiana","Didot","Bodoni 72",Georgia,serif;--fb:"Jost","Futura","Avenir Next",system-ui,sans-serif;--fv:"Tiro Devanagari Hindi","Noto Serif Devanagari",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--fd);font-weight:400;margin:0;line-height:1.08;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,52px)}
+:focus-visible{outline:2px solid var(--zari);outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(44px,6vw,96px);padding-inline:max(5vw,16px)}
+.deva{font-family:var(--fv)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border:0;border-radius:2px;background:var(--btn);color:var(--btnink);font-size:14px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;font-weight:500;will-change:transform}
+.btn.gold{background:var(--zari);color:#14122a}
+.btn.line{background:transparent;border:1px solid currentColor;color:inherit}
+#bar{position:fixed;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--zari),#9e2a5b);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.announce{background:var(--deep);color:var(--zari);font-size:13px;letter-spacing:.08em;text-align:center;padding:8px 16px}
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;height:70px;padding-inline:max(5vw,16px);max-width:1340px;margin-inline:auto}
+.nav{display:flex;gap:24px;flex-wrap:wrap}
+.nav a{font-size:14px;letter-spacing:.1em;text-decoration:none;position:relative;padding:6px 0}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.nav a:hover::after{transform:scaleX(1)}
+.wm{display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
+.wm b{font:400 26px var(--fd);letter-spacing:.42em;margin-right:-.42em}
+.wm small{font:13px var(--fv);color:var(--gold);margin-top:4px}
+.wm sup{position:absolute;font:600 11px var(--fb);letter-spacing:.1em;color:var(--rani);transform:translate(118px,-2px)}
+.icons{display:flex;justify-content:flex-end}
+#bagBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:transparent;font-size:14px;letter-spacing:.08em}
+#bagCount{display:grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--rani);color:#fff;font-size:12px}
+.hero{position:relative;height:min(88svh,900px);min-height:560px;overflow:hidden;background:var(--deep);color:#f4efe4}
+.hero .ph{position:absolute;inset:-6% 0 0;height:112%;will-change:transform}
+.hero .ph img{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,42,.15) 0%,rgba(20,18,42,0) 35%,rgba(20,18,42,.85) 100%)}
+.hero .frame{position:absolute;inset:18px;border:1px solid rgba(200,169,106,.55);z-index:2;pointer-events:none}
+.hero .in{position:absolute;inset:auto 0 0;z-index:3;padding:0 max(5vw,32px) clamp(36px,5vw,64px)}
+.big{font:400 clamp(58px,15vw,220px)/.9 var(--fd);letter-spacing:.12em;display:flex;flex-wrap:wrap;margin:0 0 6px}
+.big span{display:inline-block;will-change:transform}
+.big .v{font:500 clamp(14px,1.6vw,22px) var(--fb);letter-spacing:.2em;color:var(--zari);align-self:flex-start;margin:1.2em 0 0 .4em}
+.tag{font:clamp(26px,3vw,40px)/1.15 var(--fd);margin:0 0 14px}
+.tag em{color:var(--zari);font-style:normal}
+.hrow{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+.hrow p{max-width:470px;margin:0;color:#ddd6c8}
+.hrow .cta{display:flex;gap:12px;flex-wrap:wrap}
+.mq{overflow:hidden;background:var(--deep);color:var(--zari);border-top:1px solid rgba(200,169,106,.3);padding:16px 0;white-space:nowrap}
+.mq div{display:inline-flex;gap:40px;padding-right:40px;font:clamp(20px,2.4vw,28px) var(--fd);will-change:transform}
+.mq i{font-style:normal;color:#d0628f}
+.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.head p{max-width:520px;margin:10px 0 0;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:transparent;font-size:14px;letter-spacing:.06em}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(16px,2vw,28px)}
+.card{position:relative;perspective:1000px}
+.card .tilt{background:var(--surface);transform-style:preserve-3d;will-change:transform;border:1px solid var(--line)}
+.card .img{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--deep2)}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.card .gl{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,236,200,.45),transparent 42%);opacity:0;transition:opacity .4s;mix-blend-mode:soft-light;pointer-events:none}
+.card:hover .gl{opacity:1}
+.card .tg{position:absolute;top:12px;left:12px;padding:3px 10px;background:var(--deep);color:var(--zari);font-size:12px;letter-spacing:.08em}
+.card .add{position:absolute;right:12px;top:12px;width:46px;height:46px;border-radius:50%;border:0;background:var(--zari);color:#14122a;font-size:24px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.card .meta{padding:14px 16px 16px;display:grid;gap:2px}
+.card .town{font-size:13px;color:var(--gold)}
+.card h3{font-size:21px}
+.card .row{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:14px}
+.card .price{color:var(--ink);font-weight:500;white-space:nowrap}
+.card .open{position:absolute;inset:0;border:0;background:transparent}
+.note{font-size:13px;color:var(--mut);margin-top:20px}
+.look{background:var(--deep);color:#f4efe4}
+.look .head p{color:#bdb5cf}
+.reel{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.reel figure{flex:0 0 auto;width:min(78vw,430px);margin:0;scroll-snap-align:start}
+.reel figure.wide{width:min(88vw,760px)}
+.reel .fr{overflow:hidden;height:min(66vh,560px);border:1px solid rgba(200,169,106,.35)}
+.reel img{width:100%;height:100%;object-fit:cover}
+.reel figcaption{display:flex;justify-content:space-between;gap:12px;padding-top:12px}
+.reel figcaption b{font:400 22px var(--fd)}
+.reel figcaption span{color:#bdb5cf}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--zari);background:transparent;color:var(--zari);font-size:20px}
+.atlas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.atlas a{position:relative;display:grid;gap:2px;padding:24px 20px 26px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-decoration:none;overflow:hidden}
+.atlas a:nth-child(3n){border-right:0}
+.atlas b{font:400 clamp(28px,3vw,38px) var(--fd);position:relative}
+.atlas span{color:var(--mut);position:relative}
+.atlas .r{color:var(--gold);font-size:13px;letter-spacing:.06em}
+.atlas .fill{position:absolute;inset:0;background:var(--deep);transform:scaleY(0);transform-origin:bottom}
+.atlas a:hover b,.atlas a:hover span,.atlas a:focus-visible b,.atlas a:focus-visible span{color:#f4efe4}
+.atlas a:hover .r{color:var(--zari)}
+.story{background:linear-gradient(160deg,#14122a 0%,#2a1838 55%,#5e1a3f 100%);color:#f4efe4;position:relative;overflow:hidden}
+.story .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.story p{color:#ddd6c8;max-width:560px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.facts div{border-top:1px solid var(--zari);padding-top:10px;font-size:14px;color:#cfc6b8}
+.facts b{display:block;font:400 clamp(34px,4vw,50px) var(--fd);color:var(--zari)}
+.arch{border-radius:300px 300px 0 0;overflow:hidden;aspect-ratio:4/5;border:1px solid rgba(200,169,106,.5);padding:10px}
+.arch img{width:100%;height:100%;object-fit:cover;border-radius:290px 290px 0 0}
+.mandala{position:absolute;right:-140px;top:-140px;width:480px;height:480px;opacity:.18;pointer-events:none}
+.promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.promise div{border-top:1px solid var(--gold);padding-top:14px}
+.promise b{display:block;font:400 24px var(--fd);margin-bottom:6px}
+.promise span{color:var(--mut);font-size:15px}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{font-size:16px;min-height:50px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:var(--surface);flex:1 1 220px}
+#joinMsg{flex-basis:100%;margin:4px 0 0;color:var(--gold);min-height:1.5em}
+footer{background:var(--deep);color:#ddd6c8}
+footer .wrap.g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+footer h4{margin:0 0 10px;font-weight:500;color:var(--zari);font-size:14px;letter-spacing:.1em}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:#bdb5cf}
+footer .wm b{color:#f4efe4}
+.huge{font:400 clamp(56px,15vw,220px)/.9 var(--fd);letter-spacing:.12em;color:var(--zari);margin-top:44px;opacity:.9}
+.credits{font-size:13px;color:#9f97b4;margin-top:20px}
+.credits a{color:#bdb5cf}
+.veil{position:fixed;inset:0;background:rgba(10,9,22,.6);z-index:70;opacity:0;pointer-events:none}
+.veil.on{pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:80;display:flex;flex-direction:column;transform:translateX(105%)}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer h3{font-size:28px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:18px}
+#bagList{flex:1;overflow:auto;padding:12px 20px;display:grid;align-content:start;gap:14px}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center}
+.li img{width:72px;height:90px;object-fit:cover}
+.li small{color:var(--mut)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent}
+.drawer .foot{padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:12px}
+.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:500}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.sheet{position:fixed;z-index:90;left:50%;top:50%;width:min(960px,94vw);max-height:92vh;overflow:auto;background:var(--bg);display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);translate:-50% -50%;border:1px solid var(--line)}
+.sheet.on{display:grid}
+.sheet .pimg{min-height:460px;overflow:hidden}
+.sheet .pimg img{width:100%;height:100%;object-fit:cover}
+.sheet .body{padding:28px;display:grid;align-content:start;gap:12px}
+.sheet .x{justify-self:end}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:15px}
+.sheet dt{color:var(--mut)}
+.sheet dd{margin:0}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:48px;height:46px;border:1px solid var(--line);border-radius:2px;background:transparent}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fly{position:fixed;z-index:100;object-fit:cover;pointer-events:none}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid var(--zari);pointer-events:none;z-index:120;display:none}
+@media(hover:hover) and (pointer:fine){#cur{display:block}}
+#pre{position:fixed;inset:0;z-index:300;background:var(--deep);display:none;place-items:center;color:var(--zari)}
+#pre.on{display:grid}
+#pre .pw{font:400 clamp(40px,9vw,120px) var(--fd);letter-spacing:.3em;margin-right:-.3em;display:flex;overflow:hidden}
+#pre .pw span{display:inline-block}
+#pre .ln{position:absolute;left:50%;bottom:28%;width:min(320px,60vw);height:1px;background:var(--zari);translate:-50% 0;transform:scaleX(0);transform-origin:0 50%}
+#pre small{position:absolute;bottom:22%;font:15px var(--fv);color:#d6b97c;opacity:0}
+.hero .ph img{position:absolute;inset:0;opacity:0;object-position:50% 35%}
+.hero .ph img.on{opacity:1}
+.hcount{position:absolute;right:max(5vw,32px);top:40px;z-index:3;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.12em;color:#efe6d4}
+.hcount i{display:block;width:80px;height:1px;background:rgba(255,255,255,.3);position:relative;overflow:hidden}
+.hcount i b{position:absolute;inset:0;background:var(--zari);transform-origin:0 50%;transform:scaleX(0)}
+.mani{background:var(--bg)}
+.mani p{font:400 clamp(30px,4.4vw,60px)/1.18 var(--fd);margin:0 auto;max-width:1100px;text-wrap:balance}
+.mani p span{display:inline-block;margin-right:.24em}
+.mani .sig{display:block;margin-top:22px;font:15px var(--fb);letter-spacing:.1em;color:var(--gold)}
+.card .img::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,190,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform 1s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.card:hover .img::after{transform:translateX(120%)}
+.look{background:var(--deep);color:#f4efe4}
+.look .lh{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding:clamp(44px,6vw,80px) max(5vw,16px) 28px;max-width:1340px;margin-inline:auto}
+.look .lh p{color:#bdb5cf;max-width:460px;margin:10px 0 0}
+.lcount{font:400 clamp(40px,5vw,64px) var(--fd);color:var(--zari);white-space:nowrap}
+.lcount small{font-size:.4em;color:#bdb5cf}
+.track{display:flex;gap:24px;padding:0 max(5vw,16px) clamp(44px,6vw,80px);overflow-x:auto;scroll-snap-type:x mandatory}
+.track figure{flex:0 0 auto;width:min(76vw,420px);margin:0;scroll-snap-align:start}
+.track .fr{overflow:hidden;height:min(62vh,560px);border:1px solid rgba(200,169,106,.35)}
+.track img{width:115%;max-width:none;height:100%;object-fit:cover;will-change:transform}
+.track figcaption{display:flex;justify-content:space-between;gap:12px;padding-top:12px}
+.track figcaption b{font:400 24px var(--fd)}
+.track figcaption span{color:#bdb5cf}
+.lbar{height:1px;background:rgba(200,169,106,.25);margin:0 max(5vw,16px) 28px;display:none}
+.lbar b{display:block;height:100%;background:var(--zari);transform-origin:0 50%;transform:scaleX(0)}
+.pin .pinwrap{height:320vh}
+.pin .sticky{position:sticky;top:70px;height:calc(100svh - 70px);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.pin .track{overflow:visible;scroll-snap-type:none;width:max-content;padding-bottom:28px;will-change:transform}
+.pin .lbar{display:block}
+.pin .arrows{display:none}
+.thread{position:absolute;left:max(2vw,8px);top:0;height:100%;width:40px;pointer-events:none;opacity:.8}
+#curl{position:fixed;left:0;top:0;z-index:121;pointer-events:none;font-size:12px;letter-spacing:.14em;color:#14122a;background:var(--zari);border-radius:99px;padding:6px 12px;translate:-50% -50%;opacity:0;display:none}
+@media(hover:hover) and (pointer:fine){#curl{display:block}}
+.flip{position:fixed;z-index:95;object-fit:cover;pointer-events:none}
+html.lenis,html.lenis body{height:auto}
+.lenis-smooth{scroll-behavior:auto!important}
+#gl,#dust{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dust{z-index:1;pointer-events:none}
+#trail{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:119}
+.w{display:inline-block;white-space:nowrap;perspective:700px}
+.ch{display:inline-block;transform-origin:50% 100%;will-change:transform}
+#pv{position:fixed;left:0;top:0;width:240px;height:300px;margin:-150px 0 0 -120px;object-fit:cover;pointer-events:none;z-index:118;opacity:0;border:1px solid var(--zari);box-shadow:0 30px 60px rgba(10,9,22,.35)}
+#pct{position:absolute;right:max(5vw,24px);bottom:max(5vh,24px);font:400 clamp(48px,8vw,120px) var(--fd);color:var(--zari);font-variant-numeric:tabular-nums}
+#pre .half{position:absolute;left:0;right:0;height:50%;background:var(--deep)}
+#jodi{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--rani) 8%,var(--bg)))}
+.stack{display:grid;gap:0;padding-bottom:10vh}
+.jc{position:sticky;top:calc(96px + var(--i)*18px);height:min(74vh,640px);margin-bottom:12vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--deep);color:#f4efe4;border:1px solid rgba(200,169,106,.45);overflow:hidden;transform-origin:50% 0;box-shadow:0 -20px 50px rgba(10,9,22,.25)}
+.jc .ji{overflow:hidden;position:relative}
+.jc .ji img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.jc .jt{padding:clamp(22px,4vw,52px);display:grid;align-content:center;gap:14px}
+.jc .jn{font:400 clamp(16px,1.6vw,20px) var(--fv);color:var(--zari)}
+.jc h3{font-size:clamp(30px,3.6vw,48px)}
+.jc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;color:#ddd6c8}
+.jc dt{color:var(--zari)}
+.jc dd{margin:0}
+.jc .jp{font-size:22px}
+.jc .jp s{color:#9f97b4;font-size:16px;margin-left:8px}
+@media(max-width:760px){.jc{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) auto;height:min(86vh,760px)}.jc .jt{padding:18px;gap:8px}.jc dl{font-size:14px}}
+@media(max-width:900px){.story .wrap,.join .wrap{grid-template-columns:minmax(0,1fr)}.atlas{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas a:nth-child(3n){border-right:1px solid var(--line)}.atlas a:nth-child(2n){border-right:0}.promise{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap.g{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{grid-template-columns:minmax(0,1fr)}.sheet .pimg{min-height:0;aspect-ratio:4/5;max-height:46vh}.arch{max-width:420px}}
+@media(max-width:600px){.nav{display:none}.top .in{grid-template-columns:auto minmax(0,1fr)}.wm{align-items:flex-start}.wm b{font-size:22px}.wm sup{display:none}.hero{height:calc(100svh - 150px);min-height:520px}.hero .in{padding-bottom:28px}.hrow p{font-size:15px;line-height:1.55}.hero::after{background:linear-gradient(180deg,rgba(20,18,42,.1) 0%,rgba(20,18,42,0) 30%,rgba(20,18,42,.9) 100%)}.hero .frame{inset:10px}.hrow .cta .line{display:none}.facts{grid-template-columns:minmax(0,1fr)}.atlas{grid-template-columns:minmax(0,1fr)}.atlas a{border-right:0!important}.promise{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card img{transition:none}#cur{display:none!important}}
+.app-dl{display:none}@media(max-width:600px){.hrow .cta .app-dl{display:inline-flex;min-height:44px;font-size:12px}}</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="cur"></div><div id="curl">VIEW</div><canvas id="trail" aria-hidden="true"></canvas><img id="pv" alt="" aria-hidden="true">
+<div id="pre" aria-hidden="true"><div class="pw" id="pw"><span>A</span><span>M</span><span>B</span><span>A</span><span>R</span><span>A</span></div><i class="ln" id="pln"></i><b id="pct">0</b><small>अम्बर</small></div>
+<div class="announce">Complimentary insured shipping across India · Exchange within 7 days</div>
+<header class="top">
+  <div class="in">
+    <nav class="nav" aria-label="Main"><a href="#shop" data-f="Women">Women</a><a href="#shop" data-f="Men">Men</a><a href="#shop" data-f="Kids">Kids</a><a href="#shop" data-f="Bridal">Bridal</a><a href="#jodi">Couples</a><a href="Ambara.apk" download>Get the app</a></nav>
+    <a class="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small><sup>2.0</sup></a>
+    <div class="icons"><button id="bagBtn" aria-label="Open bag">Bag <span id="bagCount">0</span></button></div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="ph" id="heroPh"></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="frame"></div>
+  <div class="hcount" aria-hidden="true"><span id="hn">01</span><i><b id="hbar"></b></i><span id="ht">03</span></div>
+  <div class="in">
+    <h1 class="big" id="mark" aria-label="Ambara 2.0"><span>A</span><span>M</span><span>B</span><span>A</span><span>R</span><span>A</span><span class="v">2.0</span></h1>
+    <p class="tag" id="tagline">Woven slowly. <em>Worn forever.</em></p>
+    <div class="hrow" id="hrow">
+      <p>Couture lehengas, heirloom sarees and sherwanis from master weavers across India, each signed with the name of the town that made it.</p>
+      <div class="cta"><a class="btn gold mag" href="#shop" data-f="Bridal">Bridal couture</a><a class="btn line mag" href="#shop" data-f="Sarees">Heirloom sarees</a><a class="btn line mag app-dl" href="Ambara.apk" download>Get the Android app</a></div>
+    </div>
+  </div>
+</section>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+<section class="band mani" id="mani"><p id="maniP">Every Ambara piece begins as a single thread of silk and real zari, and ends as an heirloom. Woven by hand over weeks, worn for generations, and photographed under the open sky where it belongs.<span class="sig">The Ambara atelier</span></p></section>
+
+<section class="band" id="shop">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>The couture edit</h2><p>Bridal lehengas, heirloom silk sarees and groom couture, each made by hand over weeks in India's great weaving towns. Tap a piece to see its weave and town, or press + to add it to your bag.</p></div>
+      <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Demo store with sample prices. Photos are licensed stock images from Pexels, not Ambara customers.</p>
+  </div>
+</section>
+
+<section class="band" id="jodi">
+  <div class="wrap">
+    <div class="head"><div><h2>The Jodi edit</h2><p>A matched pair for every function, from the haldi to the reception, and for every tradition, from Punjab to Tamil Nadu. Each pair ships together in one signature trunk.</p><p class="note" style="margin-top:6px">Couple images are AI-generated campaign visuals.</p></div></div>
+    <div class="stack" id="stack"></div>
+  </div>
+</section>
+
+<section class="look" id="look">
+  <div class="pinwrap" id="pinwrap"><div class="sticky">
+    <div class="lh"><div><h2>The couture lookbook</h2><p>Sangeet nights, temple courtyards and the baraat. Keep scrolling to walk through the season.</p></div><div style="display:flex;gap:24px;align-items:end"><div class="lcount" id="lcount">01<small> / 06</small></div><div class="arrows"><button id="prev" aria-label="Previous look">←</button><button id="next" aria-label="Next look">→</button></div></div></div>
+    <div class="track" id="reel" tabindex="0" aria-label="Lookbook"></div>
+    <div class="lbar"><b id="lbar"></b></div>
+  </div></div>
+</section>
+
+<section class="band" id="atlas">
+  <div class="wrap">
+    <div class="head"><div><h2>Six towns, six weaves</h2><p>Every Ambara piece carries the name of the place it was woven. Choose a town to see its pieces.</p></div></div>
+    <div class="atlas" id="atlasGrid"></div>
+  </div>
+</section>
+
+<section class="band story" id="story">
+  <svg class="thread" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true"><path id="thr" d="M20 0 C 36 120, 4 220, 20 340 S 36 560, 20 680 S 4 880, 20 1000" fill="none" stroke="#c8a96a" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="mandala" id="mandala" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#c8a96a" stroke-width=".6" id="mg"></g></svg>
+  <div class="wrap">
+    <div>
+      <h2>The Chanderi promise</h2>
+      <p>In the small town of Chanderi, weavers have worked silk and fine cotton together for centuries. The result is a fabric so sheer it seems to float, lit with tiny gold buti woven by hand.</p>
+      <p>Ambara 2.0 keeps that slowness and adds a new way to see it: every piece photographed in the open, the way it will actually be worn.</p>
+      <div class="facts"><div><b>100%</b>handwoven</div><div><b>9 weeks</b>average on the loom</div><div><b>6</b>weaving towns</div></div>
+    </div>
+    <div class="arch"><img src="img/ai/bengali.jpg" alt="A Bengali bride in a red Banarasi saree with her groom" style="object-position:30% 30%"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap promise">
+    <div><b>Handwoven, always</b><span>Every piece is made on a handloom and comes with an authenticity card.</span></div>
+    <div><b>Insured shipping</b><span>Complimentary, fully insured delivery across India in a signature box.</span></div>
+    <div><b>Easy exchange</b><span>Exchange within 7 days of delivery. Custom-fit pieces are final sale.</span></div>
+    <div><b>Personal styling</b><span>Talk to a stylist on WhatsApp before you buy.</span></div>
+  </div>
+</section>
+
+<section class="band join" id="join" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div><h2>Join the Ambara circle</h2><p style="color:var(--mut);max-width:460px">First look at every festive drop, early access to bridal appointments and notes from the looms.</p></div>
+    <form id="joinForm" novalidate>
+      <label for="email" style="position:absolute;left:-9999px">Email</label>
+      <input id="email" type="email" placeholder="Your email for new collections" autocomplete="email">
+      <button class="btn mag" type="submit">Join</button>
+      <p id="joinMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap g">
+    <div><a class="wm" href="#top" style="align-items:flex-start"><b>AMBARA</b><small>अम्बर</small></a><p style="max-width:320px">Handwoven heirlooms from India's great weaving towns, made slowly by master artisans.</p><a class="btn gold" href="Ambara.apk" download style="margin-top:18px">Download Android app</a><p style="font-size:13px;opacity:.7;margin-top:10px">Free APK, about 11 MB. Allow installs from your browser when Android asks.</p></div>
+    <div><h4>Shop</h4><ul><li>Sarees</li><li>Lehengas</li><li>Kurta sets</li><li>Men</li><li>Kids</li></ul></div>
+    <div><h4>Help</h4><ul><li>Shipping</li><li>Returns and exchange</li><li>Track your order</li><li>Size guide</li></ul></div>
+    <div><h4>Contact</h4><ul><li>care@ambara.example</li><li>+91 555 010 2026</li><li>WhatsApp styling</li></ul></div>
+  </div>
+  <div class="wrap"><div class="huge" aria-hidden="true">AMBARA</div><p class="credits" id="credits"></p></div>
+</footer>
+
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" aria-label="Bag">
+  <header><h3>Your bag</h3><button class="x" id="closeBag" aria-label="Close bag">✕</button></header>
+  <div id="bagList" data-lenis-prevent></div>
+  <div class="foot"><div class="sum"><span>Subtotal</span><span id="sub">₹0</span></div><button class="btn" id="checkout">Checkout</button><small id="coMsg" style="color:var(--mut)"></small></div>
+</aside>
+<div class="sheet" id="sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="sName">
+  <div class="pimg"><img id="sImg" src="" alt=""></div>
+  <div class="body">
+    <button class="x" id="closeSheet" aria-label="Close">✕</button>
+    <span id="sTown" style="color:var(--gold)"></span>
+    <h2 id="sName" style="font-size:clamp(30px,4vw,42px)"></h2>
+    <div id="sPrice" style="font-size:22px"></div>
+    <p id="sDesc" style="margin:0;color:var(--mut)"></p>
+    <dl id="sFacts"></dl>
+    <div><b style="font-weight:500">Size</b><div class="sizes" id="sizes" style="margin-top:8px"></div></div>
+    <button class="btn" id="sAdd">Add to bag</button>
+  </div>
+</div>
+
+<script src="vendor/motion.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script>
+{
+const P=[
+ {id:'gulnaar',n:'Gulnaar Kundan Bridal Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Silk velvet with zardozi and kundan',p:380000,w:16,t:'Bridal couture',b:1,d:'Our signature bridal piece. Crimson silk velvet worked in zardozi, with a veil-weight organza dupatta that flies when you move.'},
+ {id:'n1',n:'Basant Mirror-work Lehenga',c:'Lehengas',town:'Jaipur, Rajasthan',fab:'Raw silk with gota and mirror work',p:245000,w:12,t:'New',d:'Marigold raw silk alive with hand-set mirrors and gota patti, made for haldi mornings in the haveli.'},
+ {id:'l2',n:'Rani Zardozi Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Silk with zardozi',p:295000,w:14,t:'Bridal couture',b:1,d:'Red and gold zardozi lehenga with a cathedral-length dupatta that trails down palace steps.'},
+ {id:'n2',n:'Sitara Ombre Sequin Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Georgette with hand-set sequins',p:165000,w:9,t:'',d:'Pastel ombre georgette covered in hand-set sequins that move like starlight at the sangeet.'},
+ {id:'l1',n:'Chandni Net Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Net with silver mukaish',p:118000,w:8,t:'',d:'Sage net lehenga with silver mukaish and a sheer dupatta, for moonlit evenings.'},
+ {id:'n12',n:'Meenakshi Kanjeevaram Saree',c:'Sarees',town:'Kanchipuram, Tamil Nadu',fab:'Pure mulberry silk with real zari',p:184000,w:12,t:'Heirloom',b:1,d:'Rust and gold mulberry silk with temple borders joined by hand in the korvai technique.'},
+ {id:'s5',n:'Rajkumari Banarasi Katan Saree',c:'Sarees',town:'Banaras, Uttar Pradesh',fab:'Pure katan silk with real zari',p:128000,w:10,t:'Bestseller',b:1,d:'Deep maroon katan silk with gold temple borders, the kind of saree that is handed down.'},
+ {id:'s3',n:'Panna Paithani Saree',c:'Sarees',town:'Paithan, Maharashtra',fab:'Pure silk, tapestry-woven pallu',p:96000,w:10,t:'',d:'Emerald silk with a tapestry-woven gold pallu that glows in evening light.'},
+ {id:'s2',n:'Haveli Handloom Silk Saree',c:'Sarees',town:'Banaras, Uttar Pradesh',fab:'Handloom silk',p:42000,w:5,t:'',d:'Maroon handloom silk with a quiet woven texture, as at home in a heritage walk as at a dinner.'},
+ {id:'s1',n:'Gulabi Chanderi Silk Saree',c:'Sarees',town:'Chanderi, Madhya Pradesh',fab:'Chanderi silk with zari border',p:38500,w:4,t:'New',d:'Rani pink Chanderi silk with a woven gold border, light enough for a long day of celebrations.'},
+ {id:'k2',n:'Zoya Chikankari Anarkali',c:'Kurta sets',town:'Lucknow, Uttar Pradesh',fab:'Georgette and net with chikankari',p:68000,w:10,t:'',d:'Ivory Anarkali with fine hand chikankari and a flared net skirt that moves beautifully.'},
+ {id:'m3',n:'Shahzada Silk Sherwani',c:'Men',town:'Banaras, Uttar Pradesh',fab:'Silk jacquard',p:185000,w:10,t:'Groom couture',b:1,d:'Ivory silk sherwani for the groom, styled with a red and gold dupatta and safa.'},
+ {id:'m5',n:'Rajputana Bandhgala Sherwani',c:'Men',town:'Jodhpur, Rajasthan',fab:'Raw silk',p:145000,w:8,t:'Groom couture',b:1,d:'A regal ivory bandhgala sherwani, cut close and fully lined, made for the baraat.'},
+ {id:'n6',n:'Jahanara Velvet Bandhgala',c:'Men',town:'Lucknow, Uttar Pradesh',fab:'Silk velvet with zardozi',p:96000,w:7,t:'New',d:'Plum silk velvet bandhgala with tonal zardozi, worn over an ivory kurta and churidar.'},
+ {id:'n15',n:'Ivory Raw-silk Bandhgala',c:'Men',town:'Jaipur, Rajasthan',fab:'Raw silk',p:58000,w:5,t:'',d:'Clean ivory raw-silk bandhgala with a red pocket square. The reception look, perfected.'},
+ {id:'kd1',n:'Little Rani Banarasi Pavadai',c:'Kids',town:'Banaras, Uttar Pradesh',fab:'Banarasi silk with zari',p:16500,w:4,t:'New',d:'Red and gold silk blouse with puff sleeves over a green Banarasi pavadai. Made for temple visits and twirling.'},
+ {id:'kd5',n:'Gulabi Gota Lehenga Choli',c:'Kids',town:'Jaipur, Rajasthan',fab:'Silk with gota and zari',p:14900,w:3,t:'Festive',d:'Hot pink lehenga with a gold embroidered choli and orange border, light enough to dance in all evening.'},
+ {id:'kd2',n:'Mayil Pattu Pavadai',c:'Kids',town:'Kanchipuram, Tamil Nadu',fab:'Pure silk with peacock border',p:12800,w:3,t:'',d:'Ivory silk skirt with a woven peacock border and a checked silk blouse, a classic for Onam and Pongal.'},
+ {id:'kd9',n:'Little Kanha Festive Set',c:'Kids',town:'Mathura, Uttar Pradesh',fab:'Silk dhoti with zari sash',p:6900,w:2,t:'Janmashtami',d:'Yellow silk kurta, red silk dhoti, gold sash, pearl malas and a peacock-feather crown for your little Krishna.'}
+];
+const LOOKS=[{f:'pheras',n:'The pheras',s:'Look 01'},{f:'sangeet',n:'Sangeet night',s:'Look 02'},{f:'n1',n:'Haveli light',s:'Look 03'},{f:'south',n:'Temple muhurtham',s:'Look 04'},{f:'gulnaar',n:'The bride',s:'Look 05'},{f:'reception',n:'Reception',s:'Look 06'},{f:'kd5',n:'Little celebrations',s:'Look 07'}];
+const ATLAS=[{n:'Chanderi',r:'Madhya Pradesh',w:'Sheer silk-cotton, gold buti'},{n:'Maheshwar',r:'Madhya Pradesh',w:'Checks and reversible borders'},{n:'Banaras',r:'Uttar Pradesh',w:'Katan silk brocade, real zari'},{n:'Kanchipuram',r:'Tamil Nadu',w:'Mulberry silk, temple borders'},{n:'Paithan',r:'Maharashtra',w:'Tapestry-woven peacock pallus'},{n:'Lucknow',r:'Uttar Pradesh',w:'Chikankari, zardozi and mukaish'}];
+const JODI=[
+ {id:'j1',f:'pheras',n:'The Phera Pair',dv:'फेरे · North India',town:'Lucknow and Banaras',her:'Crimson velvet bridal lehenga in heavy gold zardozi, net dupatta',him:'Ivory and gold brocade sherwani, red safa, pearl mala',p:545000,a:'A bride in a crimson zardozi lehenga and a groom in an ivory sherwani in a palace courtyard',d:'The wedding itself. Crimson and ivory, hand-embroidered over sixteen weeks.'},
+ {id:'j2',f:'haldi',n:'The Haldi Pair',dv:'हल्दी · Rajasthan',town:'Jaipur, Rajasthan',her:'Marigold silk lehenga with gota patti and mirror work',him:'Ivory chikankari kurta with a yellow silk dupatta',p:185000,a:'A couple in marigold yellow outfits in a haveli courtyard with marigold garlands',d:'Sunshine yellow for the haldi morning, light enough to laugh and dance in.'},
+ {id:'j3',f:'mehendi',n:'The Mehendi Pair',dv:'मेहंदी · Gujarat',town:'Kutch, Gujarat',her:'Emerald and fuchsia silk lehenga with mirror work',him:'Sage embroidered kurta with a bandhani silk stole',p:220000,a:'A couple in emerald and fuchsia mehendi outfits in a floral garden',d:'Jewel tones and mirror work that sparkle with every hand you hold up.'},
+ {id:'j4',f:'sangeet',n:'The Sangeet Pair',dv:'ਸੰਗੀਤ · Punjab',town:'Amritsar and Lucknow',her:'Wine sequinned lehenga with a phulkari dupatta',him:'Black velvet bandhgala in gold zardozi, rust silk turban',p:340000,a:'A Punjabi couple dancing in a sequinned lehenga and velvet bandhgala at night',d:'Made for the dance floor: sequins that catch every light and phulkari that flies.'},
+ {id:'j5',f:'south',n:'The Kalyanam Pair',dv:'திருமணம் · Tamil Nadu',town:'Kanchipuram, Tamil Nadu',her:'Magenta and gold Kanjeevaram silk saree with temple border',him:'Ivory silk veshti and angavastram with gold zari',p:295000,a:'A South Indian couple in a Kanjeevaram saree and silk veshti at a temple',d:'Pure mulberry silk and real zari for the muhurtham.'},
+ {id:'j6',f:'bengali',n:'The Biye Pair',dv:'বিয়ে · Bengal',town:'Banaras and Murshidabad',her:'Red Banarasi silk saree with gold zari',him:'Ivory silk dhoti and gold-embroidered panjabi',p:260000,a:'A Bengali couple in a red Banarasi saree, shola crown and topor in a heritage mansion',d:'Red and gold Banarasi, finished for the shubho drishti.'},
+ {id:'j7',f:'marathi',n:'The Lagna Pair',dv:'लग्न · Maharashtra',town:'Paithan and Yeola',her:'Peacock green Paithani nauvari silk saree',him:'Ivory silk kurta and dhoti, saffron pheta, Paithani stole',p:240000,a:'A Marathi couple in a Paithani nauvari saree and saffron pheta on fort steps',d:'Peacock Paithani woven on the loom for months, matched down to his stole.'},
+ {id:'j8',f:'reception',n:'The Reception Pair',dv:'रिसेप्शन · Night',town:'Lucknow, Uttar Pradesh',her:'Champagne saree gown in crystal and pearl hand embellishment',him:'Midnight velvet sherwani with tonal embroidery',p:380000,a:'A couple in a champagne embellished saree gown and black velvet sherwani on a palace terrace at night',d:'Champagne and midnight for the last, most glamorous night.'}
+];
+const HERO=[{f:'hero1',c:.6,a:'A bride in a crimson zardozi lehenga and a groom in an ivory sherwani walking through a palace hall'},{f:'hero2',c:.73,a:'A woman in an emerald lehenga with a flying dupatta on a lakeside palace terrace'},{f:'hero3',c:.84,a:'A bride in a pink Banarasi silk saree on temple steps at sunrise'}];
+const PEX={n1:16651974,l2:13661786};
+const M=window.Motion||null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const live=!!M&&!calm;
+const $=s=>document.querySelector(s);
+const inr=v=>'₹'+v.toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AI=['haldi','mehendi','sangeet','pheras','south','bengali','marathi','reception','hero1','hero2','hero3','gulnaar','n2','l1','n12','s5','s3','s2','s1','k2','m3','m5','n6','n15','kd1','kd5','kd2','kd9'];
+const src=id=>AI.includes(id)?`img/ai/${id}.jpg`:/^cp/.test(id)?`img/c/${id}.jpg`:/^kd/.test(id)?`img/k/${id}.jpg`:/^[nh]\d/.test(id)?`img/n/${id}.jpg`:`img/e/${id}.jpg`;
+let bag=[];try{bag=JSON.parse(localStorage.getItem('ambaraBag2')||'[]')}catch(e){bag=[]}
+let filter='All';
+const FILTERS=['All','Sarees','Lehengas','Kurta sets','Men','Kids','Bridal'];
+const match=(x,f)=>f==='All'||x.c===f||(f==='Bridal'&&x.b)||(f==='Women'&&['Sarees','Lehengas','Kurta sets'].includes(x.c))||(f.startsWith('town:')&&x.town.startsWith(f.slice(5)));
+
+function chips(){$('#chips').innerHTML=FILTERS.concat(filter==='Women'||filter.startsWith('town:')?[filter]:[]).map(c=>`<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c.replace('town:',''))}</button>`).join('')}
+function renderGrid(){
+  chips();
+  const list=P.filter(x=>match(x,filter));
+  $('#grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}"><div class="tilt"><div class="img"><img src="${src(x.id)}" alt="${esc(x.n)} worn by a model" loading="lazy"><i class="gl"></i>${x.t?`<span class="tg">${x.t}</span>`:''}</div><div class="meta"><span class="town">${esc(x.town)}</span><h3>${esc(x.n)}</h3><div class="row"><span>${esc(x.fab)}</span><span class="price">${inr(x.p)}</span></div></div></div><button class="open" aria-label="View ${esc(x.n)}"></button><button class="add" aria-label="Add ${esc(x.n)} to bag">+</button></article>`).join('');
+  if(live){document.querySelectorAll('.card').forEach((c,i)=>{tilt(c);M.inView(c,()=>{const d=(i%4)*.09;M.animate(c,{opacity:[0,1],y:[50,0]},{delay:d,type:'spring',bounce:.2,duration:.9});M.animate(c.querySelector('.img'),{clipPath:['inset(100% 0 0 0)','inset(0% 0 0 0)']},{delay:d,duration:1.1,ease:[.7,0,.2,1]});M.animate(c.querySelector('img'),{scale:[1.35,1]},{delay:d,duration:1.6,ease:[.2,.7,.2,1]})},{amount:.15})})}
+}
+function tilt(card){
+  const t=card.querySelector('.tilt');
+  const im=card.querySelector('img'),bx=card.querySelector('.img');
+  card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;M.animate(t,{rotateY:x*12,rotateX:-y*12},{type:'spring',stiffness:300,damping:20});M.animate(im,{x:x*-18,y:y*-18,scale:1.1},{type:'spring',stiffness:200,damping:22});bx.style.setProperty('--gx',(x+.5)*100+'%');bx.style.setProperty('--gy',(y+.5)*100+'%')});
+  card.addEventListener('pointerleave',()=>{M.animate(t,{rotateY:0,rotateX:0},{type:'spring',stiffness:200,damping:15});M.animate(im,{x:0,y:0,scale:1},{type:'spring',stiffness:150,damping:20})});
+}
+function setFilter(f){filter=f;renderGrid()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.c)});
+document.querySelectorAll('[data-f]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.f)));
+
+$('#reel').innerHTML=LOOKS.map(l=>`<figure class="${l.w?'wide':''}"><div class="fr"><img src="${src(l.f)}" alt="${esc(l.n)} look" loading="lazy"></div><figcaption><b>${esc(l.n)}</b><span>${l.s}</span></figcaption></figure>`).join('');
+const step=d=>{const r=$('#reel');r.scrollBy({left:d*(r.firstElementChild.offsetWidth+24),behavior:calm?'auto':'smooth'})};
+$('#lcount').innerHTML=`01<small> / ${String(LOOKS.length).padStart(2,'0')}</small>`;
+$('#reel').addEventListener('scroll',()=>{const r=$('#reel');const i=Math.round(r.scrollLeft/(r.firstElementChild.offsetWidth+24));$('#lcount').innerHTML=`${String(i+1).padStart(2,'0')}<small> / ${String(LOOKS.length).padStart(2,'0')}</small>`},{passive:true});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#reel').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+
+$('#atlasGrid').innerHTML=ATLAS.map(a=>`<a href="#shop" data-town="${a.n}"><i class="fill"></i><span class="r">${a.r}</span><b>${a.n}</b><span>${a.w}</span></a>`).join('');
+$('#atlasGrid').addEventListener('click',e=>{const a=e.target.closest('a');if(a)setFilter('town:'+a.dataset.town)});
+
+const towns=['Chanderi','Banaras','Kanchipuram','Paithan','Maheshwar','Lucknow','Kutch','Jaipur'];
+const seq=towns.map(w=>`<span>${w}</span><i>✦</i>`).join('');$('#mq').innerHTML=seq+seq;
+
+let mg='';for(let i=0;i<24;i++){const a=i*15;mg+=`<ellipse rx="22" ry="80" transform="rotate(${a})"/><circle r="4" cy="-88" transform="rotate(${a+7.5})"/>`}
+$('#mg').innerHTML=mg+'<circle r="30"/><circle r="60"/><circle r="96"/>';
+
+function save(){try{localStorage.setItem('ambaraBag2',JSON.stringify(bag))}catch(e){}}
+const item=id=>P.find(p=>p.id===id)||JODI.find(j=>j.id===id);
+function renderBag(){bag=bag.filter(b=>item(b.id));
+  $('#bagCount').textContent=bag.reduce((a,b)=>a+b.q,0);
+  $('#bagList').innerHTML=bag.length?bag.map((b,i)=>{const x=item(b.id);return `<div class="li"><img src="${src(x.id)}" alt=""><div><b style="font-weight:500">${esc(x.n)}</b><br><small>Size ${b.s} · ${inr(x.p)}</small></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button>${b.q}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`}).join(''):'<p class="empty">Your bag is empty. Begin with an heirloom.</p>';
+  $('#sub').textContent=inr(bag.reduce((a,b)=>a+b.q*item(b.id).p,0));
+  save();
+}
+$('#bagList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=bag[+b.dataset.i];it.q+=+b.dataset.d;if(it.q<1)bag.splice(+b.dataset.i,1);renderBag()});
+function add(id,size,fromImg){
+  const ex=bag.find(b=>b.id===id&&b.s===size);ex?ex.q++:bag.push({id,s:size,q:1});renderBag();
+  if(live&&fromImg){
+    const r=fromImg.getBoundingClientRect(),t=$('#bagBtn').getBoundingClientRect();
+    const f=document.createElement('img');f.src=fromImg.src;f.className='fly';Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(f);
+    M.animate(f,{x:t.left+t.width/2-r.left-r.width/2,y:t.top+t.height/2-r.top-r.height/2,scale:.08,opacity:[1,.6],rotate:-10},{duration:.8,ease:[.6,0,.3,1]}).then(()=>{f.remove();M.animate('#bagCount',{scale:[1.8,1]},{type:'spring',bounce:.6})});
+  }
+}
+let drawerOn=false;
+function bagOpen(on){window.__len&&(on?__len.stop():__len.start());
+  drawerOn=on;$('#veil').classList.toggle('on',on);
+  if(live){M.animate('#drawer',{x:on?['105%','0%']:['0%','105%']},{type:'spring',bounce:.12,duration:.6});M.animate('#veil',{opacity:on?1:0},{duration:.3})}
+  else{$('#drawer').style.transform=on?'none':'translateX(105%)';$('#veil').style.opacity=on?1:0}
+  if(on)$('#closeBag').focus();
+}
+$('#bagBtn').onclick=()=>bagOpen(true);$('#closeBag').onclick=()=>bagOpen(false);
+$('#checkout').onclick=()=>{$('#coMsg').textContent=bag.length?'This is a demo store, so checkout is not connected and no money is charged.':'Add a piece first.'};
+
+let cur=null,size='M';
+function sheet(id,fromImg){
+  cur=P.find(p=>p.id===id);
+  const sz=cur.c==='Kids'?['2-3Y','4-5Y','6-7Y','8-9Y']:cur.c==='Sarees'?['Free size']:['XS','S','M','L','XL'];size=sz[Math.min(2,sz.length-1)];
+  $('#sImg').src=src(id);$('#sImg').alt=cur.n+' worn by a model';
+  $('#sName').textContent=cur.n;$('#sTown').textContent=cur.town;$('#sPrice').textContent=inr(cur.p);$('#sDesc').textContent=cur.d;
+  $('#sFacts').innerHTML=`<dt>Fabric</dt><dd>${esc(cur.fab)}</dd><dt>On the loom</dt><dd>${cur.w} week${cur.w>1?'s':''}</dd><dt>Ships</dt><dd>Insured, in a signature box</dd>`;
+  $('#sizes').innerHTML=sz.map(s=>`<button aria-pressed="${s===size}">${s}</button>`).join('');
+  $('#sheet').classList.add('on');$('#veil').classList.add('on');
+  if(live){M.animate('#sheet',{opacity:[0,1],y:[24,0]},{duration:.5,ease:[.2,.7,.2,1]});M.animate('#veil',{opacity:1},{duration:.3});M.animate('#sheet .body > *',{opacity:[0,1],x:[30,0]},{delay:M.stagger(.05,{startDelay:.25}),duration:.6,ease:[.2,.7,.2,1]});
+    if(fromImg){const a=fromImg.getBoundingClientRect(),t=$('#sImg').getBoundingClientRect();const f=document.createElement('img');f.src=fromImg.src;f.className='flip';Object.assign(f.style,{left:t.left+'px',top:t.top+'px',width:t.width+'px',height:t.height+'px'});document.body.appendChild(f);$('#sImg').style.opacity=0;
+      M.animate(f,{x:[a.left-t.left+a.width/2-t.width/2,0],y:[a.top-t.top+a.height/2-t.height/2,0],scaleX:[a.width/t.width,1],scaleY:[a.height/t.height,1]},{type:'spring',bounce:.15,duration:.75}).then(()=>{$('#sImg').style.opacity=1;f.remove()})}}else $('#veil').style.opacity=1;
+  window.__len&&__len.stop();
+  $('#closeSheet').focus();
+}
+function sheetClose(){window.__len&&!drawerOn&&__len.start();$('#sheet').classList.remove('on');if(!drawerOn){$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=b.textContent;document.querySelectorAll('#sizes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#sAdd').onclick=()=>{add(cur.id,size,$('#sImg'));sheetClose()};
+$('#closeSheet').onclick=sheetClose;
+$('#veil').onclick=()=>{sheetClose();if(drawerOn)bagOpen(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))sheetClose();else if(drawerOn)bagOpen(false)}});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const x=P.find(p=>p.id===c.dataset.id);if(e.target.closest('.add'))add(x.id,x.c==='Sarees'?'Free size':x.c==='Kids'?'4-5Y':'M',c.querySelector('img'));else if(e.target.closest('.open'))sheet(x.id,c.querySelector('img'))});
+
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#email').value.trim();$('#joinMsg').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'Thank you. This is a demo, so sign-up is not connected and nothing was sent.':'Please enter a valid email address.'});
+$('#credits').innerHTML='Hero, lookbook, Jodi edit and most product images are AI-generated campaign visuals, not real people or customers. Product photos from Pexels (Pexels License): '+Object.entries(PEX).map(([k,v])=>`<a href="https://www.pexels.com/photo/${v}/">${esc(k)}</a>`).join(', ')+'.';
+
+$('#heroPh').innerHTML=HERO.map((h,i)=>`<img src="${src(h.f)}" alt="${esc(h.a)}" class="${i?'':'on'}" style="object-position:${Math.round(h.c*100)}% 35%">`).join('');
+$('#ht').textContent=String(HERO.length).padStart(2,'0');
+$('#maniP').innerHTML=$('#maniP').innerHTML.replace(/<span class="sig">.*<\/span>/,'').trim().split(/\s+/).map(w=>`<span>${w}</span>`).join('')+'<span class="sig">The Ambara atelier</span>';
+$('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${src(j.f)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp">${inr(j.p)}<small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
+$('#stack').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=JODI[+b.dataset.j];add(j.id,'Pair',b.closest('.jc').querySelector('img'))});
+renderGrid();renderBag();
+
+function startGL(){
+  const ph=$('#heroPh');const cv=document.createElement('canvas');cv.id='gl';
+  const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});if(!gl)return false;
+  const vs='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision highp float;varying vec2 v;uniform sampler2D t0,t1;uniform vec2 r0,r1,res,m;uniform float pr,tm,hv,c0,c1;
+  vec2 cover(vec2 uv,vec2 ir,float fc){float sr=res.x/res.y,a=ir.x/ir.y;vec2 s=sr>a?vec2(1.,a/sr):vec2(sr/a,1.);vec2 o=vec2(clamp(fc-s.x*.5,0.,1.-s.x),.5-s.y*.5);return uv*s+o;}
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  void main(){vec2 uv=v;vec2 as=vec2(res.x/res.y,1.);
+   float w=sin(uv.y*7.+tm*.9)*.0035+sin(uv.x*9.-tm*.7+uv.y*3.)*.0025;
+   float d=distance(uv*as,m*as);float rp=sin(d*36.-tm*5.)*exp(-d*5.)*.011*hv;
+   vec2 dir=normalize(uv-m+1e-4);vec2 du=uv+vec2(w,w*.6)+dir*rp;
+   float nz=n(uv*4.+tm*.08)*.65+n(uv*13.)*.35;float e=pr*1.5-.25;
+   float k=smoothstep(e-.1,e+.1,nz*.55+(1.-uv.x)*.45);float mv=1.-k;float bl=mv*(1.-mv);
+   vec2 of=vec2(bl*.12,0.);float ca=bl*.012;
+   vec4 a=texture2D(t0,cover(du-of,r0,c0));a.r=texture2D(t0,cover(du-of+vec2(ca,0.),r0,c0)).r;a.b=texture2D(t0,cover(du-of-vec2(ca,0.),r0,c0)).b;
+   vec4 b=texture2D(t1,cover(du+of,r1,c1));b.r=texture2D(t1,cover(du+of+vec2(ca,0.),r1,c1)).r;b.b=texture2D(t1,cover(du+of-vec2(ca,0.),r1,c1)).b;
+   vec4 c=mix(a,b,mv);float g=pow(1.-abs(mv*2.-1.),8.)*step(.002,mv)*step(mv,.998);
+   c.rgb+=vec3(.85,.7,.4)*g*1.1;c.rgb+=exp(-d*3.5)*.05*hv;gl_FragColor=vec4(c.rgb,1.);}`;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+  const a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);if(!a||!b)return false;
+  const pg=gl.createProgram();gl.attachShader(pg,a);gl.attachShader(pg,b);gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return false;gl.useProgram(pg);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U={};['t0','t1','r0','r1','res','m','pr','tm','hv','c0','c1'].forEach(k=>U[k]=gl.getUniformLocation(pg,k));gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1);
+  const imgs=[...ph.querySelectorAll('img')];const tex=imgs.map(()=>gl.createTexture());const size=imgs.map(()=>[1,1]);let ready=0;
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  const load=(im,i)=>{gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);size[i]=[im.naturalWidth,im.naturalHeight];ready++;if(ready===1){cv.style.opacity=1}};
+  imgs.forEach((im,i)=>{const go=()=>load(im,i);im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})});
+  cv.style.opacity=0;cv.style.transition='opacity .8s';ph.appendChild(cv);
+  let cur=0,nxt=1%imgs.length,pr=0,hv=0,hvT=0,mx=.5,my=.5,tx=.5,ty=.5,on=true,W=0,H=0;
+  const dpr=Math.min(1.5,devicePixelRatio||1);const fit=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;gl.viewport(0,0,cv.width,cv.height)};fit();addEventListener('resize',fit);
+  $('#top').addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=1-(e.clientY-r.top)/r.height;hvT=1});
+  $('#top').addEventListener('pointerleave',()=>hvT=0);
+  new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on)requestAnimationFrame(frame)}).observe(cv);
+  function frame(t){if(!on)return;mx+=(tx-mx)*.08;my+=(ty-my)*.08;hv+=(hvT-hv)*.05;
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[nxt]);
+    gl.uniform2f(U.r0,size[cur][0],size[cur][1]);gl.uniform2f(U.r1,size[nxt][0],size[nxt][1]);gl.uniform2f(U.res,W,H);gl.uniform2f(U.m,mx,my);gl.uniform1f(U.pr,pr);gl.uniform1f(U.tm,t/1000);gl.uniform1f(U.hv,hv);gl.uniform1f(U.c0,HERO[cur].c);gl.uniform1f(U.c1,HERO[nxt].c);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  imgs.forEach(im=>im.style.visibility='hidden');
+  const hb=()=>M.animate('#hbar',{scaleX:[0,1]},{duration:6.5,ease:'linear'});
+  if(imgs.length>1){hb();setInterval(()=>{M.animate(0,1,{duration:2.2,ease:[.65,0,.35,1],onUpdate:v=>pr=v}).then(()=>{cur=nxt;nxt=(nxt+1)%imgs.length;pr=0});$('#hn').textContent=String(nxt+1).padStart(2,'0');hb()},6500)}
+  return true;
+}
+if(live){
+  const intro=()=>{
+  M.animate('#mark span',{y:['105%','0%'],opacity:[0,1],filter:['blur(8px)','blur(0px)']},{delay:M.stagger(.08,{startDelay:.2}),duration:1.1,ease:[.2,.7,.2,1]});
+  M.animate('#heroPh img',{scale:[1.18,1]},{duration:2.4,ease:[.2,.7,.2,1]});
+  M.animate('.hero .frame',{opacity:[0,1],scale:[1.04,1]},{duration:1.6,delay:.3,ease:[.2,.7,.2,1]});
+  M.animate('#tagline',{opacity:[0,1],y:[20,0]},{delay:.8,duration:.8});
+  M.animate('#hrow',{opacity:[0,1],y:[20,0]},{delay:1,duration:.8});
+  M.animate('.top',{y:[-80,0],opacity:[0,1]},{delay:.4,duration:.8,ease:[.2,.7,.2,1]});
+  };
+  const pre=$('#pre');pre.classList.add('on');
+  M.animate('#pw span',{y:['110%','0%']},{delay:M.stagger(.06),duration:.8,ease:[.2,.7,.2,1]});
+  M.animate('#pre small',{opacity:[0,1]},{delay:.5,duration:.6});
+  M.animate(0,100,{duration:1.3,ease:[.6,0,.2,1],onUpdate:v=>$('#pct').textContent=Math.round(v)});M.animate('#pln',{scaleX:[0,1]},{duration:1.3,ease:[.6,0,.2,1]}).then(()=>{
+    M.animate(pre,{clipPath:['inset(0 0 0% 0)','inset(0 0 100% 0)']},{duration:.9,ease:[.8,0,.2,1]}).then(()=>pre.remove());
+    setTimeout(intro,250);
+  });
+  setTimeout(()=>{if(document.body.contains(pre)){pre.remove();intro()}},4500);
+  let hi=0;const slides=document.querySelectorAll('#heroPh img');
+  const hbar=()=>M.animate('#hbar',{scaleX:[0,1]},{duration:6,ease:'linear'});
+  const glOn=startGL();
+  if(!glOn&&slides.length>1){hbar();setInterval(()=>{const a=slides[hi];hi=(hi+1)%slides.length;const b=slides[hi];b.classList.add('on');M.animate(b,{opacity:[0,1],scale:[1.15,1.04]},{duration:1.6,ease:[.2,.7,.2,1]});M.animate(a,{opacity:[1,0]},{duration:1.6}).then(()=>a.classList.remove('on'));$('#hn').textContent=String(hi+1).padStart(2,'0');hbar()},6000)}
+  $('#top').addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;if(!glOn)M.animate('#heroPh img.on',{x:x*-24,y:y*-16},{type:'spring',stiffness:60,damping:20});document.querySelectorAll('#mark span').forEach((sp,i)=>M.animate(sp,{x:x*(10+i*7),y:y*(6+i*3)},{type:'spring',stiffness:80,damping:18}))});
+  const words=document.querySelectorAll('#maniP > span:not(.sig)');
+  M.scroll(p=>{const n=words.length;words.forEach((w,i)=>{w.style.opacity=Math.min(1,Math.max(.14,.14+(p*(n+4)-i)/4))})},{target:$('#mani'),offset:['start 85%','end 40%']});
+  document.body.classList.add('pin');
+  const track=$('#reel');let dist=0;const measure=()=>{dist=Math.max(0,track.scrollWidth-innerWidth)};measure();addEventListener('resize',measure);
+  const figs=track.querySelectorAll('img');
+  M.scroll(p=>{track.style.transform=`translateX(${-p*dist}px)`;$('#lbar').style.transform=`scaleX(${p})`;figs.forEach((im,i)=>{im.style.transform=`translateX(${-p*13}%)`});track.querySelectorAll('figure').forEach(f=>{const r=f.getBoundingClientRect();const o=(r.left+r.width/2-innerWidth/2)/innerWidth;f.style.transform=`perspective(1400px) rotateY(${Math.max(-40,Math.min(40,o*-38))}deg) scale(${1-Math.min(.2,Math.abs(o)*.22)})`;f.style.opacity=1-Math.min(.55,Math.abs(o)*.6)});const i=Math.min(LOOKS.length-1,Math.floor(p*LOOKS.length));$('#lcount').innerHTML=`${String(i+1).padStart(2,'0')}<small> / ${String(LOOKS.length).padStart(2,'0')}</small>`},{target:$('#pinwrap'),offset:['start start','end end']});
+  const thr=$('#thr');const L=thr.getTotalLength();thr.style.strokeDasharray=L;
+  M.scroll(p=>{thr.style.strokeDashoffset=L*(1-p)},{target:$('#story'),offset:['start end','end start']});
+  M.scroll(M.animate('#heroPh',{y:['0%','16%']},{ease:'linear'}),{target:$('#top'),offset:['start start','end start']});
+  M.scroll(M.animate('#mark',{y:[0,-100],opacity:[1,.2]},{ease:'linear'}),{target:$('#top'),offset:['start start','end start']});
+  M.scroll(M.animate('#bar',{scaleX:[0,1]},{ease:'linear'}));
+  M.scroll(M.animate('#mandala',{rotate:[0,120]},{ease:'linear'}),{target:$('#story')});
+  const mqA=M.animate($('#mq'),{x:['0%','-50%']},{duration:30,repeat:Infinity,ease:'linear'});window.__mq=mqA;
+  const jcs=[...document.querySelectorAll('.jc')];jcs.forEach((c,i)=>{const nx=jcs[i+1];if(nx)M.scroll(M.animate(c,{scale:[1,.9],filter:['brightness(1)','brightness(.55)']},{ease:'linear'}),{target:nx,offset:['start end','start 140px']});M.scroll(M.animate(c.querySelector('img'),{scale:[1.25,1]},{ease:'linear'}),{target:c,offset:['start end','start 100px']});M.inView(c,()=>{M.animate(c.querySelectorAll('.jt > *'),{opacity:[0,1],y:[30,0]},{delay:M.stagger(.07),duration:.8,ease:[.2,.7,.2,1]})},{amount:.4})});
+  M.inView('.head p',el=>{M.animate(el,{opacity:[0,1],y:[20,0]},{duration:.8,delay:.3})},{amount:.3});
+  // 3D character reveal for every section title
+  document.querySelectorAll('h2').forEach(h=>{if(h.id==='sName')return;const t=h.textContent.trim();h.setAttribute('aria-label',t);h.innerHTML=t.split(/\s+/).map(w=>`<span class="w" aria-hidden="true">${Array.from(w).map(c=>`<span class="ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
+    M.inView(h,()=>{M.animate(h.querySelectorAll('.ch'),{rotateX:[-100,0],y:['70%','0%'],opacity:[0,1]},{delay:M.stagger(.022),duration:1,ease:[.2,.8,.2,1]})},{amount:.5})});
+  // luxury smooth scrolling
+  if(window.Lenis){try{window.__len=new Lenis({lerp:.085,wheelMultiplier:.9,anchors:{offset:-70},autoRaf:true});}catch(e){}}
+  // scroll velocity: skew the collection, speed up the marquee
+  let vel=0,sk=0,lastY=scrollY;const grid=$('#grid');
+  (function vloop(){const y=scrollY;vel=vel*.8+(y-lastY)*.2;lastY=y;sk+= (Math.max(-5,Math.min(5,vel*.25))-sk)*.12;grid.style.transform=`skewY(${sk.toFixed(3)}deg)`;if(window.__mq)__mq.speed=Math.min(8,1+Math.abs(vel)*.35);requestAnimationFrame(vloop)})();
+  // story opens like a circle of light
+  M.scroll(M.animate('#story',{clipPath:['circle(18% at 50% 60%)','circle(130% at 50% 60%)']},{ease:'linear'}),{target:$('#story'),offset:['start end','start 15%']});
+  // floating image preview over the six towns
+  const PV={Chanderi:'s1',Maheshwar:'s2',Banaras:'s5',Kanchipuram:'n12',Paithan:'s3',Lucknow:'gulnaar'};const pv=$('#pv');let pvx=0;
+  document.querySelectorAll('.atlas a').forEach(a=>{a.addEventListener('pointerenter',e=>{pv.src=src(PV[a.dataset.town]);M.animate(pv,{opacity:1,scale:[.6,1]},{type:'spring',bounce:.3,duration:.5})});a.addEventListener('pointerleave',()=>M.animate(pv,{opacity:0,scale:.6},{duration:.25}));a.addEventListener('pointermove',e=>{const dx=e.clientX-pvx;pvx=e.clientX;M.animate(pv,{x:e.clientX+60,y:e.clientY,rotate:Math.max(-14,Math.min(14,dx*.8))},{type:'spring',stiffness:220,damping:24})})});
+  // gold zari dust drifting in the hero
+  (()=>{const c=$('#dust'),x=c.getContext('2d');let W,H,mx=-999,my=-999,on=true;const dpr=Math.min(2,devicePixelRatio||1);const P=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.0004+Math.random()*.0012,ph:Math.random()*6.28,dx:0,dy:0}));
+    const size=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
+    $('#top').addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+    new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on)requestAnimationFrame(f)}).observe(c);
+    function f(t){if(!on)return;x.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;if(p.y<-.02){p.y=1.02;p.x=Math.random()}let px=p.x*W+Math.sin(t/1400+p.ph)*14+p.dx,py=p.y*H+p.dy;const dx=px-mx,dy=py-my,d=Math.hypot(dx,dy);if(d<130){p.dx+=dx/d*2.2;p.dy+=dy/d*2.2}p.dx*=.95;p.dy*=.95;const a=.35+.45*Math.sin(t/500+p.ph*3);x.beginPath();x.fillStyle=`rgba(232,205,140,${a.toFixed(3)})`;x.shadowColor='rgba(232,205,140,.9)';x.shadowBlur=8;x.arc(px,py,p.r,0,6.283);x.fill()}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+  // gold sparkle trail behind the cursor
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){const c=$('#trail'),x=c.getContext('2d'),S=[];let run=false;const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
+    addEventListener('pointermove',e=>{for(let i=0;i<2;i++)S.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2+.4,l:1,r:1+Math.random()*1.8});if(S.length>160)S.splice(0,S.length-160);if(!run){run=true;requestAnimationFrame(f)}},{passive:true});
+    function f(){x.clearRect(0,0,innerWidth,innerHeight);for(let i=S.length-1;i>=0;i--){const p=S[i];p.x+=p.vx;p.y+=p.vy;p.l-=.025;if(p.l<=0){S.splice(i,1);continue}x.beginPath();x.fillStyle=`rgba(214,185,124,${(p.l*.8).toFixed(3)})`;x.arc(p.x,p.y,p.r*p.l,0,6.283);x.fill()}if(S.length)requestAnimationFrame(f);else{run=false;x.clearRect(0,0,innerWidth,innerHeight)}}}
+  M.inView('.promise div',el=>{M.animate(el,{opacity:[0,1],y:[24,0]},{duration:.7})});
+  M.inView('.atlas',el=>{M.animate(el.querySelectorAll('a'),{opacity:[0,1],y:[24,0]},{delay:M.stagger(.08),duration:.7})},{amount:.2});
+  document.querySelectorAll('.atlas a').forEach(a=>{const f=a.querySelector('.fill');a.addEventListener('pointerenter',()=>M.animate(f,{scaleY:1},{duration:.45,ease:[.2,.7,.2,1]}));a.addEventListener('pointerleave',()=>M.animate(f,{scaleY:0},{duration:.35}))});
+  M.inView('.facts div',el=>{const b=el.querySelector('b');const m=b.textContent.match(/\d+/);if(!m)return;const end=+m[0],suf=b.textContent.slice(m.index+m[0].length);M.animate(0,end,{duration:1.4,ease:'easeOut',onUpdate:v=>b.textContent=Math.round(v)+suf})},{amount:.6});
+  M.inView('.arch',el=>{M.animate(el,{clipPath:['inset(40% 20% 0% 20% round 300px 300px 0 0)','inset(0% 0% 0% 0% round 300px 300px 0 0)']},{duration:1.3,ease:[.2,.7,.2,1]})});
+  document.querySelectorAll('.mag').forEach(b=>{
+    b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();M.animate(b,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35},{type:'spring',stiffness:350,damping:18})});
+    b.addEventListener('pointerleave',()=>M.animate(b,{x:0,y:0},{type:'spring',stiffness:250,damping:12}));
+  });
+  const cu=$('#cur');
+  addEventListener('pointermove',e=>{M.animate(cu,{x:e.clientX,y:e.clientY},{type:'spring',stiffness:500,damping:35,mass:.4})},{passive:true});
+  const cl=$('#curl');addEventListener('pointermove',e=>{M.animate(cl,{x:e.clientX,y:e.clientY},{type:'spring',stiffness:400,damping:30,mass:.5})},{passive:true});
+  document.addEventListener('pointerover',e=>{const card=!!e.target.closest('.card .open'),hot=!!e.target.closest('a,button,.card');M.animate(cu,{scale:card?0:hot?1.8:1},{type:'spring',stiffness:300,damping:20});M.animate(cl,{opacity:card?1:0,scale:card?1:.5},{duration:.25})});
+}
+}
+</script>
+</body>
+</html>
