@@ -216,10 +216,13 @@ void openProduct(BuildContext context, Product p, {String? hero}) {
   ));
 }
 
-void toast(BuildContext context, String msg, {bool error = false}) {
+/// Shows a floating message. Pass [above] on screens with a pinned bottom bar
+/// (like the product buy bar) so the message sits above it instead of covering it.
+void toast(BuildContext context, String msg, {bool error = false, double above = 0}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
+      margin: EdgeInsets.fromLTRB(16, 0, 16, 12 + above),
       content: Row(children: [
         Icon(error ? Icons.error_outline : Icons.check_circle_outline, color: error ? A.rani : A.zari, size: 20),
         const SizedBox(width: 12),

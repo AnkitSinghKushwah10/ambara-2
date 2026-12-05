@@ -20,6 +20,7 @@ class _ProductScreenState extends State<ProductScreen> {
   String? size;
   bool added = false;
   final _scroll = ScrollController();
+  final _sizeKey = GlobalKey();
   double _off = 0;
 
   @override
@@ -35,10 +36,16 @@ class _ProductScreenState extends State<ProductScreen> {
     super.dispose();
   }
 
+  // The pinned buy bar: 14 padding + 54 button + 14 padding.
+  static const double _buyBarHeight = 82;
+
   void _add() {
     if (size == null) {
       HapticFeedback.heavyImpact();
-      toast(context, 'Please choose a size first', error: true);
+      toast(context, 'Please choose a size first', error: true, above: _buyBarHeight);
+      // Bring the size picker into view so the shopper can see what to tap.
+      final ctx = _sizeKey.currentContext;
+      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: .3, duration: 500.ms, curve: A.ease);
       return;
     }
     HapticFeedback.mediumImpact();
@@ -95,7 +102,7 @@ class _ProductScreenState extends State<ProductScreen> {
               Text(p.description, style: A.body(16, color: A.mut, height: 1.6)).reveal(i: 3),
               const SizedBox(height: 22),
               if (p.sizes.length > 1) ...[
-                Row(children: [
+                Row(key: _sizeKey, children: [
                   Text('SIZE', style: A.eyebrow(color: A.ink)),
                   const Spacer(),
                   if (s.site?.pages.any((x) => x['slug'] == 'size-guide') == true) Text('Size guide in Help', style: A.body(12, color: A.mut)),
