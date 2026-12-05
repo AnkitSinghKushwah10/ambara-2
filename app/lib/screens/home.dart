@@ -146,6 +146,17 @@ class _Hero extends StatefulWidget {
 
 class _HeroState extends State<_Hero> {
   static const _slides = ['img/ai/hero1.jpg', 'img/ai/hero2.jpg', 'img/ai/hero3.jpg'];
+  // Where the people stand in each photo, as a share of its width (the photos are 16:9).
+  static const _focus = [0.75, 0.74, 0.76];
+  static const _photoAspect = 1536 / 864;
+
+  /// Shifts a cover-fitted wide photo so its subject sits in the middle of a tall screen.
+  static Alignment _align(double focus, Size box) {
+    final visible = (box.width / box.height) / _photoAspect; // share of the photo width on screen
+    if (visible >= 1) return Alignment.center;
+    final left = (focus - visible / 2).clamp(0.0, 1 - visible);
+    return Alignment(2 * left / (1 - visible) - 1, 0);
+  }
   int _i = 0;
   Timer? _t;
 
@@ -176,7 +187,7 @@ class _HeroState extends State<_Hero> {
             duration: 1400.ms,
             child: SizedBox.expand(
               key: ValueKey(_i),
-              child: Photo(_slides[_i], w: 1080).animate().scale(begin: const Offset(1.12, 1.12), end: const Offset(1, 1), duration: 7.seconds, curve: Curves.easeOut),
+              child: Photo(_slides[_i], w: 1080, alignment: _align(_focus[_i], Size(MediaQuery.sizeOf(context).width, h))).animate().scale(begin: const Offset(1.12, 1.12), end: const Offset(1, 1), duration: 7.seconds, curve: Curves.easeOut),
             ),
           ),
         ),

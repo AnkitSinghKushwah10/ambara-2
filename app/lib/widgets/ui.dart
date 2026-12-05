@@ -13,7 +13,8 @@ class Photo extends StatelessWidget {
   final String? path;
   final int w;
   final BoxFit fit;
-  const Photo(this.path, {super.key, this.w = 828, this.fit = BoxFit.cover});
+  final Alignment alignment;
+  const Photo(this.path, {super.key, this.w = 828, this.fit = BoxFit.cover, this.alignment = Alignment.center});
   @override
   Widget build(BuildContext context) {
     final url = imageUrl(path, w: w, q: w > 900 ? 85 : 75);
@@ -21,6 +22,7 @@ class Photo extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
+      alignment: alignment,
       fadeInDuration: const Duration(milliseconds: 500),
       placeholder: (_, _) => const ColoredBox(color: A.deep2, child: Center(child: Shimmer())),
       errorWidget: (_, _, _) => const ColoredBox(color: A.deep2, child: Icon(Icons.image_not_supported_outlined, color: A.mut)),
