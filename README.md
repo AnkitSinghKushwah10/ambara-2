@@ -2,13 +2,37 @@
 
 An ultra-premium shop for **Ambara (अम्बर)**, an Indian ethnic couture label: bridal lehengas, heirloom sarees, sherwanis, kidswear and the couples' Jodi edit.
 
-It is a full app: the original Motion + Lenis site, a Node API, and PostgreSQL. Products, accounts, the bag and orders all live in the database.
+It is a full app: a Next.js (React) shop with the original Motion + Lenis animations, a Node API, and PostgreSQL. Products, accounts, the bag and orders all live in the database.
 
 ```
-web/   the site (HTML, Motion animations, photos), served by nginx
+web/   Next.js 16 + React 19 shop: server-rendered pages, SEO, photos; admin panel in web/public/admin
 api/   Node 22 + Express API, talks to Postgres
-docker-compose.yml   runs all three together
+docker-compose.yml   runs everything together
 ```
+
+## Pages and SEO
+
+| Address | What it is |
+|---|---|
+| `/` | Home page, rendered on the server with every product, then animated in the browser |
+| `/product/<id>` | One page per piece (and per Jodi pair), with price, sizes and Add to bag |
+| `/collections/<slug>` | Sarees, Lehengas, Kurta sets, Men, Kids, Couples, and `/collections/bridal` |
+| `/help/<slug>` | Shipping, Returns, Size guide, Privacy (edited in the admin under Pages) |
+| `/account` | Sign in, orders with tracking, addresses, profile (not indexed) |
+| `/reset` | Forgot / reset password (not indexed) |
+| `/admin` | Admin panel (not indexed) |
+
+Every public page has its own title, description, canonical link and Open Graph / Twitter preview. Product pages carry schema.org `Product` data (price in INR, stock, shipping, 7-day returns) and breadcrumbs, the home page carries `Organization`, `WebSite` and an `ItemList`. `/sitemap.xml` lists every product, collection and help page; `/robots.txt` points to it and keeps account, admin and API pages out. Images go through Next's optimizer (AVIF/WebP, resized per screen).
+
+Set `SITE_URL` to the shop's public address in production so canonical links and the sitemap use it.
+
+Working on the frontend without rebuilding Docker: keep `docker compose up` running for the API, then
+
+```bash
+cd web && npm install && API_URL=http://localhost:4000 npm run dev
+```
+
+and open http://localhost:3000.
 
 ## Run it locally
 
@@ -19,7 +43,7 @@ docker compose up --build
 ```
 
 - Shop: http://localhost:8080
-- Admin panel: http://localhost:8080/admin/
+- Admin panel: http://localhost:8080/admin
 - API health: http://localhost:4000/api/health
 - Emails sent locally (password resets): http://localhost:8025 (Mailpit)
 - Postgres: `localhost:5433`, user, password and database all `ambara`
@@ -86,7 +110,7 @@ The seed in `api/src/seed.js` only fills an empty shop. After that, manage every
 
 ## Deploying
 
-- **Frontend:** Netlify, publishing `web/` (see `netlify.toml`). Netlify proxies `/api/*` to the API, so set the API URL there.
+- **Frontend:** Netlify builds the Next.js app in `web/` (see `netlify.toml`). In Netlify's environment variables set `API_URL` (your API's address) and `SITE_URL` (your shop's address). Next forwards `/api` and `/uploads` to the API, so no CORS setup is needed. Vercel works the same way with `web/` as the root directory.
 - **API:** any Node host (Render, Railway, Fly). Set `DATABASE_URL`, `JWT_SECRET` (a long random string), `NODE_ENV=production`, `DATABASE_SSL=true` for hosted Postgres, and `ADMIN_EMAIL` / `ADMIN_PASSWORD` (your own) for the first admin. Do not set `SEED_DEMO`.
 - **Uploads:** product photos are saved in `UPLOAD_DIR`. On a host with a temporary disk (like Render free), give it a persistent disk or move uploads to object storage before relying on it.
 - **Database:** any hosted Postgres (Neon, Render, Railway, Supabase).

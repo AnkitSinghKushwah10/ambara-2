@@ -7,7 +7,7 @@ const inr = (v) => '₹' + Number(v || 0).toLocaleString('en-IN');
 const money = (v, code = 'INR', rate = 1) => { try { return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en', { style: 'currency', currency: code, maximumFractionDigits: code === 'INR' ? 0 : 2 }).format(v * rate); } catch { return inr(v); } };
 const date = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-const img = (p) => (!p ? '' : /^(https?:)?\//.test(p) ? p : '../' + p);
+const img = (p) => (!p ? '' : /^(https?:)?\//.test(p) ? p : '/' + p);
 const ST = { awaiting_payment: 'Awaiting payment', placed: 'Placed', confirmed: 'Confirmed', packed: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned' };
 const FLOW = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
 const pill = (s, label) => `<span class="pill ${esc(s)}">${esc(label || ST[s] || s)}</span>`;
@@ -19,7 +19,7 @@ let me = null;
 async function api(path, opt = {}) {
   const h = { 'Content-Type': 'application/json' };
   if (token) h.Authorization = 'Bearer ' + token;
-  const r = await fetch('../api' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const r = await fetch('/api' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 || r.status === 403) { if (path !== '/auth/login') logout(j.error); throw new Error(j.error || 'Please sign in.'); }
   if (!r.ok) throw new Error(j.error || 'Something went wrong.');
@@ -346,7 +346,7 @@ const CONTENT_FIELDS = [
 ];
 views.content = async () => {
   const { content } = await api('/admin/settings');
-  main.innerHTML = head('Home page', 'Edit the words on the shop’s home page. Changes go live when you save.', `<a class="btn line" href="../" target="_blank" rel="noopener">Preview shop ↗</a>`) + `
+  main.innerHTML = head('Home page', 'Edit the words on the shop’s home page. Changes go live when you save.', `<a class="btn line" href="/" target="_blank" rel="noopener">Preview shop ↗</a>`) + `
   <form id="cms" class="stack">${CONTENT_FIELDS.map(([g, fields]) => `<div class="panel"><h3>${g}</h3>${fields.map(([k, l, long]) => `<label>${esc(l)}${long ? `<textarea name="${k}" rows="3">${esc(content?.[k] || '')}</textarea>` : `<input name="${k}" value="${esc(content?.[k] || '')}">`}</label>`).join('')}</div>`).join('')}
   <div><button class="btn gold" type="submit">Save home page</button></div></form>`;
   $('#cms').onsubmit = guard(async (e) => { e.preventDefault(); await api('/admin/settings/content', { method: 'PUT', body: Object.fromEntries(new FormData(e.target)) }); toast('Home page saved'); });

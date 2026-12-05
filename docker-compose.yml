@@ -51,9 +51,17 @@ services:
       - "8025:8025"
 
   web:
-    build: ./web
+    # Next.js (React) shop: server-rendered pages, SEO, and the admin panel at /admin
+    build:
+      context: ./web
+      args:
+        API_URL: http://api:4000
+    environment:
+      API_URL: http://api:4000
+      # Public address of the shop, used in canonical links, the sitemap and social previews
+      SITE_URL: http://localhost:8080
     ports:
-      - "8080:80"
+      - "8080:3000"
     depends_on:
       - api
 

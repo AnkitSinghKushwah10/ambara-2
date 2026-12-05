@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ambara admin</title>
-<link rel="stylesheet" href="../fonts/f.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="/fonts/f.css">
+<link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
 <div id="login" class="login" hidden>
@@ -16,8 +16,8 @@
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <button class="btn" type="submit">Sign in</button>
     <p class="err" id="loginMsg" role="status"></p>
-    <a class="muted" href="../reset">Forgot your password?</a>
-    <a class="muted" href="../">← Back to the shop</a>
+    <a class="muted" href="/reset">Forgot your password?</a>
+    <a class="muted" href="/">← Back to the shop</a>
   </form>
 </div>
 
@@ -38,11 +38,11 @@
       <a href="#payments">Payments</a>
       <a href="#currencies">Currencies</a>
     </nav>
-    <div class="me"><span id="meName"></span><a href="../" target="_blank" rel="noopener">View shop ↗</a><button id="logout" class="lnk" type="button">Sign out</button></div>
+    <div class="me"><span id="meName"></span><a href="/" target="_blank" rel="noopener">View shop ↗</a><button id="logout" class="lnk" type="button">Sign out</button></div>
   </aside>
   <main id="main" tabindex="-1"></main>
 </div>
 <div id="toast" role="status"></div>
-<script src="admin.js"></script>
+<script src="/admin/admin.js"></script>
 </body>
 </html>

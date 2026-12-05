@@ -71,7 +71,7 @@ export const CATEGORIES = [
   { name: 'Couples', slug: 'couples', sort: 6, in_nav: false }
 ];
 
-// Everything the CMS can edit on the home page. Keys match data-cms="..." in web/index.html.
+// Everything the CMS can edit on the home page. Read by the home page (web/app/page.tsx).
 export const CONTENT = {
   announce: 'Complimentary insured shipping across India · Exchange within 7 days',
   heroTag: 'Woven slowly. <em>Worn forever.</em>',
