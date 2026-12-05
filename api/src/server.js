@@ -176,6 +176,30 @@ app.post('/api/me/password', auth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// Delete my account. Orders stay for the shop's records, but carry no personal data.
+app.delete('/api/me', auth, wrap(async (req, res) => {
+  if (req.user.role === 'admin') throw new HttpError(400, 'Admin accounts cannot be deleted from the app.');
+  if (!(await checkPassword(String(req.body?.password || ''), req.user.password_hash))) throw new HttpError(400, 'Your password is not right.');
+  const id = req.user.id;
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM addresses WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM cart_items WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM password_resets WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM subscribers WHERE lower(email) = lower($1)', [req.user.email]);
+    await client.query(`UPDATE orders SET ship_name = 'Deleted customer', ship_phone = NULL, ship_address = NULL,
+         shipping = CASE WHEN shipping IS NULL THEN NULL ELSE jsonb_build_object('name', 'Deleted customer', 'city', shipping->>'city', 'country', shipping->>'country') END,
+         billing  = CASE WHEN billing  IS NULL THEN NULL ELSE jsonb_build_object('name', 'Deleted customer', 'city', billing->>'city',  'country', billing->>'country') END
+       WHERE user_id = $1`, [id]);
+    await client.query(
+      `UPDATE users SET name = 'Deleted user', email = $2, phone = NULL, disabled = TRUE, password_hash = $3 WHERE id = $1`,
+      [id, `deleted-${id}@ambara.invalid`, await hashPassword(randomBytes(32).toString('hex'))]);
+    await client.query('COMMIT');
+  } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
+  res.json({ ok: true });
+}));
+
 // Saved addresses
 const addrCols = 'id, label, name, phone, line1, line2, city, state, pin, country, is_default AS "isDefault"';
 app.get('/api/addresses', auth, wrap(async (req, res) => {
