@@ -1,0 +1,16 @@
+# Netlify hosts only the web/ folder. /api calls are proxied to the API host,
+# so the browser never needs CORS. Replace the URL with your deployed API.
+[build]
+  publish = "web"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://ambara-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/Ambara.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"Ambara.apk\""

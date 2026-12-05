@@ -137,7 +137,35 @@ footer .wm b{color:#f4efe4}
 .drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
 .drawer h3{font-size:28px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:18px}
-#bagList{flex:1;overflow:auto;padding:12px 20px;display:grid;align-content:start;gap:14px}
+#bagList{display:grid;align-content:start;gap:14px}
+.stackf[hidden]{display:none}
+.dbody{flex:1;overflow:auto;padding:12px 20px 20px}
+.icons{gap:8px}
+.hbtn{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:transparent;font-size:14px;letter-spacing:.08em;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stackf{display:grid;gap:12px;margin-top:8px}
+.stackf label{display:grid;gap:6px;font-size:13px;letter-spacing:.06em;color:var(--mut)}
+.stackf input{flex:none;width:100%;color:var(--ink)}
+.stackf .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+#coForm{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+h4.sub{margin:8px 0 0;font:500 13px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hint{color:var(--mut);font-size:14px}
+.err{color:var(--rani);min-height:1.4em;margin:0;font-size:14px}
+.done{display:grid;gap:10px;padding:30px 0;text-align:center;justify-items:center}
+.done h3{font-size:30px}.done p{color:var(--mut);margin:0}
+.modal{position:fixed;z-index:90;left:50%;top:50%;width:min(480px,94vw);max-height:92vh;overflow:auto;background:var(--bg);display:none;translate:-50% -50%;border:1px solid var(--line);padding:24px 28px 28px}
+.modal.on{display:grid;gap:8px;align-content:start}
+.modal .x{justify-self:end;margin:-6px -10px 0 0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;border:0;background:transparent;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--zari)}
+.orders{display:grid;gap:12px;margin-bottom:10px}
+.ord{border:1px solid var(--line);padding:12px 14px;display:grid;gap:10px;background:var(--surface)}
+.ord .oh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.ord .oh b{color:var(--ink);font-weight:500}
+.ord .st{color:var(--gold);text-transform:capitalize}
+.ord .oi{display:flex;gap:6px;flex-wrap:wrap}
+.ord .oi img{width:44px;height:56px;object-fit:cover}
+@media(max-width:600px){#acctBtn{max-width:96px;padding:0 10px}#bagBtn{padding:0 10px}}
 .li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center}
 .li img{width:72px;height:90px;object-fit:cover}
 .li small{color:var(--mut)}
@@ -239,7 +267,7 @@ html.lenis,html.lenis body{height:auto}
   <div class="in">
     <nav class="nav" aria-label="Main"><a href="#shop" data-f="Women">Women</a><a href="#shop" data-f="Men">Men</a><a href="#shop" data-f="Kids">Kids</a><a href="#shop" data-f="Bridal">Bridal</a><a href="#jodi">Couples</a><a href="Ambara.apk" download>Get the app</a></nav>
     <a class="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small><sup>2.0</sup></a>
-    <div class="icons"><button id="bagBtn" aria-label="Open bag">Bag <span id="bagCount">0</span></button></div>
+    <div class="icons"><button id="acctBtn" class="hbtn" aria-label="Sign in">Sign in</button><button id="bagBtn" aria-label="Open bag">Bag <span id="bagCount">0</span></button></div>
   </div>
 </header>
 
@@ -267,7 +295,7 @@ html.lenis,html.lenis body{height:auto}
       <div class="chips" id="chips" role="group" aria-label="Filter"></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note">Demo store with sample prices. Photos are licensed stock images from Pexels, not Ambara customers.</p>
+    <p class="note">Demo store with sample prices. Orders are saved to your account, and no payment is taken.</p>
   </div>
 </section>
 
@@ -341,9 +369,22 @@ html.lenis,html.lenis body{height:auto}
 <div class="veil" id="veil"></div>
 <aside class="drawer" id="drawer" aria-label="Bag">
   <header><h3>Your bag</h3><button class="x" id="closeBag" aria-label="Close bag">✕</button></header>
-  <div id="bagList" data-lenis-prevent></div>
-  <div class="foot"><div class="sum"><span>Subtotal</span><span id="sub">₹0</span></div><button class="btn" id="checkout">Checkout</button><small id="coMsg" style="color:var(--mut)"></small></div>
+  <div class="dbody" data-lenis-prevent>
+    <div id="bagList"></div>
+    <form id="coForm" class="stackf" hidden novalidate>
+      <h4 class="sub">Deliver to</h4>
+      <label>Full name<input id="coName" name="name" autocomplete="name" required></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx" required></label>
+      <label>Address<input name="address" autocomplete="street-address" required></label>
+      <div class="two"><label>City<input name="city" autocomplete="address-level2" required></label><label>PIN code<input name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" required></label></div>
+    </form>
+  </div>
+  <div class="foot"><div class="sum"><span>Subtotal</span><span id="sub">₹0</span></div><button class="btn" id="checkout" form="coForm" type="button">Checkout</button><small id="coMsg" style="color:var(--mut)"></small></div>
 </aside>
+<div class="modal" id="acct" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Your account">
+  <button class="x" id="closeAcct" aria-label="Close">✕</button>
+  <div id="acctBody"></div>
+</div>
 <div class="sheet" id="sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="sName">
   <div class="pimg"><img id="sImg" src="" alt=""></div>
   <div class="body">
@@ -361,40 +402,9 @@ html.lenis,html.lenis body{height:auto}
 <script src="vendor/motion.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script>
-{
-const P=[
- {id:'gulnaar',n:'Gulnaar Kundan Bridal Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Silk velvet with zardozi and kundan',p:380000,w:16,t:'Bridal couture',b:1,d:'Our signature bridal piece. Crimson silk velvet worked in zardozi, with a veil-weight organza dupatta that flies when you move.'},
- {id:'n1',n:'Basant Mirror-work Lehenga',c:'Lehengas',town:'Jaipur, Rajasthan',fab:'Raw silk with gota and mirror work',p:245000,w:12,t:'New',d:'Marigold raw silk alive with hand-set mirrors and gota patti, made for haldi mornings in the haveli.'},
- {id:'l2',n:'Rani Zardozi Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Silk with zardozi',p:295000,w:14,t:'Bridal couture',b:1,d:'Red and gold zardozi lehenga with a cathedral-length dupatta that trails down palace steps.'},
- {id:'n2',n:'Sitara Ombre Sequin Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Georgette with hand-set sequins',p:165000,w:9,t:'',d:'Pastel ombre georgette covered in hand-set sequins that move like starlight at the sangeet.'},
- {id:'l1',n:'Chandni Net Lehenga',c:'Lehengas',town:'Lucknow, Uttar Pradesh',fab:'Net with silver mukaish',p:118000,w:8,t:'',d:'Sage net lehenga with silver mukaish and a sheer dupatta, for moonlit evenings.'},
- {id:'n12',n:'Meenakshi Kanjeevaram Saree',c:'Sarees',town:'Kanchipuram, Tamil Nadu',fab:'Pure mulberry silk with real zari',p:184000,w:12,t:'Heirloom',b:1,d:'Rust and gold mulberry silk with temple borders joined by hand in the korvai technique.'},
- {id:'s5',n:'Rajkumari Banarasi Katan Saree',c:'Sarees',town:'Banaras, Uttar Pradesh',fab:'Pure katan silk with real zari',p:128000,w:10,t:'Bestseller',b:1,d:'Deep maroon katan silk with gold temple borders, the kind of saree that is handed down.'},
- {id:'s3',n:'Panna Paithani Saree',c:'Sarees',town:'Paithan, Maharashtra',fab:'Pure silk, tapestry-woven pallu',p:96000,w:10,t:'',d:'Emerald silk with a tapestry-woven gold pallu that glows in evening light.'},
- {id:'s2',n:'Haveli Handloom Silk Saree',c:'Sarees',town:'Banaras, Uttar Pradesh',fab:'Handloom silk',p:42000,w:5,t:'',d:'Maroon handloom silk with a quiet woven texture, as at home in a heritage walk as at a dinner.'},
- {id:'s1',n:'Gulabi Chanderi Silk Saree',c:'Sarees',town:'Chanderi, Madhya Pradesh',fab:'Chanderi silk with zari border',p:38500,w:4,t:'New',d:'Rani pink Chanderi silk with a woven gold border, light enough for a long day of celebrations.'},
- {id:'k2',n:'Zoya Chikankari Anarkali',c:'Kurta sets',town:'Lucknow, Uttar Pradesh',fab:'Georgette and net with chikankari',p:68000,w:10,t:'',d:'Ivory Anarkali with fine hand chikankari and a flared net skirt that moves beautifully.'},
- {id:'m3',n:'Shahzada Silk Sherwani',c:'Men',town:'Banaras, Uttar Pradesh',fab:'Silk jacquard',p:185000,w:10,t:'Groom couture',b:1,d:'Ivory silk sherwani for the groom, styled with a red and gold dupatta and safa.'},
- {id:'m5',n:'Rajputana Bandhgala Sherwani',c:'Men',town:'Jodhpur, Rajasthan',fab:'Raw silk',p:145000,w:8,t:'Groom couture',b:1,d:'A regal ivory bandhgala sherwani, cut close and fully lined, made for the baraat.'},
- {id:'n6',n:'Jahanara Velvet Bandhgala',c:'Men',town:'Lucknow, Uttar Pradesh',fab:'Silk velvet with zardozi',p:96000,w:7,t:'New',d:'Plum silk velvet bandhgala with tonal zardozi, worn over an ivory kurta and churidar.'},
- {id:'n15',n:'Ivory Raw-silk Bandhgala',c:'Men',town:'Jaipur, Rajasthan',fab:'Raw silk',p:58000,w:5,t:'',d:'Clean ivory raw-silk bandhgala with a red pocket square. The reception look, perfected.'},
- {id:'kd1',n:'Little Rani Banarasi Pavadai',c:'Kids',town:'Banaras, Uttar Pradesh',fab:'Banarasi silk with zari',p:16500,w:4,t:'New',d:'Red and gold silk blouse with puff sleeves over a green Banarasi pavadai. Made for temple visits and twirling.'},
- {id:'kd5',n:'Gulabi Gota Lehenga Choli',c:'Kids',town:'Jaipur, Rajasthan',fab:'Silk with gota and zari',p:14900,w:3,t:'Festive',d:'Hot pink lehenga with a gold embroidered choli and orange border, light enough to dance in all evening.'},
- {id:'kd2',n:'Mayil Pattu Pavadai',c:'Kids',town:'Kanchipuram, Tamil Nadu',fab:'Pure silk with peacock border',p:12800,w:3,t:'',d:'Ivory silk skirt with a woven peacock border and a checked silk blouse, a classic for Onam and Pongal.'},
- {id:'kd9',n:'Little Kanha Festive Set',c:'Kids',town:'Mathura, Uttar Pradesh',fab:'Silk dhoti with zari sash',p:6900,w:2,t:'Janmashtami',d:'Yellow silk kurta, red silk dhoti, gold sash, pearl malas and a peacock-feather crown for your little Krishna.'}
-];
+(async()=>{
 const LOOKS=[{f:'pheras',n:'The pheras',s:'Look 01'},{f:'sangeet',n:'Sangeet night',s:'Look 02'},{f:'n1',n:'Haveli light',s:'Look 03'},{f:'south',n:'Temple muhurtham',s:'Look 04'},{f:'gulnaar',n:'The bride',s:'Look 05'},{f:'reception',n:'Reception',s:'Look 06'},{f:'kd5',n:'Little celebrations',s:'Look 07'}];
 const ATLAS=[{n:'Chanderi',r:'Madhya Pradesh',w:'Sheer silk-cotton, gold buti'},{n:'Maheshwar',r:'Madhya Pradesh',w:'Checks and reversible borders'},{n:'Banaras',r:'Uttar Pradesh',w:'Katan silk brocade, real zari'},{n:'Kanchipuram',r:'Tamil Nadu',w:'Mulberry silk, temple borders'},{n:'Paithan',r:'Maharashtra',w:'Tapestry-woven peacock pallus'},{n:'Lucknow',r:'Uttar Pradesh',w:'Chikankari, zardozi and mukaish'}];
-const JODI=[
- {id:'j1',f:'pheras',n:'The Phera Pair',dv:'फेरे · North India',town:'Lucknow and Banaras',her:'Crimson velvet bridal lehenga in heavy gold zardozi, net dupatta',him:'Ivory and gold brocade sherwani, red safa, pearl mala',p:545000,a:'A bride in a crimson zardozi lehenga and a groom in an ivory sherwani in a palace courtyard',d:'The wedding itself. Crimson and ivory, hand-embroidered over sixteen weeks.'},
- {id:'j2',f:'haldi',n:'The Haldi Pair',dv:'हल्दी · Rajasthan',town:'Jaipur, Rajasthan',her:'Marigold silk lehenga with gota patti and mirror work',him:'Ivory chikankari kurta with a yellow silk dupatta',p:185000,a:'A couple in marigold yellow outfits in a haveli courtyard with marigold garlands',d:'Sunshine yellow for the haldi morning, light enough to laugh and dance in.'},
- {id:'j3',f:'mehendi',n:'The Mehendi Pair',dv:'मेहंदी · Gujarat',town:'Kutch, Gujarat',her:'Emerald and fuchsia silk lehenga with mirror work',him:'Sage embroidered kurta with a bandhani silk stole',p:220000,a:'A couple in emerald and fuchsia mehendi outfits in a floral garden',d:'Jewel tones and mirror work that sparkle with every hand you hold up.'},
- {id:'j4',f:'sangeet',n:'The Sangeet Pair',dv:'ਸੰਗੀਤ · Punjab',town:'Amritsar and Lucknow',her:'Wine sequinned lehenga with a phulkari dupatta',him:'Black velvet bandhgala in gold zardozi, rust silk turban',p:340000,a:'A Punjabi couple dancing in a sequinned lehenga and velvet bandhgala at night',d:'Made for the dance floor: sequins that catch every light and phulkari that flies.'},
- {id:'j5',f:'south',n:'The Kalyanam Pair',dv:'திருமணம் · Tamil Nadu',town:'Kanchipuram, Tamil Nadu',her:'Magenta and gold Kanjeevaram silk saree with temple border',him:'Ivory silk veshti and angavastram with gold zari',p:295000,a:'A South Indian couple in a Kanjeevaram saree and silk veshti at a temple',d:'Pure mulberry silk and real zari for the muhurtham.'},
- {id:'j6',f:'bengali',n:'The Biye Pair',dv:'বিয়ে · Bengal',town:'Banaras and Murshidabad',her:'Red Banarasi silk saree with gold zari',him:'Ivory silk dhoti and gold-embroidered panjabi',p:260000,a:'A Bengali couple in a red Banarasi saree, shola crown and topor in a heritage mansion',d:'Red and gold Banarasi, finished for the shubho drishti.'},
- {id:'j7',f:'marathi',n:'The Lagna Pair',dv:'लग्न · Maharashtra',town:'Paithan and Yeola',her:'Peacock green Paithani nauvari silk saree',him:'Ivory silk kurta and dhoti, saffron pheta, Paithani stole',p:240000,a:'A Marathi couple in a Paithani nauvari saree and saffron pheta on fort steps',d:'Peacock Paithani woven on the loom for months, matched down to his stole.'},
- {id:'j8',f:'reception',n:'The Reception Pair',dv:'रिसेप्शन · Night',town:'Lucknow, Uttar Pradesh',her:'Champagne saree gown in crystal and pearl hand embellishment',him:'Midnight velvet sherwani with tonal embroidery',p:380000,a:'A couple in a champagne embellished saree gown and black velvet sherwani on a palace terrace at night',d:'Champagne and midnight for the last, most glamorous night.'}
-];
 const HERO=[{f:'hero1',c:.6,a:'A bride in a crimson zardozi lehenga and a groom in an ivory sherwani walking through a palace hall'},{f:'hero2',c:.73,a:'A woman in an emerald lehenga with a flying dupatta on a lakeside palace terrace'},{f:'hero3',c:.84,a:'A bride in a pink Banarasi silk saree on temple steps at sunrise'}];
 const PEX={n1:16651974,l2:13661786};
 const M=window.Motion||null;
@@ -405,6 +415,22 @@ const inr=v=>'₹'+v.toLocaleString('en-IN');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AI=['haldi','mehendi','sangeet','pheras','south','bengali','marathi','reception','hero1','hero2','hero3','gulnaar','n2','l1','n12','s5','s3','s2','s1','k2','m3','m5','n6','n15','kd1','kd5','kd2','kd9'];
 const src=id=>AI.includes(id)?`img/ai/${id}.jpg`:/^cp/.test(id)?`img/c/${id}.jpg`:/^kd/.test(id)?`img/k/${id}.jpg`:/^[nh]\d/.test(id)?`img/n/${id}.jpg`:`img/e/${id}.jpg`;
+// ---- API: products, accounts, bag and orders live in the backend (see /api) ----
+const API='/api';
+let token=localStorage.getItem('ambaraToken')||null,me=null;try{me=JSON.parse(localStorage.getItem('ambaraUser')||'null')}catch(e){}
+async function api(path,opt={}){
+  const h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){if(r.status===401&&token)signOut();throw new Error(j.error||'Something went wrong. Please try again.')}
+  return j;
+}
+let P=[],JODI=[],apiDown=false;
+try{
+  const all=await api('/products');
+  P=all.filter(x=>x.kind==='single').map(x=>({id:x.id,n:x.name,c:x.category,town:x.town,fab:x.fabric,p:x.price,w:x.weeks,t:x.tag,b:x.bridal,d:x.description,img:x.image,alt:x.imageAlt,sz:x.sizes}));
+  JODI=all.filter(x=>x.kind==='pair').map(x=>({id:x.id,img:x.image,n:x.name,dv:x.details.dv,town:x.town,her:x.details.her,him:x.details.him,p:x.price,a:x.imageAlt,d:x.description}));
+}catch(e){apiDown=true;console.warn('Ambara API unreachable',e)}
 let bag=[];try{bag=JSON.parse(localStorage.getItem('ambaraBag2')||'[]')}catch(e){bag=[]}
 let filter='All';
 const FILTERS=['All','Sarees','Lehengas','Kurta sets','Men','Kids','Bridal'];
@@ -414,7 +440,8 @@ function chips(){$('#chips').innerHTML=FILTERS.concat(filter==='Women'||filter.s
 function renderGrid(){
   chips();
   const list=P.filter(x=>match(x,filter));
-  $('#grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}"><div class="tilt"><div class="img"><img src="${src(x.id)}" alt="${esc(x.n)} worn by a model" loading="lazy"><i class="gl"></i>${x.t?`<span class="tg">${x.t}</span>`:''}</div><div class="meta"><span class="town">${esc(x.town)}</span><h3>${esc(x.n)}</h3><div class="row"><span>${esc(x.fab)}</span><span class="price">${inr(x.p)}</span></div></div></div><button class="open" aria-label="View ${esc(x.n)}"></button><button class="add" aria-label="Add ${esc(x.n)} to bag">+</button></article>`).join('');
+  if(apiDown){$('#grid').innerHTML='<p class="empty" style="grid-column:1/-1">The shop is offline right now. Start it with <b>docker compose up</b> and refresh.</p>';return}
+  $('#grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}"><div class="tilt"><div class="img"><img src="${esc(x.img)}" alt="${esc(x.alt)}" loading="lazy"><i class="gl"></i>${x.t?`<span class="tg">${x.t}</span>`:''}</div><div class="meta"><span class="town">${esc(x.town)}</span><h3>${esc(x.n)}</h3><div class="row"><span>${esc(x.fab)}</span><span class="price">${inr(x.p)}</span></div></div></div><button class="open" aria-label="View ${esc(x.n)}"></button><button class="add" aria-label="Add ${esc(x.n)} to bag">+</button></article>`).join('');
   if(live){document.querySelectorAll('.card').forEach((c,i)=>{tilt(c);M.inView(c,()=>{const d=(i%4)*.09;M.animate(c,{opacity:[0,1],y:[50,0]},{delay:d,type:'spring',bounce:.2,duration:.9});M.animate(c.querySelector('.img'),{clipPath:['inset(100% 0 0 0)','inset(0% 0 0 0)']},{delay:d,duration:1.1,ease:[.7,0,.2,1]});M.animate(c.querySelector('img'),{scale:[1.35,1]},{delay:d,duration:1.6,ease:[.2,.7,.2,1]})},{amount:.15})})}
 }
 function tilt(card){
@@ -443,12 +470,17 @@ const seq=towns.map(w=>`<span>${w}</span><i>✦</i>`).join('');$('#mq').innerHTM
 let mg='';for(let i=0;i<24;i++){const a=i*15;mg+=`<ellipse rx="22" ry="80" transform="rotate(${a})"/><circle r="4" cy="-88" transform="rotate(${a+7.5})"/>`}
 $('#mg').innerHTML=mg+'<circle r="30"/><circle r="60"/><circle r="96"/>';
 
-function save(){try{localStorage.setItem('ambaraBag2',JSON.stringify(bag))}catch(e){}}
+let syncT=null,syncP=Promise.resolve();
+function save(){try{localStorage.setItem('ambaraBag2',JSON.stringify(bag))}catch(e){}
+  if(token&&!apiDown){clearTimeout(syncT);syncT=setTimeout(pushBag,400)}}
+function pushBag(){clearTimeout(syncT);syncP=api('/cart',{method:'PUT',body:{items:bag.map(b=>({id:b.id,size:b.s,qty:b.q}))}}).catch(e=>console.warn(e));return syncP}
+async function pullBag(){const local=bag;const srv=await api('/cart');const m=srv.map(r=>({id:r.id,s:r.size,q:r.qty}));
+  local.forEach(l=>{const ex=m.find(x=>x.id===l.id&&x.s===l.s);ex?ex.q=Math.max(ex.q,l.q):m.push({...l})});bag=m;renderBag();if(local.length)await pushBag()}
 const item=id=>P.find(p=>p.id===id)||JODI.find(j=>j.id===id);
-function renderBag(){bag=bag.filter(b=>item(b.id));
+function renderBag(){if(!apiDown)bag=bag.filter(b=>item(b.id));const vis=bag.filter(b=>item(b.id));
   $('#bagCount').textContent=bag.reduce((a,b)=>a+b.q,0);
-  $('#bagList').innerHTML=bag.length?bag.map((b,i)=>{const x=item(b.id);return `<div class="li"><img src="${src(x.id)}" alt=""><div><b style="font-weight:500">${esc(x.n)}</b><br><small>Size ${b.s} · ${inr(x.p)}</small></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button>${b.q}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`}).join(''):'<p class="empty">Your bag is empty. Begin with an heirloom.</p>';
-  $('#sub').textContent=inr(bag.reduce((a,b)=>a+b.q*item(b.id).p,0));
+  $('#bagList').innerHTML=vis.length?vis.map((b,i)=>{const x=item(b.id);return `<div class="li"><img src="${esc(x.img)}" alt=""><div><b style="font-weight:500">${esc(x.n)}</b><br><small>Size ${b.s} · ${inr(x.p)}</small></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button>${b.q}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`}).join(''):'<p class="empty">Your bag is empty. Begin with an heirloom.</p>';
+  $('#sub').textContent=inr(vis.reduce((a,b)=>a+b.q*item(b.id).p,0));if(!vis.length)coMode(false);
   save();
 }
 $('#bagList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=bag[+b.dataset.i];it.q+=+b.dataset.d;if(it.q<1)bag.splice(+b.dataset.i,1);renderBag()});
@@ -468,13 +500,63 @@ function bagOpen(on){window.__len&&(on?__len.stop():__len.start());
   if(on)$('#closeBag').focus();
 }
 $('#bagBtn').onclick=()=>bagOpen(true);$('#closeBag').onclick=()=>bagOpen(false);
-$('#checkout').onclick=()=>{$('#coMsg').textContent=bag.length?'This is a demo store, so checkout is not connected and no money is charged.':'Add a piece first.'};
+let checkoutMode=false,wantCheckout=false;
+function coMode(on){checkoutMode=on;$('#coForm').hidden=!on;$('#checkout').textContent=on?'Place order':'Checkout';$('#checkout').type=on?'submit':'button';
+  if(on){$('#coMsg').textContent='No payment is taken. Your order is saved to your account.';if(me&&!$('#coName').value)$('#coName').value=me.name;setTimeout(()=>$('#coForm').scrollIntoView({behavior:'smooth',block:'start'}),50)}}
+$('#checkout').onclick=e=>{if(checkoutMode)return;e.preventDefault();
+  if(!bag.length){$('#coMsg').textContent='Add a piece first.';return}
+  if(apiDown){$('#coMsg').textContent='The shop is offline, so orders cannot be placed right now.';return}
+  if(!token){wantCheckout=true;bagOpen(false);acctOpen('login','Sign in or create an account to place your order. Your bag is kept.');return}
+  coMode(true)};
+$('#coForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),btn=$('#checkout');
+  btn.disabled=true;$('#coMsg').textContent='Placing your order…';
+  try{await pushBag();const o=await api('/orders',{method:'POST',body:{shipping:Object.fromEntries(f)}});
+    bag=[];coMode(false);renderBag();e.target.reset();
+    $('#bagList').innerHTML=`<div class="done"><span class="deva" style="color:var(--gold);font-size:22px">धन्यवाद</span><h3>Order ${esc(o.number)} placed</h3><p>${o.items.length} piece${o.items.length>1?'s':''}, ${inr(o.total)}. We will write to ${esc(me.email)} when it leaves the atelier.</p><button class="btn line" type="button" id="seeOrders">See my orders</button></div>`;
+    $('#coMsg').textContent='';$('#seeOrders').onclick=()=>{bagOpen(false);acctOpen()};
+    if(live)M.animate('.done > *',{opacity:[0,1],y:[16,0]},{delay:M.stagger(.08),duration:.6});
+  }catch(err){$('#coMsg').textContent=err.message}finally{btn.disabled=false}});
+
+// ---------- accounts ----------
+let acctOn=false,acctTab='login';
+function setUser(t,u){token=t;me=u;if(t){localStorage.setItem('ambaraToken',t);localStorage.setItem('ambaraUser',JSON.stringify(u))}else{localStorage.removeItem('ambaraToken');localStorage.removeItem('ambaraUser')}
+  $('#acctBtn').textContent=me?me.name.split(' ')[0]:'Sign in';$('#acctBtn').setAttribute('aria-label',me?'Your account':'Sign in')}
+function signOut(){setUser(null,null);bag=[];coMode(false);renderBag();if(acctOn)renderAcct()}
+async function renderAcct(note){
+  const box=$('#acctBody');
+  if(!me){box.innerHTML=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${acctTab==='login'}" data-t="login">Sign in</button><button role="tab" aria-selected="${acctTab==='signup'}" data-t="signup">Create account</button></div>
+    ${note?`<p class="hint">${esc(note)}</p>`:''}
+    <form id="authForm" class="stackf" novalidate>
+      ${acctTab==='signup'?'<label>Your name<input name="name" autocomplete="name" required></label>':''}
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input name="password" type="password" autocomplete="${acctTab==='signup'?'new-password':'current-password'}" minlength="8" required></label>
+      <button class="btn" type="submit">${acctTab==='signup'?'Create account':'Sign in'}</button>
+      <p class="err" id="authMsg" role="status"></p>
+    </form>`;
+    box.querySelector('input').focus();return}
+  box.innerHTML=`<span class="deva" style="color:var(--gold)">नमस्ते</span><h3 style="font-size:32px">${esc(me.name)}</h3><p class="hint" style="margin:0">${esc(me.email)}</p><h4 class="sub">Your orders</h4><div id="orders" class="orders"><p class="hint">Loading…</p></div><button class="btn line" id="signOut" type="button">Sign out</button>`;
+  $('#signOut').onclick=()=>{signOut()};
+  try{const os=await api('/orders');$('#orders').innerHTML=os.length?os.map(o=>`<div class="ord"><div class="oh"><b>${esc(o.number)}</b><span>${new Date(o.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><span class="st">${esc(o.status)}</span></div><div class="oi">${o.items.map(i=>`<img src="${esc(i.image)}" alt="" title="${esc(i.name)}">`).join('')}</div><div class="oh"><span>${o.items.reduce((a,i)=>a+i.qty,0)} piece(s) to ${esc(o.ship_city)}</span><b>${inr(o.total)}</b></div></div>`).join(''):'<p class="hint">No orders yet. Your first heirloom is waiting.</p>'}
+  catch(e){if($('#orders'))$('#orders').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+function acctOpen(tab,note){if(tab)acctTab=tab;acctOn=true;window.__len&&__len.stop();
+  $('#acct').classList.add('on');$('#veil').classList.add('on');
+  if(live){M.animate('#acct',{opacity:[0,1],y:[24,0]},{duration:.5,ease:[.2,.7,.2,1]});M.animate('#veil',{opacity:1},{duration:.3})}else $('#veil').style.opacity=1;
+  renderAcct(note);$('#closeAcct').focus()}
+function acctClose(){acctOn=false;wantCheckout=false;$('#acct').classList.remove('on');if(!drawerOn){window.__len&&__len.start();$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
+$('#acctBtn').onclick=()=>acctOpen();$('#closeAcct').onclick=acctClose;
+$('#acctBody').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){acctTab=t.dataset.t;renderAcct()}});
+$('#acctBody').addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;e.preventDefault();
+  const body=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button[type=submit]');btn.disabled=true;$('#authMsg').textContent='';
+  try{const r=await api(acctTab==='signup'?'/auth/signup':'/auth/login',{method:'POST',body});setUser(r.token,r.user);await pullBag();
+    if(wantCheckout){acctClose();bagOpen(true);coMode(true)}else renderAcct();
+  }catch(err){$('#authMsg').textContent=err.message;btn.disabled=false}});
 
 let cur=null,size='M';
 function sheet(id,fromImg){
   cur=P.find(p=>p.id===id);
-  const sz=cur.c==='Kids'?['2-3Y','4-5Y','6-7Y','8-9Y']:cur.c==='Sarees'?['Free size']:['XS','S','M','L','XL'];size=sz[Math.min(2,sz.length-1)];
-  $('#sImg').src=src(id);$('#sImg').alt=cur.n+' worn by a model';
+  const sz=cur.sz;size=sz[Math.min(2,sz.length-1)];
+  $('#sImg').src=cur.img;$('#sImg').alt=cur.alt;
   $('#sName').textContent=cur.n;$('#sTown').textContent=cur.town;$('#sPrice').textContent=inr(cur.p);$('#sDesc').textContent=cur.d;
   $('#sFacts').innerHTML=`<dt>Fabric</dt><dd>${esc(cur.fab)}</dd><dt>On the loom</dt><dd>${cur.w} week${cur.w>1?'s':''}</dd><dt>Ships</dt><dd>Insured, in a signature box</dd>`;
   $('#sizes').innerHTML=sz.map(s=>`<button aria-pressed="${s===size}">${s}</button>`).join('');
@@ -485,23 +567,26 @@ function sheet(id,fromImg){
   window.__len&&__len.stop();
   $('#closeSheet').focus();
 }
-function sheetClose(){window.__len&&!drawerOn&&__len.start();$('#sheet').classList.remove('on');if(!drawerOn){$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
+function sheetClose(){window.__len&&!drawerOn&&!acctOn&&__len.start();$('#sheet').classList.remove('on');if(!drawerOn&&!acctOn){$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
 $('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=b.textContent;document.querySelectorAll('#sizes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#sAdd').onclick=()=>{add(cur.id,size,$('#sImg'));sheetClose()};
 $('#closeSheet').onclick=sheetClose;
-$('#veil').onclick=()=>{sheetClose();if(drawerOn)bagOpen(false)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))sheetClose();else if(drawerOn)bagOpen(false)}});
+$('#veil').onclick=()=>{if(acctOn)acctClose();sheetClose();if(drawerOn)bagOpen(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(acctOn)acctClose();else if($('#sheet').classList.contains('on'))sheetClose();else if(drawerOn)bagOpen(false)}});
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const x=P.find(p=>p.id===c.dataset.id);if(e.target.closest('.add'))add(x.id,x.c==='Sarees'?'Free size':x.c==='Kids'?'4-5Y':'M',c.querySelector('img'));else if(e.target.closest('.open'))sheet(x.id,c.querySelector('img'))});
 
-$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#email').value.trim();$('#joinMsg').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'Thank you. This is a demo, so sign-up is not connected and nothing was sent.':'Please enter a valid email address.'});
+$('#joinForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#email').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('#joinMsg').textContent='Please enter a valid email address.';return}
+  try{await api('/subscribe',{method:'POST',body:{email:v}});$('#joinMsg').textContent='Welcome to the circle. You will hear from us at the next festive drop.';$('#email').value=''}catch(err){$('#joinMsg').textContent=err.message}});
 $('#credits').innerHTML='Hero, lookbook, Jodi edit and most product images are AI-generated campaign visuals, not real people or customers. Product photos from Pexels (Pexels License): '+Object.entries(PEX).map(([k,v])=>`<a href="https://www.pexels.com/photo/${v}/">${esc(k)}</a>`).join(', ')+'.';
 
 $('#heroPh').innerHTML=HERO.map((h,i)=>`<img src="${src(h.f)}" alt="${esc(h.a)}" class="${i?'':'on'}" style="object-position:${Math.round(h.c*100)}% 35%">`).join('');
 $('#ht').textContent=String(HERO.length).padStart(2,'0');
 $('#maniP').innerHTML=$('#maniP').innerHTML.replace(/<span class="sig">.*<\/span>/,'').trim().split(/\s+/).map(w=>`<span>${w}</span>`).join('')+'<span class="sig">The Ambara atelier</span>';
-$('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${src(j.f)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp">${inr(j.p)}<small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
+$('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${esc(j.img)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp">${inr(j.p)}<small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
 $('#stack').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=JODI[+b.dataset.j];add(j.id,'Pair',b.closest('.jc').querySelector('img'))});
-renderGrid();renderBag();
+setUser(token,me);renderGrid();renderBag();
+if(token&&!apiDown){api('/me').then(u=>{setUser(token,u);return pullBag()}).catch(()=>{})}
 
 function startGL(){
   const ph=$('#heroPh');const cv=document.createElement('canvas');cv.id='gl';
@@ -622,7 +707,7 @@ if(live){
   const cl=$('#curl');addEventListener('pointermove',e=>{M.animate(cl,{x:e.clientX,y:e.clientY},{type:'spring',stiffness:400,damping:30,mass:.5})},{passive:true});
   document.addEventListener('pointerover',e=>{const card=!!e.target.closest('.card .open'),hot=!!e.target.closest('a,button,.card');M.animate(cu,{scale:card?0:hot?1.8:1},{type:'spring',stiffness:300,damping:20});M.animate(cl,{opacity:card?1:0,scale:card?1:.5},{duration:.25})});
 }
-}
+})();
 </script>
 </body>
 </html>
