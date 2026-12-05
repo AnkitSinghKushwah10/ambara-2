@@ -1,5 +1,6 @@
 # One command: docker compose up --build
 # Shop:      http://localhost:8080
+# Admin:     http://localhost:8080/admin/
 # API:       http://localhost:4000/api/health
 # Postgres:  localhost:5433 (user/pass/db: ambara)
 
@@ -26,6 +27,13 @@ services:
       DATABASE_URL: postgres://ambara:ambara@db:5432/ambara
       JWT_SECRET: local-dev-secret-not-for-production
       PORT: 4000
+      UPLOAD_DIR: /app/uploads
+      # Local sample logins (see README "Sample logins"). Change these before deploying.
+      ADMIN_EMAIL: admin@ambara.local
+      ADMIN_PASSWORD: Ambara@Admin2026
+      SEED_DEMO: "true"
+    volumes:
+      - uploads:/app/uploads
     ports:
       - "4000:4000"
     depends_on:
@@ -41,3 +49,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

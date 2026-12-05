@@ -138,7 +138,34 @@ footer .wm b{color:#f4efe4}
 .drawer h3{font-size:28px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:18px}
 #bagList{display:grid;align-content:start;gap:14px}
-.stackf[hidden]{display:none}
+.stackf[hidden],#billF[hidden]{display:none}
+select{font:inherit;color:var(--ink);min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+#curSel{min-height:44px;background:transparent;padding:0 8px;color:inherit}
+#curSel[hidden]{display:none}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:14px!important;letter-spacing:0!important;color:var(--ink)!important}
+.chk input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--zari)}
+.pay{display:grid;gap:8px}
+.opt{display:flex!important;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:12px 14px;cursor:pointer;color:var(--ink)!important;letter-spacing:0!important;font-size:15px!important}
+.opt input{width:18px;height:18px;min-height:0;flex:none;margin-top:3px;accent-color:var(--zari)}
+.opt span{display:grid;gap:2px}.opt small{color:var(--mut);font-size:13px}
+.opt:has(input:checked){border-color:var(--zari);background:color-mix(in srgb,var(--zari) 8%,transparent)}
+button.ord{text-align:left;width:100%;cursor:pointer;font:inherit;color:inherit}
+button.ord:hover{border-color:var(--zari)}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+.st-cancelled,.st-returned{color:var(--rani)!important}.st-delivered{color:#3f8f5b!important}
+ol.track{list-style:none;margin:10px 0;padding:0;display:grid;gap:0}
+ol.track li{position:relative;padding:0 0 16px 28px;color:var(--mut);display:grid}
+ol.track li::before{content:"";position:absolute;left:5px;top:6px;width:10px;height:10px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+ol.track li::after{content:"";position:absolute;left:10px;top:18px;bottom:0;width:1px;background:var(--line)}
+ol.track li:last-child::after{display:none}
+ol.track li.on{color:var(--ink)}ol.track li.on::before{background:var(--zari);border-color:var(--zari)}ol.track li.on::after{background:var(--zari)}
+ol.track small{color:var(--mut);font-size:12px}
+.evs{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}.evs small{color:var(--mut)}.evs span{color:var(--mut)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pgbody p{color:var(--mut);margin:0 0 12px}
+footer .lnk{color:#bdb5cf;text-decoration:none}footer .lnk:hover{color:var(--zari)}
+#cEmail a{color:inherit}
+@media(max-width:600px){#curSel{padding:0 4px}.two-col{grid-template-columns:1fr}}
 .dbody{flex:1;overflow:auto;padding:12px 20px 20px}
 .icons{gap:8px}
 .hbtn{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:transparent;font-size:14px;letter-spacing:.08em;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -152,7 +179,7 @@ h4.sub{margin:8px 0 0;font:500 13px var(--fb);letter-spacing:.14em;text-transfor
 .err{color:var(--rani);min-height:1.4em;margin:0;font-size:14px}
 .done{display:grid;gap:10px;padding:30px 0;text-align:center;justify-items:center}
 .done h3{font-size:30px}.done p{color:var(--mut);margin:0}
-.modal{position:fixed;z-index:90;left:50%;top:50%;width:min(480px,94vw);max-height:92vh;overflow:auto;background:var(--bg);display:none;translate:-50% -50%;border:1px solid var(--line);padding:24px 28px 28px}
+.modal{position:fixed;z-index:90;left:50%;top:50%;width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--bg);display:none;translate:-50% -50%;border:1px solid var(--line);padding:24px 28px 28px}
 .modal.on{display:grid;gap:8px;align-content:start}
 .modal .x{justify-self:end;margin:-6px -10px 0 0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -262,12 +289,12 @@ html.lenis,html.lenis body{height:auto}
 <div id="bar"></div>
 <div id="cur"></div><div id="curl">VIEW</div><canvas id="trail" aria-hidden="true"></canvas><img id="pv" alt="" aria-hidden="true">
 <div id="pre" aria-hidden="true"><div class="pw" id="pw"><span>A</span><span>M</span><span>B</span><span>A</span><span>R</span><span>A</span></div><i class="ln" id="pln"></i><b id="pct">0</b><small>अम्बर</small></div>
-<div class="announce">Complimentary insured shipping across India · Exchange within 7 days</div>
+<div class="announce" data-cms="announce">Complimentary insured shipping across India · Exchange within 7 days</div>
 <header class="top">
   <div class="in">
     <nav class="nav" aria-label="Main"><a href="#shop" data-f="Women">Women</a><a href="#shop" data-f="Men">Men</a><a href="#shop" data-f="Kids">Kids</a><a href="#shop" data-f="Bridal">Bridal</a><a href="#jodi">Couples</a><a href="Ambara.apk" download>Get the app</a></nav>
     <a class="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small><sup>2.0</sup></a>
-    <div class="icons"><button id="acctBtn" class="hbtn" aria-label="Sign in">Sign in</button><button id="bagBtn" aria-label="Open bag">Bag <span id="bagCount">0</span></button></div>
+    <div class="icons"><select id="curSel" class="hbtn" aria-label="Currency" hidden></select><button id="acctBtn" class="hbtn" aria-label="Sign in">Sign in</button><button id="bagBtn" aria-label="Open bag">Bag <span id="bagCount">0</span></button></div>
   </div>
 </header>
 
@@ -278,9 +305,9 @@ html.lenis,html.lenis body{height:auto}
   <div class="hcount" aria-hidden="true"><span id="hn">01</span><i><b id="hbar"></b></i><span id="ht">03</span></div>
   <div class="in">
     <h1 class="big" id="mark" aria-label="Ambara 2.0"><span>A</span><span>M</span><span>B</span><span>A</span><span>R</span><span>A</span><span class="v">2.0</span></h1>
-    <p class="tag" id="tagline">Woven slowly. <em>Worn forever.</em></p>
+    <p class="tag" id="tagline" data-cms="heroTag">Woven slowly. <em>Worn forever.</em></p>
     <div class="hrow" id="hrow">
-      <p>Couture lehengas, heirloom sarees and sherwanis from master weavers across India, each signed with the name of the town that made it.</p>
+      <p data-cms="heroText">Couture lehengas, heirloom sarees and sherwanis from master weavers across India, each signed with the name of the town that made it.</p>
       <div class="cta"><a class="btn gold mag" href="#shop" data-f="Bridal">Bridal couture</a><a class="btn line mag" href="#shop" data-f="Sarees">Heirloom sarees</a><a class="btn line mag app-dl" href="Ambara.apk" download>Get the Android app</a></div>
     </div>
   </div>
@@ -291,7 +318,7 @@ html.lenis,html.lenis body{height:auto}
 <section class="band" id="shop">
   <div class="wrap">
     <div class="head">
-      <div><h2>The couture edit</h2><p>Bridal lehengas, heirloom silk sarees and groom couture, each made by hand over weeks in India's great weaving towns. Tap a piece to see its weave and town, or press + to add it to your bag.</p></div>
+      <div><h2 data-cms="shopTitle">The couture edit</h2><p data-cms="shopText">Bridal lehengas, heirloom silk sarees and groom couture, each made by hand over weeks in India's great weaving towns. Tap a piece to see its weave and town, or press + to add it to your bag.</p></div>
       <div class="chips" id="chips" role="group" aria-label="Filter"></div>
     </div>
     <div class="grid" id="grid"></div>
@@ -301,7 +328,7 @@ html.lenis,html.lenis body{height:auto}
 
 <section class="band" id="jodi">
   <div class="wrap">
-    <div class="head"><div><h2>The Jodi edit</h2><p>A matched pair for every function, from the haldi to the reception, and for every tradition, from Punjab to Tamil Nadu. Each pair ships together in one signature trunk.</p><p class="note" style="margin-top:6px">Couple images are AI-generated campaign visuals.</p></div></div>
+    <div class="head"><div><h2 data-cms="jodiTitle">The Jodi edit</h2><p data-cms="jodiText">A matched pair for every function, from the haldi to the reception, and for every tradition, from Punjab to Tamil Nadu. Each pair ships together in one signature trunk.</p><p class="note" style="margin-top:6px">Couple images are AI-generated campaign visuals.</p></div></div>
     <div class="stack" id="stack"></div>
   </div>
 </section>
@@ -326,9 +353,9 @@ html.lenis,html.lenis body{height:auto}
   <svg class="mandala" id="mandala" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#c8a96a" stroke-width=".6" id="mg"></g></svg>
   <div class="wrap">
     <div>
-      <h2>The Chanderi promise</h2>
-      <p>In the small town of Chanderi, weavers have worked silk and fine cotton together for centuries. The result is a fabric so sheer it seems to float, lit with tiny gold buti woven by hand.</p>
-      <p>Ambara 2.0 keeps that slowness and adds a new way to see it: every piece photographed in the open, the way it will actually be worn.</p>
+      <h2 data-cms="storyTitle">The Chanderi promise</h2>
+      <p data-cms="storyText1">In the small town of Chanderi, weavers have worked silk and fine cotton together for centuries. The result is a fabric so sheer it seems to float, lit with tiny gold buti woven by hand.</p>
+      <p data-cms="storyText2">Ambara 2.0 keeps that slowness and adds a new way to see it: every piece photographed in the open, the way it will actually be worn.</p>
       <div class="facts"><div><b>100%</b>handwoven</div><div><b>9 weeks</b>average on the loom</div><div><b>6</b>weaving towns</div></div>
     </div>
     <div class="arch"><img src="img/ai/bengali.jpg" alt="A Bengali bride in a red Banarasi saree with her groom" style="object-position:30% 30%"></div>
@@ -337,16 +364,16 @@ html.lenis,html.lenis body{height:auto}
 
 <section class="band">
   <div class="wrap promise">
-    <div><b>Handwoven, always</b><span>Every piece is made on a handloom and comes with an authenticity card.</span></div>
-    <div><b>Insured shipping</b><span>Complimentary, fully insured delivery across India in a signature box.</span></div>
-    <div><b>Easy exchange</b><span>Exchange within 7 days of delivery. Custom-fit pieces are final sale.</span></div>
-    <div><b>Personal styling</b><span>Talk to a stylist on WhatsApp before you buy.</span></div>
+    <div><b data-cms="promise1Title">Handwoven, always</b><span data-cms="promise1Text">Every piece is made on a handloom and comes with an authenticity card.</span></div>
+    <div><b data-cms="promise2Title">Insured shipping</b><span data-cms="promise2Text">Complimentary, fully insured delivery across India in a signature box.</span></div>
+    <div><b data-cms="promise3Title">Easy exchange</b><span data-cms="promise3Text">Exchange within 7 days of delivery. Custom-fit pieces are final sale.</span></div>
+    <div><b data-cms="promise4Title">Personal styling</b><span data-cms="promise4Text">Talk to a stylist on WhatsApp before you buy.</span></div>
   </div>
 </section>
 
 <section class="band join" id="join" style="border-top:1px solid var(--line)">
   <div class="wrap">
-    <div><h2>Join the Ambara circle</h2><p style="color:var(--mut);max-width:460px">First look at every festive drop, early access to bridal appointments and notes from the looms.</p></div>
+    <div><h2 data-cms="joinTitle">Join the Ambara circle</h2><p data-cms="joinText" style="color:var(--mut);max-width:460px">First look at every festive drop, early access to bridal appointments and notes from the looms.</p></div>
     <form id="joinForm" novalidate>
       <label for="email" style="position:absolute;left:-9999px">Email</label>
       <input id="email" type="email" placeholder="Your email for new collections" autocomplete="email">
@@ -358,10 +385,10 @@ html.lenis,html.lenis body{height:auto}
 
 <footer class="band">
   <div class="wrap g">
-    <div><a class="wm" href="#top" style="align-items:flex-start"><b>AMBARA</b><small>अम्बर</small></a><p style="max-width:320px">Handwoven heirlooms from India's great weaving towns, made slowly by master artisans.</p><a class="btn gold" href="Ambara.apk" download style="margin-top:18px">Download Android app</a><p style="font-size:13px;opacity:.7;margin-top:10px">Free APK, about 11 MB. Allow installs from your browser when Android asks.</p></div>
+    <div><a class="wm" href="#top" style="align-items:flex-start"><b>AMBARA</b><small>अम्बर</small></a><p style="max-width:320px" data-cms="footerAbout">Handwoven heirlooms from India's great weaving towns, made slowly by master artisans.</p><a class="btn gold" href="Ambara.apk" download style="margin-top:18px">Download Android app</a><p style="font-size:13px;opacity:.7;margin-top:10px">Free APK, about 11 MB. Allow installs from your browser when Android asks.</p></div>
     <div><h4>Shop</h4><ul><li>Sarees</li><li>Lehengas</li><li>Kurta sets</li><li>Men</li><li>Kids</li></ul></div>
-    <div><h4>Help</h4><ul><li>Shipping</li><li>Returns and exchange</li><li>Track your order</li><li>Size guide</li></ul></div>
-    <div><h4>Contact</h4><ul><li>care@ambara.example</li><li>+91 555 010 2026</li><li>WhatsApp styling</li></ul></div>
+    <div><h4>Help</h4><ul id="helpList"><li>Shipping</li><li>Returns and exchange</li><li>Track your order</li><li>Size guide</li></ul></div>
+    <div><h4>Contact</h4><ul><li id="cEmail" data-cms="contactEmail">care@ambara.example</li><li data-cms="contactPhone">+91 555 010 2026</li><li>WhatsApp styling</li></ul></div>
   </div>
   <div class="wrap"><div class="huge" aria-hidden="true">AMBARA</div><p class="credits" id="credits"></p></div>
 </footer>
@@ -411,7 +438,10 @@ const M=window.Motion||null;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const live=!!M&&!calm;
 const $=s=>document.querySelector(s);
-const inr=v=>'₹'+v.toLocaleString('en-IN');
+const INR={code:'INR',symbol:'₹',rate:1,locale:'en-IN'};let cc=INR;
+const money=(v,code='INR',rate=1)=>{try{return new Intl.NumberFormat(code==='INR'?'en-IN':'en',{style:'currency',currency:code,maximumFractionDigits:code==='INR'?0:2}).format(v*rate)}catch(e){return code+' '+(v*rate).toFixed(2)}};
+const inr=v=>money(v,cc.code,cc.rate);
+function refreshPrices(){document.querySelectorAll('[data-inr]').forEach(e=>e.textContent=inr(+e.dataset.inr));renderBag()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AI=['haldi','mehendi','sangeet','pheras','south','bengali','marathi','reception','hero1','hero2','hero3','gulnaar','n2','l1','n12','s5','s3','s2','s1','k2','m3','m5','n6','n15','kd1','kd5','kd2','kd9'];
 const src=id=>AI.includes(id)?`img/ai/${id}.jpg`:/^cp/.test(id)?`img/c/${id}.jpg`:/^kd/.test(id)?`img/k/${id}.jpg`:/^[nh]\d/.test(id)?`img/n/${id}.jpg`:`img/e/${id}.jpg`;
@@ -425,15 +455,25 @@ async function api(path,opt={}){
   if(!r.ok){if(r.status===401&&token)signOut();throw new Error(j.error||'Something went wrong. Please try again.')}
   return j;
 }
-let P=[],JODI=[],apiDown=false;
+let P=[],JODI=[],apiDown=false,SITE={content:{},categories:[],pages:[],currencies:{default:'INR',list:[]},payments:{methods:['cod']}};
 try{
-  const all=await api('/products');
+  const [all,site]=await Promise.all([api('/products'),api('/site')]);SITE=site;
   P=all.filter(x=>x.kind==='single').map(x=>({id:x.id,n:x.name,c:x.category,town:x.town,fab:x.fabric,p:x.price,w:x.weeks,t:x.tag,b:x.bridal,d:x.description,img:x.image,alt:x.imageAlt,sz:x.sizes}));
   JODI=all.filter(x=>x.kind==='pair').map(x=>({id:x.id,img:x.image,n:x.name,dv:x.details.dv,town:x.town,her:x.details.her,him:x.details.him,p:x.price,a:x.imageAlt,d:x.description}));
 }catch(e){apiDown=true;console.warn('Ambara API unreachable',e)}
 let bag=[];try{bag=JSON.parse(localStorage.getItem('ambaraBag2')||'[]')}catch(e){bag=[]}
 let filter='All';
-const FILTERS=['All','Sarees','Lehengas','Kurta sets','Men','Kids','Bridal'];
+const FILTERS=['All',...(SITE.categories.length?SITE.categories.filter(c=>c.inNav).map(c=>c.name):['Sarees','Lehengas','Kurta sets','Men','Kids']),'Bridal'];
+// currency switcher: prices are stored in INR and converted with the rates set in the admin
+{const L=SITE.currencies.list||[];const saved=localStorage.getItem('ambaraCur');cc=L.find(c=>c.code===saved)||L.find(c=>c.code===SITE.currencies.default)||INR;
+  if(L.length>1){$('#curSel').innerHTML=L.map(c=>`<option value="${esc(c.code)}" ${c.code===cc.code?'selected':''}>${esc(c.code)}</option>`).join('');$('#curSel').hidden=false;
+    $('#curSel').onchange=e=>{cc=L.find(c=>c.code===e.target.value)||INR;localStorage.setItem('ambaraCur',cc.code);refreshPrices();if(checkoutMode)buildCheckout()}}}
+// CMS: home page copy comes from the admin
+{const C=SITE.content||{};document.querySelectorAll('[data-cms]').forEach(el=>{const v=C[el.dataset.cms];if(v==null||v==='')return;
+  if(el.dataset.cms==='heroTag')el.innerHTML=esc(v).replace(/&lt;(\/?)em&gt;/g,'<$1em>');else el.textContent=v});
+  if(C.contactEmail)$('#cEmail').innerHTML=`<a href="mailto:${esc(C.contactEmail)}">${esc(C.contactEmail)}</a>`;
+  if(SITE.pages.length){$('#helpList').innerHTML=SITE.pages.map(p=>`<li><button class="lnk" type="button" data-page="${esc(p.slug)}">${esc(p.title)}</button></li>`).join('')+'<li><button class="lnk" type="button" id="trackLnk">Track your order</button></li>'}
+  $('#helpList').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)pageOpen(b.dataset.page);if(e.target.closest('#trackLnk')){me?acctOpen():acctOpen('login','Sign in to see and track your orders.')}})}
 const match=(x,f)=>f==='All'||x.c===f||(f==='Bridal'&&x.b)||(f==='Women'&&['Sarees','Lehengas','Kurta sets'].includes(x.c))||(f.startsWith('town:')&&x.town.startsWith(f.slice(5)));
 
 function chips(){$('#chips').innerHTML=FILTERS.concat(filter==='Women'||filter.startsWith('town:')?[filter]:[]).map(c=>`<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c.replace('town:',''))}</button>`).join('')}
@@ -441,7 +481,7 @@ function renderGrid(){
   chips();
   const list=P.filter(x=>match(x,filter));
   if(apiDown){$('#grid').innerHTML='<p class="empty" style="grid-column:1/-1">The shop is offline right now. Start it with <b>docker compose up</b> and refresh.</p>';return}
-  $('#grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}"><div class="tilt"><div class="img"><img src="${esc(x.img)}" alt="${esc(x.alt)}" loading="lazy"><i class="gl"></i>${x.t?`<span class="tg">${x.t}</span>`:''}</div><div class="meta"><span class="town">${esc(x.town)}</span><h3>${esc(x.n)}</h3><div class="row"><span>${esc(x.fab)}</span><span class="price">${inr(x.p)}</span></div></div></div><button class="open" aria-label="View ${esc(x.n)}"></button><button class="add" aria-label="Add ${esc(x.n)} to bag">+</button></article>`).join('');
+  $('#grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}"><div class="tilt"><div class="img"><img src="${esc(x.img)}" alt="${esc(x.alt)}" loading="lazy"><i class="gl"></i>${x.t?`<span class="tg">${x.t}</span>`:''}</div><div class="meta"><span class="town">${esc(x.town)}</span><h3>${esc(x.n)}</h3><div class="row"><span>${esc(x.fab)}</span><span class="price" data-inr="${x.p}">${inr(x.p)}</span></div></div></div><button class="open" aria-label="View ${esc(x.n)}"></button><button class="add" aria-label="Add ${esc(x.n)} to bag">+</button></article>`).join('');
   if(live){document.querySelectorAll('.card').forEach((c,i)=>{tilt(c);M.inView(c,()=>{const d=(i%4)*.09;M.animate(c,{opacity:[0,1],y:[50,0]},{delay:d,type:'spring',bounce:.2,duration:.9});M.animate(c.querySelector('.img'),{clipPath:['inset(100% 0 0 0)','inset(0% 0 0 0)']},{delay:d,duration:1.1,ease:[.7,0,.2,1]});M.animate(c.querySelector('img'),{scale:[1.35,1]},{delay:d,duration:1.6,ease:[.2,.7,.2,1]})},{amount:.15})})}
 }
 function tilt(card){
@@ -500,29 +540,70 @@ function bagOpen(on){window.__len&&(on?__len.stop():__len.start());
   if(on)$('#closeBag').focus();
 }
 $('#bagBtn').onclick=()=>bagOpen(true);$('#closeBag').onclick=()=>bagOpen(false);
-let checkoutMode=false,wantCheckout=false;
+// ---------- checkout: delivery + billing address, payment method ----------
+let checkoutMode=false,wantCheckout=false,addrBook=[];
+const COUNTRIES=['India','United States','United Kingdom','United Arab Emirates','Canada','Australia','Singapore','Germany','France','Netherlands','New Zealand','Saudi Arabia','Qatar','Malaysia','Nepal','Sri Lanka'];
+const addrFields=(p,a={})=>`<label>Full name<input name="${p}name" autocomplete="${p==='s_'?'shipping':'billing'} name" value="${esc(a.name||'')}" required></label>
+  <label>Phone<input name="${p}phone" type="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx" value="${esc(a.phone||'')}" required></label>
+  <label>Address<input name="${p}line1" autocomplete="${p==='s_'?'shipping':'billing'} address-line1" placeholder="House, street" value="${esc(a.line1||'')}" required></label>
+  <label>Area, landmark (optional)<input name="${p}line2" autocomplete="${p==='s_'?'shipping':'billing'} address-line2" value="${esc(a.line2||'')}"></label>
+  <div class="two"><label>City<input name="${p}city" autocomplete="${p==='s_'?'shipping':'billing'} address-level2" value="${esc(a.city||'')}" required></label><label>State<input name="${p}state" autocomplete="${p==='s_'?'shipping':'billing'} address-level1" value="${esc(a.state||'')}"></label></div>
+  <div class="two"><label>PIN / postal code<input name="${p}pin" autocomplete="${p==='s_'?'shipping':'billing'} postal-code" maxlength="10" value="${esc(a.pin||'')}" required></label><label>Country<input name="${p}country" list="countries" autocomplete="${p==='s_'?'shipping':'billing'} country-name" value="${esc(a.country||'India')}" required></label></div>`;
+const pickAddr=(f,p)=>({name:f.get(p+'name'),phone:f.get(p+'phone'),line1:f.get(p+'line1'),line2:f.get(p+'line2'),city:f.get(p+'city'),state:f.get(p+'state'),pin:f.get(p+'pin'),country:f.get(p+'country')});
+async function buildCheckout(){
+  try{addrBook=await api('/addresses')}catch(e){addrBook=[]}
+  const def=addrBook.find(a=>a.isDefault)||addrBook[0]||{name:me?.name,phone:me?.phone};
+  const methods=SITE.payments?.methods||['cod'];
+  $('#coForm').innerHTML=`<datalist id="countries">${COUNTRIES.map(c=>`<option value="${c}">`).join('')}</datalist>
+    <h4 class="sub">Deliver to</h4>
+    ${addrBook.length?`<label>Saved addresses<select id="coSaved">${addrBook.map(a=>`<option value="${a.id}" ${a===def?'selected':''}>${esc((a.label?a.label+': ':'')+a.line1+', '+a.city)}</option>`).join('')}<option value="">Use a new address</option></select></label>`:''}
+    <div class="stackf" id="shipF">${addrFields('s_',def)}</div>
+    <label class="chk"><input type="checkbox" name="save" ${addrBook.length?'':'checked'}> Save this address to my account</label>
+    <label class="chk"><input type="checkbox" id="sameBill" checked> Billing address is the same</label>
+    <div id="billF" class="stackf" hidden><h4 class="sub">Billing address</h4>${addrFields('b_',{country:'India'})}</div>
+    <h4 class="sub">Payment</h4>
+    <div class="pay">${methods.map((m,i)=>`<label class="opt"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}><span><b>${m==='cod'?'Cash on delivery':'Pay online'}</b><small>${m==='cod'?'Pay in cash or UPI when your parcel arrives.':'UPI, cards, net banking and wallets, secured by Razorpay.'}</small></span></label>`).join('')}</div>
+    ${cc.code!=='INR'?`<p class="hint" id="fxNote">Prices are shown in ${esc(cc.code)}. Your order is charged in Indian rupees.</p>`:''}`;
+  $('#billF').querySelectorAll('input').forEach(i=>i.disabled=true);
+  $('#sameBill').onchange=e=>{$('#billF').hidden=e.target.checked;$('#billF').querySelectorAll('input').forEach(i=>i.disabled=e.target.checked)};
+  const sv=$('#coSaved');if(sv)sv.onchange=()=>{const a=addrBook.find(x=>String(x.id)===sv.value)||{name:me?.name,phone:me?.phone,country:'India'};$('#shipF').innerHTML=addrFields('s_',a)};
+}
 function coMode(on){checkoutMode=on;$('#coForm').hidden=!on;$('#checkout').textContent=on?'Place order':'Checkout';$('#checkout').type=on?'submit':'button';
-  if(on){$('#coMsg').textContent='No payment is taken. Your order is saved to your account.';if(me&&!$('#coName').value)$('#coName').value=me.name;setTimeout(()=>$('#coForm').scrollIntoView({behavior:'smooth',block:'start'}),50)}}
+  if(on){$('#coMsg').textContent='';buildCheckout().then(()=>setTimeout(()=>$('#coForm').scrollIntoView({behavior:'smooth',block:'start'}),50))}}
 $('#checkout').onclick=e=>{if(checkoutMode)return;e.preventDefault();
   if(!bag.length){$('#coMsg').textContent='Add a piece first.';return}
   if(apiDown){$('#coMsg').textContent='The shop is offline, so orders cannot be placed right now.';return}
   if(!token){wantCheckout=true;bagOpen(false);acctOpen('login','Sign in or create an account to place your order. Your bag is kept.');return}
   coMode(true)};
+function loadRazorpay(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the payment window. Check your connection and try again.'));document.head.appendChild(s)})}
+function orderDone(o){bag=[];coMode(false);renderBag();$('#coForm').innerHTML='';
+  $('#bagList').innerHTML=`<div class="done"><span class="deva" style="color:var(--gold);font-size:22px">धन्यवाद</span><h3>Order ${esc(o.number)} placed</h3><p>${o.items.length} piece${o.items.length>1?'s':''}, ${esc(money(o.total,o.currency,o.fxRate))}. ${o.paymentMethod==='cod'?'Pay on delivery.':'Payment received.'} We will write to ${esc(me.email)} when it leaves the atelier.</p><button class="btn line" type="button" id="seeOrders">Track this order</button></div>`;
+  $('#coMsg').textContent='';$('#seeOrders').onclick=()=>{bagOpen(false);acctOpen(null,null,o.id)};
+  if(live)M.animate('.done > *',{opacity:[0,1],y:[16,0]},{delay:M.stagger(.08),duration:.6})}
 $('#coForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),btn=$('#checkout');
   btn.disabled=true;$('#coMsg').textContent='Placing your order…';
-  try{await pushBag();const o=await api('/orders',{method:'POST',body:{shipping:Object.fromEntries(f)}});
-    bag=[];coMode(false);renderBag();e.target.reset();
-    $('#bagList').innerHTML=`<div class="done"><span class="deva" style="color:var(--gold);font-size:22px">धन्यवाद</span><h3>Order ${esc(o.number)} placed</h3><p>${o.items.length} piece${o.items.length>1?'s':''}, ${inr(o.total)}. We will write to ${esc(me.email)} when it leaves the atelier.</p><button class="btn line" type="button" id="seeOrders">See my orders</button></div>`;
-    $('#coMsg').textContent='';$('#seeOrders').onclick=()=>{bagOpen(false);acctOpen()};
-    if(live)M.animate('.done > *',{opacity:[0,1],y:[16,0]},{delay:M.stagger(.08),duration:.6});
+  try{await pushBag();
+    const same=$('#sameBill').checked,pay=f.get('pay')||'cod';
+    const o=await api('/orders',{method:'POST',body:{shipping:pickAddr(f,'s_'),billingSameAsShipping:same,billing:same?null:pickAddr(f,'b_'),paymentMethod:pay,currency:cc.code,saveAddress:!!f.get('save')}});
+    if(pay!=='razorpay'||!o.razorpay){orderDone(o);return}
+    $('#coMsg').textContent='Opening secure payment…';await loadRazorpay();
+    await new Promise((resolve)=>{const rz=new Razorpay({key:o.razorpay.keyId,order_id:o.razorpay.orderId,amount:o.razorpay.amount,currency:o.razorpay.currency,name:'Ambara',description:'Order '+o.number,prefill:{name:me.name,email:me.email,contact:o.shipping.phone},theme:{color:'#14122a'},
+      handler:async r=>{try{const v=await api(`/orders/${o.id}/verify-payment`,{method:'POST',body:r});orderDone(v)}catch(err){$('#coMsg').textContent=err.message}resolve()},
+      modal:{ondismiss:async()=>{try{await api(`/orders/${o.id}/cancel`,{method:'POST'})}catch(_){}$('#coMsg').textContent='Payment was not finished, so the order was cancelled. Your bag is still here.';resolve()}}});
+      rz.open()});
   }catch(err){$('#coMsg').textContent=err.message}finally{btn.disabled=false}});
 
-// ---------- accounts ----------
-let acctOn=false,acctTab='login';
+// ---------- accounts: orders with tracking, addresses, profile ----------
+let acctOn=false,acctTab='login',acctView='orders';
+const STEPS=[['placed','Order placed'],['confirmed','Confirmed'],['packed','Packed'],['shipped','Shipped'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
+const ST={awaiting_payment:'Awaiting payment',placed:'Placed',confirmed:'Confirmed',packed:'Packed',shipped:'Shipped',out_for_delivery:'Out for delivery',delivered:'Delivered',cancelled:'Cancelled',returned:'Returned'};
+const fmtDate=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const fmtTime=d=>new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const addrHtml=a=>a?`${esc(a.name)}<br>${esc(a.line1)}${a.line2?', '+esc(a.line2):''}<br>${esc(a.city)}${a.state?', '+esc(a.state):''} ${esc(a.pin)}<br>${esc(a.country||'India')}<br>${esc(a.phone)}`:'';
 function setUser(t,u){token=t;me=u;if(t){localStorage.setItem('ambaraToken',t);localStorage.setItem('ambaraUser',JSON.stringify(u))}else{localStorage.removeItem('ambaraToken');localStorage.removeItem('ambaraUser')}
   $('#acctBtn').textContent=me?me.name.split(' ')[0]:'Sign in';$('#acctBtn').setAttribute('aria-label',me?'Your account':'Sign in')}
 function signOut(){setUser(null,null);bag=[];coMode(false);renderBag();if(acctOn)renderAcct()}
-async function renderAcct(note){
+async function renderAcct(note,orderId){
   const box=$('#acctBody');
   if(!me){box.innerHTML=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${acctTab==='login'}" data-t="login">Sign in</button><button role="tab" aria-selected="${acctTab==='signup'}" data-t="signup">Create account</button></div>
     ${note?`<p class="hint">${esc(note)}</p>`:''}
@@ -534,30 +615,78 @@ async function renderAcct(note){
       <p class="err" id="authMsg" role="status"></p>
     </form>`;
     box.querySelector('input').focus();return}
-  box.innerHTML=`<span class="deva" style="color:var(--gold)">नमस्ते</span><h3 style="font-size:32px">${esc(me.name)}</h3><p class="hint" style="margin:0">${esc(me.email)}</p><h4 class="sub">Your orders</h4><div id="orders" class="orders"><p class="hint">Loading…</p></div><button class="btn line" id="signOut" type="button">Sign out</button>`;
+  if(orderId)return renderOrder(orderId);
+  box.innerHTML=`<span class="deva" style="color:var(--gold)">नमस्ते</span><h3 style="font-size:32px">${esc(me.name)}</h3><p class="hint" style="margin:0">${esc(me.email)}</p>
+    ${me.role==='admin'?'<a class="btn gold" href="admin/" style="margin-top:6px">Open admin panel</a>':''}
+    <div class="tabs" role="tablist" style="margin-top:8px">${[['orders','Orders'],['addresses','Addresses'],['profile','Profile']].map(([k,l])=>`<button role="tab" aria-selected="${acctView===k}" data-v="${k}">${l}</button>`).join('')}</div>
+    <div id="acctPane"><p class="hint">Loading…</p></div>
+    <button class="btn line" id="signOut" type="button">Sign out</button>`;
   $('#signOut').onclick=()=>{signOut()};
-  try{const os=await api('/orders');$('#orders').innerHTML=os.length?os.map(o=>`<div class="ord"><div class="oh"><b>${esc(o.number)}</b><span>${new Date(o.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><span class="st">${esc(o.status)}</span></div><div class="oi">${o.items.map(i=>`<img src="${esc(i.image)}" alt="" title="${esc(i.name)}">`).join('')}</div><div class="oh"><span>${o.items.reduce((a,i)=>a+i.qty,0)} piece(s) to ${esc(o.ship_city)}</span><b>${inr(o.total)}</b></div></div>`).join(''):'<p class="hint">No orders yet. Your first heirloom is waiting.</p>'}
-  catch(e){if($('#orders'))$('#orders').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+  const pane=$('#acctPane');
+  try{
+    if(acctView==='orders'){const os=await api('/orders');
+      pane.innerHTML=os.length?`<div class="orders">${os.map(o=>`<button class="ord" type="button" data-o="${o.id}"><div class="oh"><b>${esc(o.number)}</b><span>${fmtDate(o.createdAt)}</span><span class="st st-${o.status}">${ST[o.status]||esc(o.status)}</span></div><div class="oi">${o.items.map(i=>`<img src="${esc(i.image)}" alt="" title="${esc(i.name)}">`).join('')}</div><div class="oh"><span>${o.items.reduce((a,i)=>a+i.qty,0)} piece(s) to ${esc(o.city||'')}</span><b>${esc(money(o.total,o.currency,o.fxRate))}</b></div></button>`).join('')}</div>`:'<p class="hint">No orders yet. Your first heirloom is waiting.</p>'}
+    else if(acctView==='addresses'){addrBook=await api('/addresses');
+      pane.innerHTML=`<div class="orders">${addrBook.map(a=>`<div class="ord"><div class="oh"><b>${esc(a.label||'Address')}${a.isDefault?' · default':''}</b><span><button class="lnk" data-ea="${a.id}" type="button">Edit</button> <button class="lnk" data-da="${a.id}" type="button">Delete</button></span></div><p class="hint" style="margin:0">${addrHtml(a)}</p></div>`).join('')||'<p class="hint">No saved addresses yet.</p>'}</div>
+        <form id="addrForm" class="stackf" hidden novalidate><datalist id="countries">${COUNTRIES.map(c=>`<option value="${c}">`).join('')}</datalist><input type="hidden" name="id"><label>Label (Home, Office…)<input name="label"></label><div id="addrF" class="stackf"></div><label class="chk"><input type="checkbox" name="isDefault"> Make this my default address</label><button class="btn" type="submit">Save address</button><p class="err" id="addrMsg"></p></form>
+        <button class="btn line" id="addAddr" type="button">Add an address</button>`;
+      const showForm=a=>{const f=$('#addrForm');f.hidden=false;$('#addAddr').hidden=true;f.id.value=a?.id||'';f.label.value=a?.label||'';f.isDefault.checked=!!a?.isDefault;$('#addrF').innerHTML=addrFields('',a||{name:me.name,phone:me.phone,country:'India'});f.querySelector('#addrF input').focus()};
+      $('#addAddr').onclick=()=>showForm(null);
+      pane.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>showForm(addrBook.find(a=>a.id==b.dataset.ea)));
+      pane.querySelectorAll('[data-da]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this address?'))return;await api('/addresses/'+b.dataset.da,{method:'DELETE'});renderAcct()});
+      $('#addrForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const body={...pickAddr(f,''),label:f.get('label'),isDefault:!!f.get('isDefault')};
+        try{await api('/addresses'+(f.get('id')?'/'+f.get('id'):''),{method:f.get('id')?'PATCH':'POST',body});renderAcct()}catch(err){$('#addrMsg').textContent=err.message}}}
+    else{pane.innerHTML=`<form id="profForm" class="stackf" novalidate><label>Name<input name="name" value="${esc(me.name)}" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" value="${esc(me.phone||'')}" autocomplete="tel"></label><label>Email<input value="${esc(me.email)}" disabled></label><button class="btn" type="submit">Save profile</button><p class="err" id="profMsg" role="status"></p></form>
+        <form id="pwForm" class="stackf" novalidate><h4 class="sub">Change password</h4><label>Current password<input name="current" type="password" autocomplete="current-password"></label><label>New password<input name="next" type="password" autocomplete="new-password" minlength="8"></label><button class="btn line" type="submit">Update password</button><p class="err" id="pwMsg" role="status"></p></form>`;
+      $('#profForm').onsubmit=async e=>{e.preventDefault();try{const u=await api('/me',{method:'PATCH',body:Object.fromEntries(new FormData(e.target))});setUser(token,u);$('#profMsg').textContent='Saved.'}catch(err){$('#profMsg').textContent=err.message}};
+      $('#pwForm').onsubmit=async e=>{e.preventDefault();try{await api('/me/password',{method:'POST',body:Object.fromEntries(new FormData(e.target))});e.target.reset();$('#pwMsg').textContent='Password updated.'}catch(err){$('#pwMsg').textContent=err.message}}}
+  }catch(e){pane.innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
-function acctOpen(tab,note){if(tab)acctTab=tab;acctOn=true;window.__len&&__len.stop();
+async function renderOrder(id){
+  const box=$('#acctBody');box.innerHTML='<p class="hint">Loading…</p>';
+  let o;try{o=await api('/orders/'+id)}catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+  const at=s=>o.events.filter(e=>e.status===s).pop();
+  const reached=STEPS.findIndex(([s])=>s===o.status);
+  const ended=['cancelled','returned'].includes(o.status);
+  box.innerHTML=`<button class="lnk" id="backOrders" type="button">← All orders</button>
+    <h3 style="font-size:30px">${esc(o.number)}</h3><p class="hint" style="margin:0">Placed ${fmtDate(o.createdAt)} · <span class="st st-${o.status}">${ST[o.status]||esc(o.status)}</span></p>
+    ${ended||o.status==='awaiting_payment'?'':`<ol class="track">${STEPS.map(([s,l],i)=>{const e=at(s);return `<li class="${i<=reached?'on':''}"><b>${l}</b><small>${e?fmtTime(e.at):''}</small></li>`}).join('')}</ol>`}
+    ${o.trackingNumber?`<div class="ord"><div class="oh"><span>${esc(o.courier||'Courier')}</span><b>${esc(o.trackingNumber)}</b></div>${o.trackingUrl?`<a class="btn line" href="${esc(o.trackingUrl)}" target="_blank" rel="noopener">Track with ${esc(o.courier||'the courier')}</a>`:''}</div>`:''}
+    <h4 class="sub">Updates</h4><ul class="evs">${o.events.slice().reverse().map(e=>`<li><b>${ST[e.status]||esc(e.status)}</b> <small>${fmtTime(e.at)}</small>${e.note?`<br><span>${esc(e.note)}</span>`:''}</li>`).join('')}</ul>
+    <h4 class="sub">Pieces</h4><div class="orders">${o.items.map(i=>`<div class="li"><img src="${esc(i.image)}" alt=""><div><b style="font-weight:500">${esc(i.name)}</b><br><small>Size ${esc(i.size)} · Qty ${i.qty}</small></div><span>${esc(money(i.price*i.qty,o.currency,o.fxRate))}</span></div>`).join('')}</div>
+    <div class="sum"><span>Total</span><span>${esc(money(o.total,o.currency,o.fxRate))}</span></div>
+    <p class="hint" style="margin:0">${o.paymentMethod==='cod'?'Cash on delivery':'Paid online'} · payment ${esc(o.paymentStatus)}${o.currency!=='INR'?` · charged as ₹${o.total.toLocaleString('en-IN')}`:''}</p>
+    <div class="two-col"><div><h4 class="sub">Delivery address</h4><p class="hint">${addrHtml(o.shipping)}</p></div><div><h4 class="sub">Billing address</h4><p class="hint">${addrHtml(o.billing)}</p></div></div>
+    ${['awaiting_payment','placed','confirmed'].includes(o.status)?'<button class="btn line" id="cancelOrder" type="button">Cancel this order</button><p class="err" id="cancelMsg"></p>':''}`;
+  $('#backOrders').onclick=()=>{acctView='orders';renderAcct()};
+  if($('#cancelOrder'))$('#cancelOrder').onclick=async()=>{if(!confirm('Cancel order '+o.number+'?'))return;try{await api(`/orders/${o.id}/cancel`,{method:'POST'});renderOrder(o.id)}catch(err){$('#cancelMsg').textContent=err.message}};
+}
+function acctOpen(tab,note,orderId){if(tab)acctTab=tab;acctOn=true;window.__len&&__len.stop();
   $('#acct').classList.add('on');$('#veil').classList.add('on');
   if(live){M.animate('#acct',{opacity:[0,1],y:[24,0]},{duration:.5,ease:[.2,.7,.2,1]});M.animate('#veil',{opacity:1},{duration:.3})}else $('#veil').style.opacity=1;
-  renderAcct(note);$('#closeAcct').focus()}
+  renderAcct(note,orderId);$('#closeAcct').focus()}
 function acctClose(){acctOn=false;wantCheckout=false;$('#acct').classList.remove('on');if(!drawerOn){window.__len&&__len.start();$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
 $('#acctBtn').onclick=()=>acctOpen();$('#closeAcct').onclick=acctClose;
-$('#acctBody').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){acctTab=t.dataset.t;renderAcct()}});
+$('#acctBody').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){acctTab=t.dataset.t;renderAcct();return}
+  const v=e.target.closest('[data-v]');if(v){acctView=v.dataset.v;renderAcct();return}
+  const o=e.target.closest('[data-o]');if(o)renderOrder(o.dataset.o)});
 $('#acctBody').addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;e.preventDefault();
   const body=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button[type=submit]');btn.disabled=true;$('#authMsg').textContent='';
   try{const r=await api(acctTab==='signup'?'/auth/signup':'/auth/login',{method:'POST',body});setUser(r.token,r.user);await pullBag();
-    if(wantCheckout){acctClose();bagOpen(true);coMode(true)}else renderAcct();
+    if(wantCheckout){acctClose();bagOpen(true);coMode(true)}else{acctView='orders';renderAcct()}
   }catch(err){$('#authMsg').textContent=err.message;btn.disabled=false}});
+
+// ---------- CMS pages (footer help links) ----------
+async function pageOpen(slug){try{const p=await api('/pages/'+encodeURIComponent(slug));
+  $('#acctBody').innerHTML=`<h3 style="font-size:32px">${esc(p.title)}</h3><div class="pgbody">${p.body.split(/\n{2,}/).map(par=>`<p>${esc(par).replace(/\n/g,'<br>')}</p>`).join('')}</div>`;
+  acctOn=true;window.__len&&__len.stop();$('#acct').classList.add('on');$('#veil').classList.add('on');if(live){M.animate('#acct',{opacity:[0,1],y:[24,0]},{duration:.5});M.animate('#veil',{opacity:1},{duration:.3})}else $('#veil').style.opacity=1;$('#closeAcct').focus()}catch(e){}}
 
 let cur=null,size='M';
 function sheet(id,fromImg){
   cur=P.find(p=>p.id===id);
   const sz=cur.sz;size=sz[Math.min(2,sz.length-1)];
   $('#sImg').src=cur.img;$('#sImg').alt=cur.alt;
-  $('#sName').textContent=cur.n;$('#sTown').textContent=cur.town;$('#sPrice').textContent=inr(cur.p);$('#sDesc').textContent=cur.d;
+  $('#sName').textContent=cur.n;$('#sTown').textContent=cur.town;$('#sPrice').textContent=inr(cur.p);$('#sPrice').dataset.inr=cur.p;$('#sDesc').textContent=cur.d;
   $('#sFacts').innerHTML=`<dt>Fabric</dt><dd>${esc(cur.fab)}</dd><dt>On the loom</dt><dd>${cur.w} week${cur.w>1?'s':''}</dd><dt>Ships</dt><dd>Insured, in a signature box</dd>`;
   $('#sizes').innerHTML=sz.map(s=>`<button aria-pressed="${s===size}">${s}</button>`).join('');
   $('#sheet').classList.add('on');$('#veil').classList.add('on');
@@ -582,8 +711,9 @@ $('#credits').innerHTML='Hero, lookbook, Jodi edit and most product images are A
 
 $('#heroPh').innerHTML=HERO.map((h,i)=>`<img src="${src(h.f)}" alt="${esc(h.a)}" class="${i?'':'on'}" style="object-position:${Math.round(h.c*100)}% 35%">`).join('');
 $('#ht').textContent=String(HERO.length).padStart(2,'0');
+if(SITE.content?.manifesto)$('#maniP').innerHTML=esc(SITE.content.manifesto)+'<span class="sig">The Ambara atelier</span>';
 $('#maniP').innerHTML=$('#maniP').innerHTML.replace(/<span class="sig">.*<\/span>/,'').trim().split(/\s+/).map(w=>`<span>${w}</span>`).join('')+'<span class="sig">The Ambara atelier</span>';
-$('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${esc(j.img)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp">${inr(j.p)}<small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
+$('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${esc(j.img)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp"><span data-inr="${j.p}">${inr(j.p)}</span><small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
 $('#stack').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=JODI[+b.dataset.j];add(j.id,'Pair',b.closest('.jc').querySelector('img'))});
 setUser(token,me);renderGrid();renderBag();
 if(token&&!apiDown){api('/me').then(u=>{setUser(token,u);return pullBag()}).catch(()=>{})}

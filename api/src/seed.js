@@ -62,17 +62,108 @@ const PAIRS = [
 
 export const PRODUCTS = [...SINGLES, ...PAIRS].map((p, i) => ({ ...p, sort: i }));
 
-export async function seed(db) {
+export const CATEGORIES = [
+  { name: 'Sarees', slug: 'sarees', sort: 1 },
+  { name: 'Lehengas', slug: 'lehengas', sort: 2 },
+  { name: 'Kurta sets', slug: 'kurta-sets', sort: 3 },
+  { name: 'Men', slug: 'men', sort: 4 },
+  { name: 'Kids', slug: 'kids', sort: 5 },
+  { name: 'Couples', slug: 'couples', sort: 6, in_nav: false }
+];
+
+// Everything the CMS can edit on the home page. Keys match data-cms="..." in web/index.html.
+export const CONTENT = {
+  announce: 'Complimentary insured shipping across India · Exchange within 7 days',
+  heroTag: 'Woven slowly. <em>Worn forever.</em>',
+  heroText: 'Couture lehengas, heirloom sarees and sherwanis from master weavers across India, each signed with the name of the town that made it.',
+  manifesto: 'Every Ambara piece begins as a single thread of silk and real zari, and ends as an heirloom. Woven by hand over weeks, worn for generations, and photographed under the open sky where it belongs.',
+  shopTitle: 'The couture edit',
+  shopText: "Bridal lehengas, heirloom silk sarees and groom couture, each made by hand over weeks in India's great weaving towns. Tap a piece to see its weave and town, or press + to add it to your bag.",
+  jodiTitle: 'The Jodi edit',
+  jodiText: 'A matched pair for every function, from the haldi to the reception, and for every tradition, from Punjab to Tamil Nadu. Each pair ships together in one signature trunk.',
+  storyTitle: 'The Chanderi promise',
+  storyText1: 'In the small town of Chanderi, weavers have worked silk and fine cotton together for centuries. The result is a fabric so sheer it seems to float, lit with tiny gold buti woven by hand.',
+  storyText2: 'Ambara 2.0 keeps that slowness and adds a new way to see it: every piece photographed in the open, the way it will actually be worn.',
+  promise1Title: 'Handwoven, always', promise1Text: 'Every piece is made on a handloom and comes with an authenticity card.',
+  promise2Title: 'Insured shipping', promise2Text: 'Complimentary, fully insured delivery across India in a signature box.',
+  promise3Title: 'Easy exchange', promise3Text: 'Exchange within 7 days of delivery. Custom-fit pieces are final sale.',
+  promise4Title: 'Personal styling', promise4Text: 'Talk to a stylist on WhatsApp before you buy.',
+  joinTitle: 'Join the Ambara circle',
+  joinText: 'First look at every festive drop, early access to bridal appointments and notes from the looms.',
+  footerAbout: "Handwoven heirlooms from India's great weaving towns, made slowly by master artisans.",
+  contactEmail: 'care@ambara.example',
+  contactPhone: '+91 555 010 2026'
+};
+
+export const PAYMENTS = {
+  cod: { enabled: true, label: 'Cash on delivery', maxOrder: 0 },
+  razorpay: { enabled: false, mode: 'test', keyId: '', keySecret: '' }
+};
+
+// Prices are stored in INR. Other currencies are shown using these rates (1 INR = rate).
+export const CURRENCIES = {
+  default: 'INR',
+  list: [
+    { code: 'INR', symbol: '₹', rate: 1, locale: 'en-IN', enabled: true },
+    { code: 'USD', symbol: '$', rate: 0.012, locale: 'en-US', enabled: true },
+    { code: 'GBP', symbol: '£', rate: 0.0094, locale: 'en-GB', enabled: true },
+    { code: 'EUR', symbol: '€', rate: 0.011, locale: 'de-DE', enabled: true },
+    { code: 'AED', symbol: 'AED ', rate: 0.044, locale: 'en-AE', enabled: true }
+  ]
+};
+
+export const PAGES = [
+  { slug: 'shipping', title: 'Shipping', sort: 1, body: 'Every Ambara order ships fully insured, in our signature box.\n\nIndia: complimentary delivery in 5 to 9 working days. Made-to-order pieces ship when they come off the loom; we will tell you the date when you order.\n\nInternational: delivery in 10 to 15 working days. Duties are paid by the receiver.' },
+  { slug: 'returns', title: 'Returns and exchange', sort: 2, body: 'You can exchange a piece within 7 days of delivery, unworn and with its tags and authenticity card.\n\nCustom-fit and made-to-measure pieces are final sale.\n\nTo start an exchange, write to us with your order number.' },
+  { slug: 'size-guide', title: 'Size guide', sort: 3, body: 'XS: bust 32, waist 26\nS: bust 34, waist 28\nM: bust 36, waist 30\nL: bust 38, waist 32\nXL: bust 40, waist 34\n\nAll measurements in inches. Sarees are free size. Our stylists can help on WhatsApp.' },
+  { slug: 'privacy', title: 'Privacy', sort: 4, body: 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.' }
+];
+
+export async function seed(db, { adminEmail, adminPassword, demo, hashPassword } = {}) {
+  // Products and the rest are inserted once; after that the admin owns them.
   for (const p of PRODUCTS) {
     await db.query(
       `INSERT INTO products (id, kind, name, category, town, fabric, price, weeks, tag, bridal, description, image, image_alt, sizes, details, sort)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
-       ON CONFLICT (id) DO UPDATE SET
-         kind=EXCLUDED.kind, name=EXCLUDED.name, category=EXCLUDED.category, town=EXCLUDED.town,
-         fabric=EXCLUDED.fabric, price=EXCLUDED.price, weeks=EXCLUDED.weeks, tag=EXCLUDED.tag,
-         bridal=EXCLUDED.bridal, description=EXCLUDED.description, image=EXCLUDED.image,
-         image_alt=EXCLUDED.image_alt, sizes=EXCLUDED.sizes, details=EXCLUDED.details, sort=EXCLUDED.sort`,
+       ON CONFLICT (id) DO NOTHING`,
       [p.id, p.kind, p.name, p.category, p.town, p.fabric, p.price, p.weeks, p.tag, p.bridal, p.description, p.image, p.image_alt, p.sizes, JSON.stringify(p.details), p.sort]
+    );
+  }
+  for (const c of CATEGORIES) {
+    await db.query('INSERT INTO categories (name, slug, sort, in_nav) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c.name, c.slug, c.sort, c.in_nav !== false]);
+  }
+  for (const [key, value] of Object.entries({ content: CONTENT, payments: PAYMENTS, currencies: CURRENCIES })) {
+    await db.query('INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT DO NOTHING', [key, JSON.stringify(value)]);
+  }
+  // New content keys added in later versions get merged in without touching edited ones.
+  await db.query(`UPDATE settings SET value = $1::jsonb || value WHERE key = 'content'`, [JSON.stringify(CONTENT)]);
+  for (const pg of PAGES) {
+    await db.query('INSERT INTO pages (slug, title, body, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [pg.slug, pg.title, pg.body, pg.sort]);
+  }
+  // Older orders: copy the flat address columns into the JSON shape and give them a first timeline event.
+  await db.query(`UPDATE orders SET shipping = jsonb_build_object('name', ship_name, 'phone', ship_phone, 'line1', ship_address, 'city', ship_city, 'pin', ship_pin, 'country', 'India')
+                   WHERE shipping IS NULL AND ship_name IS NOT NULL`);
+  await db.query(`UPDATE orders SET billing = shipping WHERE billing IS NULL`);
+  await db.query(`INSERT INTO order_events (order_id, status, created_at)
+                  SELECT id, 'placed', created_at FROM orders o WHERE NOT EXISTS (SELECT 1 FROM order_events e WHERE e.order_id = o.id)`);
+
+  // First admin account, from ADMIN_EMAIL / ADMIN_PASSWORD.
+  if (adminEmail && adminPassword) {
+    const { rows } = await db.query("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
+    if (!rows.length) {
+      await db.query(
+        `INSERT INTO users (name, email, password_hash, role) VALUES ('Ambara Admin', $1, $2, 'admin')
+         ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+        [adminEmail.toLowerCase(), await hashPassword(adminPassword)]
+      );
+      console.log(`Admin account ready: ${adminEmail}`);
+    }
+  }
+  // Optional demo customer for local testing (SEED_DEMO=true).
+  if (demo) {
+    await db.query(
+      `INSERT INTO users (name, email, password_hash, phone) VALUES ('Priya Sharma', 'customer@ambara.local', $1, '+91 98765 43210') ON CONFLICT (email) DO NOTHING`,
+      [await hashPassword('Customer@2026')]
     );
   }
   return PRODUCTS.length;
