@@ -45,6 +45,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   List<Map<String, dynamic>> orders = [];
   Set<int> unseen = {};
 
+  /// Store visits and video consults, with changes the shop made since I last looked.
+  List<Map<String, dynamic>> appointments = [];
+  Set<int> unseenAppts = {};
+
   bool get signedIn => user != null && api.token != null;
   int get bagCount => bag.fold(0, (a, b) => a + b.qty);
   Product? product(String id) => products.where((p) => p.id == id).firstOrNull;
@@ -241,6 +245,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _setSession(null, null);
     orders = [];
     unseen = {};
+    appointments = [];
+    unseenAppts = {};
     clearBag();
   }
 
@@ -259,13 +265,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // ---------- order updates ----------
-  int get updateCount => unseen.length;
+  int get updateCount => unseen.length + unseenAppts.length;
+
+  static String _apptKey(Map a) => '${a['status']}|${a['staffNote'] ?? ''}';
 
   /// Loads my orders and works out which ones changed since I last looked.
   Future<void> refreshOrders() async {
     if (!signedIn) return;
     try {
-      orders = [for (final o in await api.call('/orders') as List) Map<String, dynamic>.from(o)];
+      final r = await Future.wait([api.call('/orders'), api.call('/appointments')]);
+      orders = [for (final o in r[0] as List) Map<String, dynamic>.from(o)];
+      appointments = [for (final a in r[1] as List) Map<String, dynamic>.from(a)];
     } catch (_) {
       return;
     }
@@ -274,19 +284,57 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       for (final o in orders)
         if (!first && _seen['${o['id']}'] != o['status']) o['id'] as int
     };
+    // A booking I just made is not news; a change by the shop is.
+    unseenAppts = {
+      for (final a in appointments)
+        if (!first && _seen['a${a['id']}'] != null && _seen['a${a['id']}'] != _apptKey(a)) a['id'] as int
+    };
+    for (final a in appointments) {
+      _seen.putIfAbsent('a${a['id']}', () => _apptKey(a));
+    }
+    _prefs.setString('seen', jsonEncode(_seen));
     if (first) _markSeen();
     notifyListeners();
   }
 
   void markOrdersSeen() {
     unseen = {};
+    unseenAppts = {};
     _markSeen();
     notifyListeners();
   }
 
   void _markSeen() {
-    _seen = {for (final o in orders) '${o['id']}': '${o['status']}'};
+    _seen = {
+      for (final o in orders) '${o['id']}': '${o['status']}',
+      for (final a in appointments) 'a${a['id']}': _apptKey(a),
+    };
     _prefs.setString('seen', jsonEncode(_seen));
+  }
+
+  // ---------- appointments ----------
+  Future<Map<String, dynamic>> book(Map<String, dynamic> body) async {
+    final a = Map<String, dynamic>.from(await api.call('/appointments', method: 'POST', body: body));
+    appointments = [a, ...appointments];
+    _seen['a${a['id']}'] = _apptKey(a);
+    _prefs.setString('seen', jsonEncode(_seen));
+    notifyListeners();
+    return a;
+  }
+
+  Future<void> cancelAppointment(int id) async {
+    final a = Map<String, dynamic>.from(await api.call('/appointments/$id/cancel', method: 'POST'));
+    appointments = [for (final x in appointments) x['id'] == id ? a : x];
+    _seen['a$id'] = _apptKey(a);
+    _prefs.setString('seen', jsonEncode(_seen));
+    notifyListeners();
+  }
+
+  /// Upcoming bookings that are still on, soonest first.
+  List<Map<String, dynamic>> get upcoming {
+    final now = DateTime.now().subtract(const Duration(hours: 1));
+    return appointments.where((a) => ['booked', 'confirmed'].contains(a['status']) && DateTime.parse(a['startsAt']).isAfter(now)).toList()
+      ..sort((a, b) => '${a['startsAt']}'.compareTo('${b['startsAt']}'));
   }
 
   // ---------- wishlist ----------

@@ -4,6 +4,7 @@ import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import 'booking.dart';
 import 'order_detail.dart';
 
 /// Order updates: where each order is now, with new changes marked.
@@ -16,6 +17,7 @@ class UpdatesScreen extends StatefulWidget {
 class _UpdatesScreenState extends State<UpdatesScreen> {
   late final AppState _s = Scope.read(context);
   late Set<int> _fresh = {..._s.unseen};
+  late Set<int> _freshAppts = {..._s.unseenAppts};
   bool _loading = true;
 
   @override
@@ -29,6 +31,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
     if (!mounted) return;
     setState(() {
       _fresh = {..._fresh, ..._s.unseen};
+      _freshAppts = {..._freshAppts, ..._s.unseenAppts};
       _loading = false;
     });
     _s.markOrdersSeen();
@@ -58,21 +61,50 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final orders = Scope.of(context).orders;
+    final s = Scope.of(context);
+    final orders = s.orders;
+    final appts = [
+      ...s.upcoming,
+      ...s.appointments.where((a) => _freshAppts.contains(a['id']) && !s.upcoming.contains(a)),
+    ];
+    final head = appts.isEmpty ? 0 : 1;
     return Scaffold(
       appBar: AppBar(title: Text(tr('Order updates'), style: A.display(24))),
-      body: _loading && orders.isEmpty
+      body: _loading && orders.isEmpty && appts.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : orders.isEmpty
+          : orders.isEmpty && appts.isEmpty
               ? Empty(icon: Icons.notifications_none, title: tr('No updates yet'), text: tr('When you place an order, every step from the loom to your door shows up here.'))
               : RefreshIndicator(
                   onRefresh: _load,
                   color: A.zari,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-                    itemCount: orders.length,
+                    itemCount: orders.length + head,
                     separatorBuilder: (_, _) => const Divider(color: A.line, height: 1),
                     itemBuilder: (context, i) {
+                      if (head == 1 && i == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Eyebrow(tr('Appointments')),
+                            const SizedBox(height: 10),
+                            for (final a in appts) ...[
+                              if (_freshAppts.contains(a['id']))
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(color: A.rani, borderRadius: BorderRadius.circular(10)),
+                                    child: Text(tr('New'), style: A.body(11, color: Colors.white, weight: FontWeight.w600)),
+                                  ),
+                                ),
+                              AppointmentCard(a),
+                            ],
+                            if (orders.isNotEmpty) ...[const SizedBox(height: 10), Eyebrow(tr('Orders'))],
+                          ]),
+                        ).reveal();
+                      }
+                      i -= head;
                       final o = orders[i];
                       final status = '${o['status']}';
                       final isNew = _fresh.contains(o['id']);

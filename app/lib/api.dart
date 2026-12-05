@@ -76,6 +76,9 @@ class Site {
   final String defaultCurrency;
   final List<String> payMethods;
   final String? razorpayKeyId;
+
+  /// True when the server has a real 360° try-on service switched on.
+  final bool tryOn360;
   Site.fromJson(Map<String, dynamic> j)
       : content = Map<String, dynamic>.from(j['content'] ?? {}),
         categories = [for (final c in j['categories'] ?? []) Category.fromJson(c)],
@@ -83,7 +86,8 @@ class Site {
         currencies = [for (final c in j['currencies']?['list'] ?? []) Currency.fromJson(c)],
         defaultCurrency = j['currencies']?['default'] ?? 'INR',
         payMethods = List<String>.from(j['payments']?['methods'] ?? ['cod']),
-        razorpayKeyId = j['payments']?['razorpayKeyId'];
+        razorpayKeyId = j['payments']?['razorpayKeyId'],
+        tryOn360 = j['features']?['tryOn360'] == true;
   /// CMS text, in the app's language when the text still matches a known translation.
   String text(String k, [String fallback = '']) => tr((content[k] ?? fallback).toString().replaceAll(RegExp(r'<[^>]+>'), ''));
 }

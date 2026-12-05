@@ -5,6 +5,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'addresses.dart';
+import 'booking.dart';
 import 'auth.dart';
 import 'help.dart';
 import 'measure.dart';
@@ -54,6 +55,7 @@ class AccountScreen extends StatelessWidget {
         _Tile(Icons.location_on_outlined, tr('Addresses'), tr('Delivery and billing'), () => push(const AddressesScreen()), 2),
         _Tile(Icons.person_outline, tr('Profile and password'), tr('Name, phone, password, delete account'), () => push(const ProfileScreen()), 3),
         Padding(padding: const EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Your wedding'))),
+        _Tile(Icons.event_available_outlined, tr('My appointments'), s.upcoming.isEmpty ? tr('Store visits and video calls') : (s.upcoming.length == 1 ? tr('1 coming up') : tr('{n} coming up', {'n': s.upcoming.length})), () => push(const AppointmentsScreen()), 4),
         _Tile(Icons.favorite_border, tr('Wishlist'), s.wish.length == 1 ? tr('1 piece saved') : tr('{n} pieces saved', {'n': s.wish.length}), () => push(const WishlistScreen()), 4),
         _Tile(Icons.event_note_outlined, tr('Wedding planner'), tr('Haldi to reception, look by look'), () => push(const PlannerScreen()), 5),
         _Tile(Icons.straighten, tr('My measurements'), s.measures.isEmpty ? tr('Get size advice for every piece') : tr('Saved on this phone'), () => push(const MeasureScreen()), 6),

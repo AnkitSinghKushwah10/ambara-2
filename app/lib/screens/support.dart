@@ -4,6 +4,7 @@ import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import 'booking.dart';
 import 'help.dart';
 
 /// Contact the atelier, start an exchange, and quick answers.
@@ -44,6 +45,8 @@ class SupportScreen extends StatelessWidget {
         const SizedBox(height: 22),
         if (phone.isNotEmpty)
           _Contact(Icons.chat_outlined, tr('WhatsApp a stylist'), phone, () => open(context, whatsapp(phone, hello)), 2),
+        _Contact(Icons.videocam_outlined, tr('Video call with a stylist'), tr('Book a free call, join from your phone'), () => push(const BookingScreen(video: true)), 2),
+        _Contact(Icons.storefront_outlined, tr('Visit a store'), tr('Book a time and we have your pieces ready'), () => push(const BookingScreen()), 2),
         _Contact(Icons.mail_outline, tr('Email us'), mail, () => open(context, email(mail, about.isEmpty ? tr('A question for Ambara') : about, '$hello\n\n')), 3),
         if (phone.isNotEmpty)
           _Contact(Icons.call_outlined, tr('Call the atelier'), tr('Mon to Sat, 10:00 to 19:00 IST'), () => open(context, Uri(scheme: 'tel', path: phone.replaceAll(' ', ''))), 4),

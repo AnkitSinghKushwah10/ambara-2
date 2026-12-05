@@ -7,10 +7,12 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'help.dart';
+import 'booking.dart';
 import 'planner.dart';
 import 'shell.dart';
 import 'stories.dart';
 import 'stylist.dart';
+import 'tryon360.dart';
 import 'support.dart';
 import 'visual_search.dart';
 import 'wishlist.dart';
@@ -172,6 +174,8 @@ class _Tools extends StatelessWidget {
     void push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
     final tools = [
       (Icons.auto_awesome, tr('Style finder'), tr('Four questions, our picks'), () => push(const StylistScreen())),
+      (Icons.threesixty, tr('360° try-on'), tr('Turn around in a piece'), () => push(const TryOn360Screen())),
+      (Icons.event_available_outlined, tr('Meet a stylist'), tr('In store or on video'), () => push(const BookingScreen())),
       (Icons.palette_outlined, tr('Search by colour'), tr('From a photo or a swatch'), () => push(const VisualSearchScreen())),
       (Icons.event_note_outlined, tr('Wedding planner'), s.planCount == 0 ? tr('A look for every ceremony') : (s.planCount == 1 ? tr('1 look planned') : tr('{n} looks planned', {'n': s.planCount})), () => push(const PlannerScreen())),
       (Icons.favorite_border, tr('Wishlist'), s.wish.isEmpty ? tr('Save and share with family') : (s.wish.length == 1 ? tr('1 piece saved') : tr('{n} pieces saved', {'n': s.wish.length})), () => push(const WishlistScreen())),

@@ -14,6 +14,8 @@ import 'planner.dart';
 import 'shell.dart';
 import 'stories.dart';
 import 'tryon.dart';
+import 'tryon360.dart';
+import 'booking.dart';
 
 class ProductScreen extends StatefulWidget {
   final Product p;
@@ -112,7 +114,9 @@ class _ProductScreenState extends State<ProductScreen> {
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
                 child: Row(children: [
+                  if (!p.isPair) _Action(Icons.threesixty, tr('360° try-on'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOn360Screen(product: p)))),
                   if (!p.isPair) _Action(Icons.person_pin_outlined, tr('Try-on preview'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOnScreen(p)))),
+                  _Action(Icons.event_available_outlined, tr('See it with a stylist'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookingScreen(product: p)))),
                   _Action(
                     s.plan.values.any((l) => l.contains(p.id)) ? Icons.event_available : Icons.event_note_outlined,
                     tr('Wedding planner'),
