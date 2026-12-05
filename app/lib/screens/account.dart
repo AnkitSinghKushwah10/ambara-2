@@ -7,6 +7,11 @@ import '../widgets/ui.dart';
 import 'addresses.dart';
 import 'auth.dart';
 import 'help.dart';
+import 'measure.dart';
+import 'planner.dart';
+import 'support.dart';
+import 'updates.dart';
+import 'wishlist.dart';
 import 'orders.dart';
 import 'profile.dart';
 
@@ -44,14 +49,21 @@ class AccountScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 10),
-        _Tile(Icons.receipt_long_outlined, tr('My orders'), tr('Track, view and cancel'), () => push(const OrdersScreen()), 0),
-        _Tile(Icons.location_on_outlined, tr('Addresses'), tr('Delivery and billing'), () => push(const AddressesScreen()), 1),
-        _Tile(Icons.person_outline, tr('Profile and password'), tr('Name, phone, password'), () => push(const ProfileScreen()), 2),
-        _Tile(Icons.language, tr('Language'), languages[s.language]!, () => showLanguagePicker(context), 3),
-        _Tile(Icons.currency_exchange, tr('Currency'), tr('Prices shown in {code}', {'code': s.currency.code}), () => _pickCurrency(context), 3),
-        Padding(padding: EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Help'))),
+        _Tile(Icons.notifications_none, tr('Order updates'), s.updateCount > 0 ? (s.updateCount == 1 ? tr('1 new update') : tr('{n} new updates', {'n': s.updateCount})) : tr('Every step from the loom to your door'), () => push(const UpdatesScreen()), 0, badge: s.updateCount),
+        _Tile(Icons.receipt_long_outlined, tr('My orders'), tr('Track, view and cancel'), () => push(const OrdersScreen()), 1),
+        _Tile(Icons.location_on_outlined, tr('Addresses'), tr('Delivery and billing'), () => push(const AddressesScreen()), 2),
+        _Tile(Icons.person_outline, tr('Profile and password'), tr('Name, phone, password, delete account'), () => push(const ProfileScreen()), 3),
+        Padding(padding: const EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Your wedding'))),
+        _Tile(Icons.favorite_border, tr('Wishlist'), s.wish.length == 1 ? tr('1 piece saved') : tr('{n} pieces saved', {'n': s.wish.length}), () => push(const WishlistScreen()), 4),
+        _Tile(Icons.event_note_outlined, tr('Wedding planner'), tr('Haldi to reception, look by look'), () => push(const PlannerScreen()), 5),
+        _Tile(Icons.straighten, tr('My measurements'), s.measures.isEmpty ? tr('Get size advice for every piece') : tr('Saved on this phone'), () => push(const MeasureScreen()), 6),
+        Padding(padding: const EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Settings'))),
+        _Tile(Icons.language, tr('Language'), languages[s.language]!, () => showLanguagePicker(context), 7),
+        _Tile(Icons.currency_exchange, tr('Currency'), tr('Prices shown in {code}', {'code': s.currency.code}), () => _pickCurrency(context), 8),
+        Padding(padding: const EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Help'))),
+        _Tile(Icons.support_agent, tr('Help and support'), tr('WhatsApp, email, returns'), () => push(const SupportScreen()), 9),
         for (final (i, p) in (s.site?.pages ?? []).indexed)
-          _Tile(Icons.article_outlined, tr(p['title']), null, () => push(HelpScreen(slug: p['slug'], title: p['title'])), 4 + i),
+          _Tile(Icons.article_outlined, tr(p['title']), null, () => push(HelpScreen(slug: p['slug'], title: p['title'])), 10 + i),
         const SizedBox(height: 20),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -109,8 +121,8 @@ class _Tile extends StatelessWidget {
   final String title;
   final String? sub;
   final VoidCallback onTap;
-  final int i;
-  const _Tile(this.icon, this.title, this.sub, this.onTap, this.i);
+  final int i, badge;
+  const _Tile(this.icon, this.title, this.sub, this.onTap, this.i, {this.badge = 0});
   @override
   Widget build(BuildContext context) => ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 2),
@@ -122,7 +134,17 @@ class _Tile extends StatelessWidget {
         ),
         title: Text(title, style: A.body(15.5)),
         subtitle: sub == null ? null : Text(sub!, style: A.body(12.5, color: A.mut)),
-        trailing: const Icon(Icons.chevron_right, color: A.mut),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (badge > 0)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: A.rani, borderRadius: BorderRadius.circular(10)),
+              child: Text('$badge', style: A.body(11, color: Colors.white, weight: FontWeight.w600, height: 1)),
+            ),
+          const Icon(Icons.chevron_right, color: A.mut),
+        ]),
         onTap: onTap,
       ).reveal(i: i);
 }

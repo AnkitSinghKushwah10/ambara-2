@@ -41,6 +41,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) setState(() => savingPw = false);
   }
 
+  Future<void> _delete() async {
+    final pw = TextEditingController();
+    String? err;
+    bool busy = false;
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => AlertDialog(
+          backgroundColor: A.deep,
+          title: Text(tr('Delete your account?'), style: A.display(26)),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('This cannot be undone. Enter your password to confirm.'), style: A.body(14, color: A.mut)),
+            const SizedBox(height: 14),
+            TextField(controller: pw, obscureText: true, autofocus: true, decoration: InputDecoration(labelText: tr('Password'), errorText: err)),
+          ]),
+          actions: [
+            TextButton(onPressed: busy ? null : () => Navigator.pop(c, false), child: Text(tr('Keep my account'), style: A.body(14, color: A.ink))),
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      set(() => busy = true);
+                      try {
+                        await Scope.read(context).deleteAccount(pw.text);
+                        if (c.mounted) Navigator.pop(c, true);
+                      } on ApiError catch (e) {
+                        set(() {
+                          err = e.message;
+                          busy = false;
+                        });
+                      }
+                    },
+              child: Text(tr('Delete for good'), style: A.body(14, color: A.rani, weight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done == true && mounted) {
+      toast(context, tr('Your account has been deleted.'));
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final u = Scope.of(context).user;
@@ -64,6 +108,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         TextField(controller: _next, obscureText: true, decoration: InputDecoration(labelText: tr('New password'), helperText: tr('At least 8 characters'))),
         const SizedBox(height: 16),
         Btn(tr('Change password'), style: BtnStyle.line, busy: savingPw, onTap: _savePassword),
+        const SizedBox(height: 48),
+        Eyebrow(tr('Delete account')),
+        const SizedBox(height: 10),
+        Text(tr('This removes your name, email, phone, addresses and saved bag for good. Past orders stay with us for tax records, without your personal details.'), style: A.body(14, color: A.mut, height: 1.55)),
+        const SizedBox(height: 14),
+        Btn(tr('Delete my account'), style: BtnStyle.dark, icon: Icons.delete_outline, onTap: _delete),
       ]),
     );
   }

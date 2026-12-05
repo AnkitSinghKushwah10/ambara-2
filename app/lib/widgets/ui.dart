@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../config.dart';
 import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -140,7 +141,10 @@ class ProductCard extends StatelessWidget {
     final s = Scope.of(context);
     return SizedBox(
       width: width,
-      child: Pressable(
+      child: Semantics(
+        button: true,
+        label: '${p.name}, ${s.money(p.price)}',
+        child: Pressable(
         onTap: () => openProduct(context, p, hero: '$hero-${p.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
@@ -150,6 +154,7 @@ class ProductCard extends StatelessWidget {
               const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.center, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x99000000)]))),
               if (p.tag != null)
                 Positioned(top: 10, left: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), color: A.deep.withValues(alpha: .85), child: Text(tr(p.tag!), style: A.body(10.5, color: A.zari, spacing: .8)))),
+              Positioned(top: 6, right: 6, child: WishButton(p, size: 34)),
               Positioned(
                 right: 8,
                 bottom: 8,
@@ -160,12 +165,48 @@ class ProductCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(p.isPair ? (p.details['dv'] ?? p.town).toString() : p.townShort, style: A.body(11.5, color: A.zari, spacing: .4), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),
-          Text(p.name, style: A.display(19, height: 1.15), maxLines: 2, overflow: TextOverflow.ellipsis),
+          Flexible(child: Text(p.name, style: A.display(19, height: 1.15), maxLines: 2, overflow: TextOverflow.ellipsis)),
           const SizedBox(height: 4),
           Text(s.money(p.price), style: A.body(14, weight: FontWeight.w500)),
         ]),
       ),
+      ),
     ).reveal(i: index % 6);
+  }
+}
+
+/// Link to a piece on the website, for sharing.
+String productLink(Product p) => '${Config.baseUrl}/product/${p.id}';
+
+/// Heart that saves a piece to the wishlist.
+class WishButton extends StatelessWidget {
+  final Product p;
+  final double size;
+  const WishButton(this.p, {super.key, this.size = 44});
+  @override
+  Widget build(BuildContext context) {
+    final s = Scope.of(context);
+    final on = s.wished(p.id);
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: on ? tr('Remove from wishlist') : tr('Save to wishlist'),
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          final added = s.toggleWish(p.id);
+          toast(context, added ? tr('Saved to your wishlist') : tr('Removed from your wishlist'));
+        },
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: A.deep.withValues(alpha: .55)),
+          child: Icon(on ? Icons.favorite : Icons.favorite_border, size: size * .5, color: on ? A.rani : A.ink)
+              .animate(key: ValueKey(on))
+              .scale(begin: const Offset(.5, .5), end: const Offset(1, 1), duration: 450.ms, curve: Curves.elasticOut),
+        ),
+      ),
+    );
   }
 }
 

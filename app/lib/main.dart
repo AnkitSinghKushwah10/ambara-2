@@ -28,6 +28,8 @@ class AmbaraApp extends StatelessWidget {
           navigatorKey: rootNav,
           debugShowCheckedModeBanner: false,
           theme: A.theme(),
+          // Respect the phone's text size, within a range the layouts are built for.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: .85, maxScaleFactor: 1.4, child: child!),
           home: const Splash(),
         ),
       );

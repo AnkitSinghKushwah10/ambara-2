@@ -7,7 +7,13 @@ import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import 'package:share_plus/share_plus.dart';
+import '../stories.dart';
+import 'measure.dart';
+import 'planner.dart';
 import 'shell.dart';
+import 'stories.dart';
+import 'tryon.dart';
 
 class ProductScreen extends StatefulWidget {
   final Product p;
@@ -101,12 +107,45 @@ class _ProductScreenState extends State<ProductScreen> {
               ]).reveal(i: 2),
               const SizedBox(height: 16),
               Text(p.description, style: A.body(16, color: A.mut, height: 1.6)).reveal(i: 3),
+              const SizedBox(height: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(children: [
+                  if (!p.isPair) _Action(Icons.person_pin_outlined, tr('Try-on preview'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOnScreen(p)))),
+                  _Action(
+                    s.plan.values.any((l) => l.contains(p.id)) ? Icons.event_available : Icons.event_note_outlined,
+                    tr('Wedding planner'),
+                    () => showPlanSheet(context, p),
+                  ),
+                  _Action(Icons.ios_share, tr('Share'), () {
+                    final box = context.findRenderObject() as RenderBox?;
+                    SharePlus.instance.share(ShareParams(
+                      text: '${p.name}, ${s.money(p.price)}\n${productLink(p)}',
+                      sharePositionOrigin: box == null ? null : Rect.fromLTWH(0, 0, box.size.width, 200),
+                    ));
+                  }),
+                ]),
+              ).reveal(i: 3),
               const SizedBox(height: 22),
               if (p.sizes.length > 1) ...[
                 Row(key: _sizeKey, children: [
                   Text(tr('SIZE'), style: A.eyebrow(color: A.ink)),
                   const Spacer(),
-                  if (s.site?.pages.any((x) => x['slug'] == 'size-guide') == true) Text(tr('Size guide in Help'), style: A.body(12, color: A.mut)),
+                  TextButton.icon(
+                    onPressed: () async {
+                      final z = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => MeasureScreen(product: p)));
+                      if (z != null && context.mounted) {
+                        setState(() {
+                          size = z;
+                          added = false;
+                        });
+                        toast(context, tr('Size {size} chosen for you', {'size': z}), above: _buyBarHeight);
+                      }
+                    },
+                    icon: const Icon(Icons.straighten, size: 16, color: A.zari),
+                    label: Text(tr('Find my size'), style: A.body(13, color: A.zari)),
+                  ),
                 ]),
                 const SizedBox(height: 10),
                 Wrap(spacing: 10, runSpacing: 10, children: [
@@ -138,6 +177,12 @@ class _ProductScreenState extends State<ProductScreen> {
               _Details(p).reveal(i: 4),
               const SizedBox(height: 24),
               const _Perks(),
+              if (storyFor(p) case final st?) ...[
+                const SizedBox(height: 26),
+                Eyebrow(tr('The story of this craft')),
+                const SizedBox(height: 12),
+                StoryCard(st, height: 210),
+              ],
             ]),
           ),
           if (related.isNotEmpty || more.isNotEmpty) ...[
@@ -168,6 +213,8 @@ class _ProductScreenState extends State<ProductScreen> {
             child: Row(children: [
               _Glass(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
               Expanded(child: Opacity(opacity: barSolid, child: Text(p.name, style: A.display(19), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis))),
+              WishButton(p),
+              const SizedBox(width: 8),
               _Glass(icon: Icons.shopping_bag_outlined, badge: s.bagCount, onTap: () => Shell.of(context)?.goBag(context)),
             ]),
           ),
@@ -206,6 +253,35 @@ class _ProductScreenState extends State<ProductScreen> {
       ]),
     );
   }
+}
+
+class _Action extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _Action(this.icon, this.label, this.onTap);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: Semantics(
+          button: true,
+          child: Pressable(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(border: Border.all(color: A.line), borderRadius: BorderRadius.circular(22), color: A.surface),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 18, color: A.zari),
+                const SizedBox(width: 8),
+                Text(label, style: A.body(13.5)),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
 
 class _Glass extends StatelessWidget {

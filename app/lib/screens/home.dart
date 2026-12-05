@@ -7,7 +7,13 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'help.dart';
+import 'planner.dart';
 import 'shell.dart';
+import 'stories.dart';
+import 'stylist.dart';
+import 'support.dart';
+import 'visual_search.dart';
+import 'wishlist.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -62,6 +68,20 @@ class _HomeScreenState extends State<HomeScreen> {
           child: CustomScrollView(controller: _scroll, slivers: [
             SliverToBoxAdapter(child: _Hero(offset: _offset, site: site)),
             SliverToBoxAdapter(child: _Announce(site.text('announce'))),
+            if (s.offline)
+              SliverToBoxAdapter(
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: A.surface, border: Border.all(color: A.zari.withValues(alpha: .4)), borderRadius: BorderRadius.circular(4)),
+                  child: Row(children: [
+                    const Icon(Icons.cloud_off_outlined, color: A.zari, size: 18),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(tr('You are offline. Showing the collection as it was when you last connected.'), style: A.body(13))),
+                    TextButton(onPressed: s.load, child: Text(tr('Retry'), style: A.body(13, color: A.zari))),
+                  ]),
+                ),
+              ),
             const SliverToBoxAdapter(child: SizedBox(height: 34)),
             SliverToBoxAdapter(child: SectionHead(tr('Explore'), tr('Shop by craft'), action: tr('All'), onAction: () => Shell.of(context)?.goShop())),
             SliverToBoxAdapter(
@@ -80,7 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 30)),
+            const SliverToBoxAdapter(child: SizedBox(height: 26)),
+            SliverToBoxAdapter(child: SectionHead(tr('Atelier tools'), tr('Plan with us'))),
+            const SliverToBoxAdapter(child: _Tools()),
+            const SliverToBoxAdapter(child: SizedBox(height: 34)),
             SliverToBoxAdapter(child: SectionHead(tr('New on the loom'), site.text('shopTitle', tr('The couture edit')), action: tr('See all'), onAction: () => Shell.of(context)?.goShop())),
             SliverToBoxAdapter(
               child: SizedBox(
@@ -108,6 +131,9 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverToBoxAdapter(child: _Manifesto(site.text('manifesto'))),
             SliverToBoxAdapter(child: _Promises(site)),
             SliverToBoxAdapter(child: _Story(site, image: singles.where((p) => p.town.startsWith('Chanderi')).firstOrNull?.image ?? singles.lastOrNull?.image)),
+            const SliverToBoxAdapter(child: SizedBox(height: 30)),
+            SliverToBoxAdapter(child: SectionHead(tr('Weaver stories'), tr('Meet the crafts'))),
+            const SliverToBoxAdapter(child: StoriesCarousel()),
             SliverToBoxAdapter(child: _Join(site)),
             SliverToBoxAdapter(child: _Footer(site)),
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
@@ -133,6 +159,64 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// Shortcuts to the planning tools.
+class _Tools extends StatelessWidget {
+  const _Tools();
+  @override
+  Widget build(BuildContext context) {
+    final s = Scope.of(context);
+    void push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
+    final tools = [
+      (Icons.auto_awesome, tr('Style finder'), tr('Four questions, our picks'), () => push(const StylistScreen())),
+      (Icons.palette_outlined, tr('Search by colour'), tr('From a photo or a swatch'), () => push(const VisualSearchScreen())),
+      (Icons.event_note_outlined, tr('Wedding planner'), s.planCount == 0 ? tr('A look for every ceremony') : (s.planCount == 1 ? tr('1 look planned') : tr('{n} looks planned', {'n': s.planCount})), () => push(const PlannerScreen())),
+      (Icons.favorite_border, tr('Wishlist'), s.wish.isEmpty ? tr('Save and share with family') : (s.wish.length == 1 ? tr('1 piece saved') : tr('{n} pieces saved', {'n': s.wish.length})), () => push(const WishlistScreen())),
+      (Icons.support_agent, tr('Talk to us'), tr('WhatsApp, email, returns'), () => push(const SupportScreen())),
+    ];
+    return SizedBox(
+      height: 150,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: tools.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, i) {
+          final t = tools[i];
+          return Semantics(
+            button: true,
+            label: '${t.$2}, ${t.$3}',
+            excludeSemantics: true,
+            child: Pressable(
+              onTap: t.$4,
+              child: Container(
+                width: 150,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: A.zari.withValues(alpha: .28)),
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [A.deep2, A.deep]),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: A.zari.withValues(alpha: .14)),
+                    child: Icon(t.$1, color: A.zari, size: 21),
+                  ),
+                  const Spacer(),
+                  Text(t.$2, style: A.display(19, height: 1.1), maxLines: 2),
+                  const SizedBox(height: 3),
+                  Text(t.$3, style: A.body(11.5, color: A.mut, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+            ),
+          ).reveal(i: i);
+        },
+      ),
     );
   }
 }
