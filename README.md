@@ -21,6 +21,7 @@ docker compose up --build
 - Shop: http://localhost:8080
 - Admin panel: http://localhost:8080/admin/
 - API health: http://localhost:4000/api/health
+- Emails sent locally (password resets): http://localhost:8025 (Mailpit)
 - Postgres: `localhost:5433`, user, password and database all `ambara`
 
 The API creates the tables and seeds the 27 products on start, so there is nothing else to run. Stop with `Ctrl+C`. To wipe the database and start fresh: `docker compose down -v`.
@@ -33,6 +34,8 @@ These are created on first start by `docker-compose.yml`. Change them before you
 | --- | --- | --- |
 | Admin | `admin@ambara.local` | `Ambara@Admin2026` |
 | Demo customer | `customer@ambara.local` | `Customer@2026` |
+
+Forgot a password? Use "Forgot your password?" on the shop or admin sign-in. Locally the reset email lands in Mailpit at http://localhost:8025; in production set `SMTP_URL`, `MAIL_FROM` and `APP_URL` so it goes to real inboxes.
 
 The admin account is only created when no admin exists yet. You can make any customer an admin from Admin → Customers.
 
@@ -60,6 +63,8 @@ Orders with a tracking timeline and courier link, cancel before packing, saved a
 | GET | `/api/products/:id` | One product |
 | POST | `/api/auth/signup` | `{name, email, password}` → `{token, user}` |
 | POST | `/api/auth/login` | `{email, password}` → `{token, user}` |
+| POST | `/api/auth/forgot` | `{email}`: emails a one-time reset link (1 hour) |
+| POST | `/api/auth/reset` | `{token, password}` → `{token, user}` |
 | GET | `/api/site` | CMS content, categories, currencies, available payment methods, page list |
 | GET | `/api/pages/:slug` | A CMS page |
 | GET / PATCH | `/api/me` | The signed-in user; update name and phone |

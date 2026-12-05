@@ -613,6 +613,7 @@ async function renderAcct(note,orderId){
       <label>Password<input name="password" type="password" autocomplete="${acctTab==='signup'?'new-password':'current-password'}" minlength="8" required></label>
       <button class="btn" type="submit">${acctTab==='signup'?'Create account':'Sign in'}</button>
       <p class="err" id="authMsg" role="status"></p>
+      ${acctTab==='login'?'<a class="hint" href="reset.html">Forgot your password?</a>':''}
     </form>`;
     box.querySelector('input').focus();return}
   if(orderId)return renderOrder(orderId);

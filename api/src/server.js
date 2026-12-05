@@ -1,7 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import { readFile, mkdir } from 'node:fs/promises';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { sendMail } from './mail.js';
 import { seed } from './seed.js';
 import { adminRouter, UPLOAD_DIR } from './admin.js';
 import {
@@ -11,6 +12,7 @@ import {
 
 const PORT = Number(process.env.PORT || 4000);
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+const APP_URL = (process.env.APP_URL || 'http://localhost:8080').replace(/\/$/, '');
 
 if (process.env.NODE_ENV === 'production' && JWT_SECRET === 'dev-only-secret-change-me') {
   console.error('Set JWT_SECRET in production.');
@@ -116,6 +118,42 @@ app.post('/api/auth/login', wrap(async (req, res) => {
     throw new HttpError(401, 'That email and password do not match.');
   }
   if (u.disabled) throw new HttpError(403, 'This account has been disabled. Please contact us.');
+  res.json({ token: sign(u), user: publicUser(u) });
+}));
+
+// Forgot password: always answers the same way, so it never reveals who has an account.
+app.post('/api/auth/forgot', wrap(async (req, res) => {
+  const email = str(req.body?.email).toLowerCase();
+  if (!EMAIL.test(email)) throw new HttpError(400, 'Please enter a valid email address.');
+  const { rows: [u] } = await db.query('SELECT * FROM users WHERE email = $1 AND NOT disabled', [email]);
+  if (u) {
+    const { rows: [{ n }] } = await db.query(
+      "SELECT count(*)::int AS n FROM password_resets WHERE user_id = $1 AND created_at > now() - interval '1 hour'", [u.id]);
+    if (n < 5) {
+      const token = randomBytes(32).toString('base64url');
+      await db.query("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')",
+        [createHash('sha256').update(token).digest('hex'), u.id]);
+      const link = `${APP_URL}/reset.html?token=${token}`;
+      await sendMail({
+        to: u.email,
+        subject: 'Reset your Ambara password',
+        text: `Namaste ${u.name},\n\nUse this link to choose a new password. It works once and expires in 1 hour.\n\n${link}\n\nIf you did not ask for this, you can ignore this email.\n\nThe Ambara atelier`,
+        html: `<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:24px;color:#17151f"><p style="letter-spacing:.4em;font-size:20px;margin:0 0 20px">AMBARA</p><p>Namaste ${u.name.replace(/[<>&]/g, '')},</p><p>Use the button below to choose a new password. It works once and expires in 1 hour.</p><p><a href="${link}" style="display:inline-block;background:#14122a;color:#f4f3f0;padding:12px 22px;text-decoration:none;letter-spacing:.1em">RESET PASSWORD</a></p><p style="color:#6b6774;font-size:13px">If you did not ask for this, you can ignore this email.</p></div>`
+      }).catch((e) => console.error('Reset email failed', e.message));
+    }
+  }
+  res.json({ ok: true, message: 'If that email has an account, a reset link is on its way.' });
+}));
+
+app.post('/api/auth/reset', wrap(async (req, res) => {
+  const token = str(req.body?.token, 200), password = String(req.body?.password || '');
+  if (password.length < 8) throw new HttpError(400, 'Use at least 8 characters for your new password.');
+  const hash = createHash('sha256').update(token).digest('hex');
+  const { rows: [r] } = await db.query(
+    'UPDATE password_resets SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING user_id', [hash]);
+  if (!r) throw new HttpError(400, 'This reset link has expired or was already used. Ask for a new one.');
+  const { rows: [u] } = await db.query('UPDATE users SET password_hash = $2 WHERE id = $1 RETURNING *', [r.user_id, await hashPassword(password)]);
+  await db.query('UPDATE password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL', [r.user_id]);
   res.json({ token: sign(u), user: publicUser(u) });
 }));
 

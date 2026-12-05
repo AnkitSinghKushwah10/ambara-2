@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reset your password · Ambara</title>
+<link rel="stylesheet" href="fonts/f.css">
+<style>
+:root{--bg:#f4f3f0;--ink:#17151f;--mut:#6b6774;--line:#e0dde3;--deep:#14122a;--zari:#c8a96a;--gold:#94733a;--rani:#9e2a5b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#14122a,#2a1838 60%,#5e1a3f);font:16px/1.55 "Jost",system-ui,sans-serif;color:var(--ink)}
+form{width:min(420px,100%);background:var(--bg);border:1px solid var(--zari);padding:32px;display:grid;gap:14px}
+.wm{text-align:center;line-height:1;margin-bottom:6px}.wm b{font:400 26px "Italiana",Georgia,serif;letter-spacing:.42em;margin-right:-.42em}.wm small{display:block;font:14px "Tiro Devanagari Hindi",serif;color:var(--gold);margin-top:6px}
+h1{font:400 30px "Italiana",Georgia,serif;margin:0}
+p{margin:0;color:var(--mut)}
+label{display:grid;gap:6px;font-size:13px;color:var(--mut);letter-spacing:.04em}
+input{font:inherit;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+button{font:inherit;min-height:48px;border:0;border-radius:2px;background:var(--deep);color:#f4f3f0;letter-spacing:.12em;text-transform:uppercase;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{min-height:1.4em;color:var(--rani);font-size:14px}.msg.ok{color:#2f7a4a}
+a{color:var(--ink);font-size:14px}
+:focus-visible{outline:2px solid var(--zari);outline-offset:2px}
+</style>
+</head>
+<body>
+<form id="f" novalidate>
+  <div class="wm"><b>AMBARA</b><small>अम्बर</small></div>
+  <div id="body"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <a href="./">← Back to the shop</a>
+</form>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const token = new URLSearchParams(location.search).get('token');
+  const msg = (t, ok) => { $('#msg').textContent = t; $('#msg').className = 'msg' + (ok ? ' ok' : ''); };
+  const post = async (path, body) => {
+    const r = await fetch('api' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+    return j;
+  };
+  if (!token) {
+    $('#body').innerHTML = '<h1>Forgot your password?</h1><p>Enter the email you shop with. We will send you a link to choose a new one.</p><label style="margin-top:14px">Email<input name="email" type="email" autocomplete="email" required></label><button type="submit" style="margin-top:14px;width:100%">Send reset link</button>';
+    $('#f').onsubmit = async (e) => {
+      e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+      try { const r = await post('/auth/forgot', { email: e.target.email.value.trim() }); msg(r.message + ' Check your inbox, and your spam folder.', true); }
+      catch (err) { msg(err.message); } finally { b.disabled = false; }
+    };
+  } else {
+    $('#body').innerHTML = '<h1>Choose a new password</h1><p>At least 8 characters.</p><label style="margin-top:14px">New password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label style="margin-top:10px">Type it again<input name="again" type="password" autocomplete="new-password" required></label><button type="submit" style="margin-top:14px;width:100%">Save new password</button>';
+    $('#f').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button');
+      if (f.password.value !== f.again.value) return msg('The two passwords do not match.');
+      b.disabled = true;
+      try {
+        const r = await post('/auth/reset', { token, password: f.password.value });
+        localStorage.setItem('ambaraToken', r.token); localStorage.setItem('ambaraUser', JSON.stringify(r.user));
+        if (r.user.role === 'admin') localStorage.setItem('ambaraAdminToken', r.token);
+        $('#body').innerHTML = `<h1>Password updated</h1><p>You are signed in.</p><p style="margin-top:14px;display:flex;gap:16px">${r.user.role === 'admin' ? '<a href="admin/">Open the admin panel</a>' : ''}<a href="./">Go to the shop</a></p>`;
+        msg('', true); history.replaceState(null, '', 'reset.html');
+      } catch (err) { msg(err.message); b.disabled = false; }
+    };
+  }
+  $('#f').querySelector('input').focus();
+})();
+</script>
+</body>
+</html>
