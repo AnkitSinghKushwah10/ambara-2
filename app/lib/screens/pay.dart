@@ -1,12 +1,35 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:webview_flutter/webview_flutter.dart';
+import '../pay/razorpay.dart';
 import '../api.dart';
 import '../i18n.dart';
 import '../theme.dart';
 
 /// Razorpay's own checkout, opened in a web view. It hands back the
 /// payment id, order id and signature, which the API then verifies.
+/// Opens checkout and returns Razorpay's reply, or null if the customer closed it.
+Future<Map<String, dynamic>?> payForOrder(BuildContext context, Map<String, dynamic> order, User user) {
+  if (kIsWeb) return openRazorpayInPage(checkoutOptions(order, user));
+  return Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(fullscreenDialog: true, builder: (_) => PayScreen(order: order, user: user)));
+}
+
+Map<String, dynamic> checkoutOptions(Map<String, dynamic> order, User user) {
+  final rp = order['razorpay'];
+  return {
+    'key': rp['keyId'],
+    'order_id': rp['orderId'],
+    'amount': rp['amount'],
+    'currency': rp['currency'],
+    'name': 'Ambara',
+    'description': 'Order ${order['number']}',
+    'prefill': {'name': user.name, 'email': user.email, 'contact': user.phone ?? ''},
+    'theme': {'color': '#14122a'},
+  };
+}
+
 class PayScreen extends StatefulWidget {
   final Map<String, dynamic> order;
   final User user;
@@ -22,17 +45,7 @@ class _PayScreenState extends State<PayScreen> {
   @override
   void initState() {
     super.initState();
-    final rp = widget.order['razorpay'];
-    final opts = jsonEncode({
-      'key': rp['keyId'],
-      'order_id': rp['orderId'],
-      'amount': rp['amount'],
-      'currency': rp['currency'],
-      'name': 'Ambara',
-      'description': 'Order ${widget.order['number']}',
-      'prefill': {'name': widget.user.name, 'email': widget.user.email, 'contact': widget.user.phone ?? ''},
-      'theme': {'color': '#14122a'},
-    });
+    final opts = jsonEncode(checkoutOptions(widget.order, widget.user));
     final html = '''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;background:#0e0d1a}</style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><script>

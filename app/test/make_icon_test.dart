@@ -25,6 +25,8 @@ void main() {
     // Android adaptive icon: the mark inside the safe circle, and the backdrop on its own.
     await _save('$dir/foreground.png', 1024, const ChakraPainter(scale: .62));
     await _save('$dir/background.png', 1024, const ChakraPainter(backdrop: true, rings: false, letter: false));
+    // Web app (Add to Home Screen): a maskable icon keeps the mark inside the safe circle.
+    await _save('$dir/maskable.png', 1024, const ChakraPainter(backdrop: true, scale: .76));
     // Launch image: the mark alone, on the launch screen's night colour.
     await _save('$dir/launch.png', 600, const ChakraPainter());
   });

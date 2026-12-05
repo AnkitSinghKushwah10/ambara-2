@@ -1,0 +1,35 @@
+# Render Blueprint: the Ambara API on Render's free plan, with the database on Neon.
+# Render > New > Blueprint > pick this repository. It asks for the values marked sync: false.
+services:
+  - type: web
+    name: ambara-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: fullstack
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Neon > your project > Connect > copy the connection string (postgresql://...)
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # Your first admin login for /admin (pick your own; used only when the database is new)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Fills the shop with the sample collection on first start
+      - key: SEED_DEMO
+        value: "true"
+      # The public shop address, used in password-reset links
+      - key: APP_URL
+        sync: false
+      - key: UPLOAD_DIR
+        value: /app/uploads
+      - key: MAIL_FROM
+        value: Ambara <care@ambara.example>

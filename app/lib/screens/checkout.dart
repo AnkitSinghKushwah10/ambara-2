@@ -67,7 +67,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       }));
       if (order['razorpay'] != null) {
         if (!mounted) return;
-        final paid = await Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PayScreen(order: order, user: s.user!)));
+        final paid = await payForOrder(context, order, s.user!);
         if (paid == null) {
           setState(() => error = tr('Payment was not completed. Order {number} is saved under your orders as awaiting payment.', {'number': order['number']}));
           return;

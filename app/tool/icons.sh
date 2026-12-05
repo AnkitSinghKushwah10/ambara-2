@@ -34,5 +34,14 @@ for d in mdpi:48:108:160 hdpi:72:162:240 xhdpi:96:216:320 xxhdpi:144:324:480 xxx
   sips -z "$layer" "$layer" "$SRC/background.png" --out "$RES/mipmap-$dens/ic_launcher_background.png" >/dev/null
   sips -z "$launch" "$launch" "$SRC/launch.png" --out "$RES/drawable-$dens/launch_mark.png" >/dev/null
 done
+# Web app: home-screen icons for iPhone (apple-touch-icon) and Android/Chrome.
+W=web
+sips -s format png -z 180 180 "$TMP/flat.jpg" --out "$W/icons/apple-touch-icon.png" >/dev/null
+sips -z 192 192 "$SRC/icon.png" --out "$W/icons/Icon-192.png" >/dev/null
+sips -z 512 512 "$SRC/icon.png" --out "$W/icons/Icon-512.png" >/dev/null
+sips -z 192 192 "$SRC/maskable.png" --out "$W/icons/Icon-maskable-192.png" >/dev/null
+sips -z 512 512 "$SRC/maskable.png" --out "$W/icons/Icon-maskable-512.png" >/dev/null
+sips -z 48 48 "$SRC/icon.png" --out "$W/favicon.png" >/dev/null
+sips -z 240 240 "$SRC/launch.png" --out "$W/icons/launch.png" >/dev/null
 rm -rf "$TMP"
 echo "Icons updated."
