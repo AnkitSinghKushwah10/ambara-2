@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../theme.dart';
 
 /// Razorpay's own checkout, opened in a web view. It hands back the
@@ -54,7 +55,7 @@ window.onload = function () { new Razorpay(o).open(); };
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Secure payment', style: A.display(22))),
+        appBar: AppBar(title: Text(tr('Secure payment'), style: A.display(22))),
         body: Stack(children: [
           WebViewWidget(controller: _c),
           if (_loading) const Center(child: CircularProgressIndicator()),

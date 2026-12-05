@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -39,9 +40,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ? const Center(child: CircularProgressIndicator())
             : Empty(
                 icon: Icons.cloud_off_outlined,
-                title: 'The atelier is resting',
-                text: s.loadError ?? 'We could not load the collection.',
-                action: Btn('Try again', onTap: s.load, expand: false),
+                title: tr('The atelier is resting'),
+                text: s.loadError ?? tr('We could not load the collection.'),
+                action: Btn(tr('Try again'), onTap: s.load, expand: false),
               ),
       );
     }
@@ -62,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverToBoxAdapter(child: _Hero(offset: _offset, site: site)),
             SliverToBoxAdapter(child: _Announce(site.text('announce'))),
             const SliverToBoxAdapter(child: SizedBox(height: 34)),
-            SliverToBoxAdapter(child: SectionHead('Explore', 'Shop by craft', action: 'All', onAction: () => Shell.of(context)?.goShop())),
+            SliverToBoxAdapter(child: SectionHead(tr('Explore'), tr('Shop by craft'), action: tr('All'), onAction: () => Shell.of(context)?.goShop())),
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 132,
@@ -80,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 30)),
-            SliverToBoxAdapter(child: SectionHead('New on the loom', site.text('shopTitle', 'The couture edit'), action: 'See all', onAction: () => Shell.of(context)?.goShop())),
+            SliverToBoxAdapter(child: SectionHead(tr('New on the loom'), site.text('shopTitle', tr('The couture edit')), action: tr('See all'), onAction: () => Shell.of(context)?.goShop())),
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 360,
@@ -95,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SliverToBoxAdapter(child: _BridalBanner(p: bridal.firstOrNull)),
             if (pairs.isNotEmpty) ...[
-              SliverToBoxAdapter(child: SectionHead('For the two of you', site.text('jodiTitle', 'The Jodi edit'), action: 'All pairs', onAction: () => Shell.of(context)?.goShop('Pairs'))),
+              SliverToBoxAdapter(child: SectionHead(tr('For the two of you'), site.text('jodiTitle', tr('The Jodi edit')), action: tr('All pairs'), onAction: () => Shell.of(context)?.goShop(tr('Pairs')))),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
@@ -175,7 +176,7 @@ class _HeroState extends State<_Hero> {
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.sizeOf(context).height * .78;
-    final tag = widget.site.text('heroTag', 'Woven slowly. Worn forever.');
+    final tag = widget.site.text('heroTag', tr('Woven slowly. Worn forever.'));
     final parts = tag.split('. ');
     return SizedBox(
       height: h,
@@ -206,19 +207,27 @@ class _HeroState extends State<_Hero> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 10, 22, 26),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Center(
-                child: Column(children: [
-                  Text('AMBARA', style: A.display(26, spacing: 11)),
-                  Text('अम्बर', style: A.deva(13)),
-                ]),
-              ).animate().fadeIn(duration: 900.ms),
+              Stack(alignment: Alignment.center, children: [
+                Center(
+                  child: Column(children: [
+                    Text('AMBARA', style: A.display(26, spacing: 11)),
+                    Text('अम्बर', style: A.deva(13)),
+                  ]),
+                ),
+                const Align(alignment: Alignment.centerRight, child: LanguageButton()),
+              ]).animate().fadeIn(duration: 900.ms),
               const Spacer(),
-              const Eyebrow('Couture · Handwoven in India').animate().fadeIn(delay: 200.ms, duration: 700.ms).moveX(begin: -16, end: 0),
+              Eyebrow(tr('Couture · Handwoven in India')).animate().fadeIn(delay: 200.ms, duration: 700.ms).moveX(begin: -16, end: 0),
               const SizedBox(height: 12),
               for (var i = 0; i < parts.length; i++)
-                Text(
-                  i < parts.length - 1 ? '${parts[i]}.' : parts[i],
-                  style: A.display(48, color: i == 0 ? A.ink : A.zariLight, height: 1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    i < parts.length - 1 ? '${parts[i]}.' : parts[i],
+                    maxLines: 1,
+                    style: A.display(48, color: i == 0 ? A.ink : A.zariLight, height: 1),
+                  ),
                 ).animate().fadeIn(delay: (350 + i * 180).ms, duration: 800.ms).moveY(begin: 30, end: 0, curve: A.ease, duration: 900.ms),
               const SizedBox(height: 14),
               Text(widget.site.text('heroText'), style: A.body(15, color: const Color(0xFFDDD6C8)), maxLines: 3)
@@ -226,9 +235,9 @@ class _HeroState extends State<_Hero> {
                   .fadeIn(delay: 800.ms, duration: 800.ms),
               const SizedBox(height: 22),
               Row(children: [
-                Expanded(child: Btn('Shop the edit', onTap: () => Shell.of(context)?.goShop())),
+                Expanded(child: Btn(tr('Shop the edit'), onTap: () => Shell.of(context)?.goShop())),
                 const SizedBox(width: 12),
-                Expanded(child: Btn('Bridal', style: BtnStyle.line, onTap: () => Shell.of(context)?.goShop('Bridal'))),
+                Expanded(child: Btn(tr('Bridal'), style: BtnStyle.line, onTap: () => Shell.of(context)?.goShop('Bridal'))),
               ]).animate().fadeIn(delay: 1000.ms, duration: 700.ms).moveY(begin: 20, end: 0),
               const SizedBox(height: 18),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -287,7 +296,7 @@ class _CatBubble extends StatelessWidget {
               child: ClipOval(child: Photo(image, w: 256)),
             ),
             const SizedBox(height: 8),
-            Text(name, style: A.body(13, spacing: .3), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(tr(name), style: A.body(13, spacing: .3), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         ),
       );
@@ -312,14 +321,14 @@ class _BridalBanner extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                    const Eyebrow('The bridal salon'),
+                    Eyebrow(tr('The bridal salon')),
                     const SizedBox(height: 8),
                     Text('For the most important\nday of all', style: A.display(36)),
                     const SizedBox(height: 10),
-                    Text('Zardozi, real zari and Banarasi brocade, woven over weeks.', style: A.body(14, color: const Color(0xFFDDD6C8))),
+                    Text(tr('Zardozi, real zari and Banarasi brocade, woven over weeks.'), style: A.body(14, color: const Color(0xFFDDD6C8))),
                     const SizedBox(height: 16),
                     Row(children: [
-                      Text('EXPLORE BRIDAL', style: A.body(12.5, color: A.zari, spacing: 2, weight: FontWeight.w500)),
+                      Text(tr('EXPLORE BRIDAL'), style: A.body(12.5, color: A.zari, spacing: 2, weight: FontWeight.w500)),
                       const SizedBox(width: 8),
                       const Icon(Icons.arrow_forward, color: A.zari, size: 18),
                     ]),
@@ -390,7 +399,7 @@ class _JodiCarouselState extends State<_JodiCarousel> {
                           const SizedBox(height: 12),
                           Row(children: [
                             Text(s.money(p.price), style: A.body(16, weight: FontWeight.w500)),
-                            Text('  for the pair', style: A.body(12.5, color: A.mut)),
+                            Text('  ${tr('for the pair')}', style: A.body(12.5, color: A.mut)),
                             const Spacer(),
                             QuickAdd(p),
                           ]),
@@ -423,7 +432,7 @@ class _Manifesto extends StatelessWidget {
             const SizedBox(height: 22),
             Text(text, style: A.display(26, height: 1.35), textAlign: TextAlign.center).reveal(),
             const SizedBox(height: 22),
-            Text('— The Ambara atelier', style: A.body(13, color: A.zari, spacing: 1.2)),
+            Text(tr('— The Ambara atelier'), style: A.body(13, color: A.zari, spacing: 1.2)),
           ]),
         ]),
       );
@@ -437,7 +446,7 @@ class _Promises extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 44, 20, 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Eyebrow('The Ambara promise'),
+          Eyebrow(tr('The Ambara promise')),
           const SizedBox(height: 18),
           GridView.count(
             crossAxisCount: 2,
@@ -474,9 +483,9 @@ class _Story extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ClipRRect(borderRadius: BorderRadius.circular(4), child: AspectRatio(aspectRatio: 4 / 3, child: Photo(image, w: 1080))).reveal(),
           const SizedBox(height: 22),
-          const Eyebrow('From the looms'),
+          Eyebrow(tr('From the looms')),
           const SizedBox(height: 8),
-          Text(site.text('storyTitle', 'The Chanderi promise'), style: A.display(34)).reveal(),
+          Text(site.text('storyTitle', tr('The Chanderi promise')), style: A.display(34)).reveal(),
           const SizedBox(height: 12),
           Text(site.text('storyText1'), style: A.body(15, color: A.mut)).reveal(i: 1),
           const SizedBox(height: 10),
@@ -516,7 +525,7 @@ class _JoinState extends State<_Join> {
           duration: 400.ms,
           curve: A.ease,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.site.text('joinTitle', 'Join the Ambara circle'), style: A.display(30)),
+            Text(widget.site.text('joinTitle', tr('Join the Ambara circle')), style: A.display(30)),
             const SizedBox(height: 8),
             Text(widget.site.text('joinText'), style: A.body(14, color: A.mut)),
             const SizedBox(height: 18),
@@ -524,12 +533,12 @@ class _JoinState extends State<_Join> {
               Row(children: [
                 const Icon(Icons.check_circle, color: A.ok),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Welcome to the circle. Watch your inbox.', style: A.body(15))),
+                Expanded(child: Text(tr('Welcome to the circle. Watch your inbox.'), style: A.body(15))),
               ]).animate().fadeIn().scale(begin: const Offset(.9, .9))
             else ...[
-              TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Your email')),
+              TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: tr('Your email'))),
               const SizedBox(height: 12),
-              Btn('Join', onTap: _go, busy: _busy),
+              Btn(tr('Join'), onTap: _go, busy: _busy),
             ],
           ]),
         ),
@@ -552,7 +561,7 @@ class _Footer extends StatelessWidget {
             for (final p in site.pages)
               TextButton(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HelpScreen(slug: p['slug'], title: p['title']))),
-                child: Text(p['title'], style: A.body(13, color: A.ink)),
+                child: Text(tr(p['title']), style: A.body(13, color: A.ink)),
               ),
           ]),
           const SizedBox(height: 10),

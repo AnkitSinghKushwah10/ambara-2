@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -41,11 +42,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: A.deep,
-        title: Text('Cancel this order?', style: A.display(26)),
-        content: Text('${o!['number']} will be cancelled and the pieces go back on the shelf.', style: A.body(14, color: A.mut)),
+        title: Text(tr('Cancel this order?'), style: A.display(26)),
+        content: Text(tr('{number} will be cancelled and the pieces go back on the shelf.', {'number': o!['number']}), style: A.body(14, color: A.mut)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Keep it', style: A.body(14, color: A.ink))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Cancel order', style: A.body(14, color: A.rani))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Keep it'), style: A.body(14, color: A.ink))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Cancel order'), style: A.body(14, color: A.rani))),
         ],
       ),
     );
@@ -54,7 +55,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     try {
       final r = await Scope.read(context).api.call('/orders/${widget.id}/cancel', method: 'POST');
       setState(() => o = Map<String, dynamic>.from(r));
-      if (mounted) toast(context, 'Order cancelled');
+      if (mounted) toast(context, tr('Order cancelled'));
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message, error: true);
     }
@@ -70,7 +71,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (order == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: error != null ? Empty(icon: Icons.error_outline, title: 'Could not open', text: error!) : const Center(child: CircularProgressIndicator()),
+        body: error != null ? Empty(icon: Icons.error_outline, title: tr('Could not open'), text: error!) : const Center(child: CircularProgressIndicator()),
       );
     }
     final o = order;
@@ -89,7 +90,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         color: A.zari,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 120), children: [
           Row(children: [
-            Expanded(child: Text('Placed ${_when(o['createdAt'], 'd MMM y')}', style: A.body(14, color: A.mut))),
+            Expanded(child: Text(tr('Placed {date}', {'date': _when(o['createdAt'], 'd MMM y')}), style: A.body(14, color: A.mut))),
             StatusPill(status),
           ]),
           const SizedBox(height: 18),
@@ -100,12 +101,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ? Row(children: [
                     const Icon(Icons.block, color: A.rani),
                     const SizedBox(width: 12),
-                    Expanded(child: Text('This order was ${statusLabel[status]!.toLowerCase()}${at(status) != null ? ' on ${_when(at(status)!['at'])}' : ''}.', style: A.body(15))),
+                    Expanded(child: Text(at(status) != null ? tr('This order was {status} on {date}.', {'status': statusText(status).toLowerCase(), 'date': _when(at(status)!['at'])}) : tr('This order was {status}.', {'status': statusText(status).toLowerCase()}), style: A.body(15))),
                   ])
                 : Column(children: [
                     for (var i = 0; i < _steps.length; i++)
                       _StepRow(
-                        label: _steps[i].$2,
+                        label: tr(_steps[i].$2),
                         time: _when(at(_steps[i].$1)?['at']),
                         done: i <= reached,
                         current: i == reached,
@@ -118,7 +119,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           if (status == 'awaiting_payment')
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text('We are waiting for the online payment. If it did not go through, you can cancel this order and place it again.', style: A.body(13.5, color: A.zariLight)),
+              child: Text(tr('We are waiting for the online payment. If it did not go through, you can cancel this order and place it again.'), style: A.body(13.5, color: A.zariLight)),
             ),
           if (o['trackingNumber'] != null && '${o['trackingNumber']}'.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -128,17 +129,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(o['courier'] ?? 'Courier', style: A.body(15, weight: FontWeight.w500)),
-                    Text('Tracking ${o['trackingNumber']}', style: A.body(13, color: A.mut)),
+                    Text(o['courier'] ?? tr('Courier'), style: A.body(15, weight: FontWeight.w500)),
+                    Text(tr('Tracking {number}', {'number': o['trackingNumber']}), style: A.body(13, color: A.mut)),
                   ]),
                 ),
                 if ((o['trackingUrl'] ?? '').toString().startsWith('http'))
-                  TextButton(onPressed: () => launchUrl(Uri.parse(o['trackingUrl']), mode: LaunchMode.externalApplication), child: Text('Track', style: A.body(14, color: A.zari))),
+                  TextButton(onPressed: () => launchUrl(Uri.parse(o['trackingUrl']), mode: LaunchMode.externalApplication), child: Text(tr('Track'), style: A.body(14, color: A.zari))),
               ]),
             ),
           ],
           const SizedBox(height: 24),
-          const Eyebrow('Pieces'),
+          Eyebrow(tr('Pieces')),
           const SizedBox(height: 12),
           for (final (i, it) in (o['items'] as List).indexed)
             Padding(
@@ -149,7 +150,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(it['name'], style: A.display(19, height: 1.15)),
-                    Text('Size ${it['size']} · Qty ${it['qty']}', style: A.body(13, color: A.mut)),
+                    Text(tr('Size {size} · Qty {qty}', {'size': it['size'], 'qty': it['qty']}), style: A.body(13, color: A.mut)),
                   ]),
                 ),
                 Text(s.money((it['price'] as num) * (it['qty'] as num), cur), style: A.body(14)),
@@ -157,18 +158,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           const Divider(height: 28),
           Row(children: [
-            Text('Total', style: A.display(22)),
+            Text(tr('Total'), style: A.display(22)),
             const Spacer(),
             Text(s.money(o['total'], cur), style: A.display(24, color: A.zariLight)),
           ]),
-          if (cur.code != 'INR') Align(alignment: Alignment.centerRight, child: Text('Charged ${s.money(o['total'], Currency.inr)}', style: A.body(12, color: A.mut))),
+          if (cur.code != 'INR') Align(alignment: Alignment.centerRight, child: Text(tr('Charged {amount}', {'amount': s.money(o['total'], Currency.inr)}), style: A.body(12, color: A.mut))),
           const SizedBox(height: 22),
-          _Info('Payment', '${o['paymentMethod'] == 'cod' ? 'Cash on delivery' : 'Paid online'} · ${o['paymentStatus'] == 'paid' ? 'Paid' : 'Not paid yet'}'),
-          _Info('Delivery to', _addr(o['shipping'])),
-          if (o['billing'] != null && _addr(o['billing']) != _addr(o['shipping'])) _Info('Billing', _addr(o['billing'])),
+          _Info(tr('Payment'), '${o['paymentMethod'] == 'cod' ? tr('Cash on delivery') : tr('Paid online')} · ${o['paymentStatus'] == 'paid' ? tr('Paid') : tr('Not paid yet')}'),
+          _Info(tr('Delivery to'), _addr(o['shipping'])),
+          if (o['billing'] != null && _addr(o['billing']) != _addr(o['shipping'])) _Info(tr('Billing'), _addr(o['billing'])),
           if (events.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Eyebrow('History'),
+            Eyebrow(tr('History')),
             const SizedBox(height: 10),
             for (final e in events.reversed)
               Padding(
@@ -178,7 +179,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text.rich(TextSpan(children: [
-                      TextSpan(text: '${statusLabel[e['status']] ?? e['status']}', style: A.body(14, weight: FontWeight.w500)),
+                      TextSpan(text: statusText(e['status']), style: A.body(14, weight: FontWeight.w500)),
                       if ((e['note'] ?? '').toString().isNotEmpty) TextSpan(text: '  ${e['note']}', style: A.body(13.5, color: A.mut)),
                     ])),
                   ),
@@ -188,7 +189,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ],
           if (canCancel) ...[
             const SizedBox(height: 20),
-            Btn('Cancel order', style: BtnStyle.line, busy: busy, onTap: _cancel),
+            Btn(tr('Cancel order'), style: BtnStyle.line, busy: busy, onTap: _cancel),
           ],
         ]),
       ),

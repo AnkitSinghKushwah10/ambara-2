@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -43,26 +44,27 @@ class AccountScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 10),
-        _Tile(Icons.receipt_long_outlined, 'My orders', 'Track, view and cancel', () => push(const OrdersScreen()), 0),
-        _Tile(Icons.location_on_outlined, 'Addresses', 'Delivery and billing', () => push(const AddressesScreen()), 1),
-        _Tile(Icons.person_outline, 'Profile and password', 'Name, phone, password', () => push(const ProfileScreen()), 2),
-        _Tile(Icons.currency_exchange, 'Currency', 'Prices shown in ${s.currency.code}', () => _pickCurrency(context), 3),
-        const Padding(padding: EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow('Help')),
+        _Tile(Icons.receipt_long_outlined, tr('My orders'), tr('Track, view and cancel'), () => push(const OrdersScreen()), 0),
+        _Tile(Icons.location_on_outlined, tr('Addresses'), tr('Delivery and billing'), () => push(const AddressesScreen()), 1),
+        _Tile(Icons.person_outline, tr('Profile and password'), tr('Name, phone, password'), () => push(const ProfileScreen()), 2),
+        _Tile(Icons.language, tr('Language'), languages[s.language]!, () => showLanguagePicker(context), 3),
+        _Tile(Icons.currency_exchange, tr('Currency'), tr('Prices shown in {code}', {'code': s.currency.code}), () => _pickCurrency(context), 3),
+        Padding(padding: EdgeInsets.fromLTRB(22, 26, 22, 8), child: Eyebrow(tr('Help'))),
         for (final (i, p) in (s.site?.pages ?? []).indexed)
-          _Tile(Icons.article_outlined, p['title'], null, () => push(HelpScreen(slug: p['slug'], title: p['title'])), 4 + i),
+          _Tile(Icons.article_outlined, tr(p['title']), null, () => push(HelpScreen(slug: p['slug'], title: p['title'])), 4 + i),
         const SizedBox(height: 20),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),
-          child: Btn('Sign out', style: BtnStyle.line, icon: Icons.logout, onTap: () async {
+          child: Btn(tr('Sign out'), style: BtnStyle.line, icon: Icons.logout, onTap: () async {
             final ok = await showDialog<bool>(
               context: context,
               builder: (c) => AlertDialog(
                 backgroundColor: A.deep,
-                title: Text('Sign out?', style: A.display(26)),
-                content: Text('Your bag on this phone will be cleared. It stays saved in your account.', style: A.body(14, color: A.mut)),
+                title: Text(tr('Sign out?'), style: A.display(26)),
+                content: Text(tr('Your bag on this phone will be cleared. It stays saved in your account.'), style: A.body(14, color: A.mut)),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Stay', style: A.body(14, color: A.ink))),
-                  TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Sign out', style: A.body(14, color: A.rani))),
+                  TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Stay'), style: A.body(14, color: A.ink))),
+                  TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Sign out'), style: A.body(14, color: A.rani))),
                 ],
               ),
             );
@@ -84,11 +86,11 @@ class AccountScreen extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 10),
           Container(width: 40, height: 4, decoration: BoxDecoration(color: A.line, borderRadius: BorderRadius.circular(2))),
-          Padding(padding: const EdgeInsets.all(18), child: Text('Show prices in', style: A.display(26))),
+          Padding(padding: const EdgeInsets.all(18), child: Text(tr('Show prices in'), style: A.display(26))),
           for (final cur in s.site?.currencies ?? [])
             ListTile(
               title: Text('${cur.code}  ${cur.symbol}', style: A.body(16)),
-              subtitle: Text(cur.code == 'INR' ? 'Orders are charged in INR' : '₹1 = ${cur.symbol.trim()}${cur.rate}', style: A.body(12.5, color: A.mut)),
+              subtitle: Text(cur.code == 'INR' ? tr('Orders are charged in INR') : '₹1 = ${cur.symbol.trim()}${cur.rate}', style: A.body(12.5, color: A.mut)),
               trailing: s.currency.code == cur.code ? const Icon(Icons.check_circle, color: A.zari) : null,
               onTap: () {
                 s.setCurrency(cur);

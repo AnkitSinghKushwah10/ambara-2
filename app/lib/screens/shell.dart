@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import 'account.dart';
@@ -151,7 +152,7 @@ class _TabBar extends StatelessWidget {
                               ),
                           ]),
                           const SizedBox(height: 3),
-                          Text(_items[i].$3, style: A.body(10.5, color: i == tab ? A.zari : A.mut, spacing: .4, height: 1.2)),
+                          Text(tr(_items[i].$3), style: A.body(10.5, color: i == tab ? A.zari : A.mut, spacing: .4, height: 1.2)),
                         ]),
                       ),
                     ),

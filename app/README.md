@@ -19,6 +19,17 @@ admin stays on the website at `/admin`.
   live tracking timeline and cancel, saved addresses, profile and password,
   currency, help pages from the CMS.
 
+## Languages
+
+English, Dutch and French. The app starts in the phone's language (English
+if it is something else) and can be switched with the globe button on the
+home screen and sign-in screen, or under Account → Language. All texts live in
+`lib/i18n.dart`, keyed by the English text. Shop texts from the admin (home
+page copy, help pages, product tags) are translated while they still match
+the text in that file; product names, descriptions and anything edited later
+in the admin show as written. The Hindi touches (अम्बर, Namaste,
+Dhanyavaad) stay in every language.
+
 ## Run it
 
 ```bash

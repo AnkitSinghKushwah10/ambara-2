@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'config.dart';
+import 'i18n.dart';
 
 class ApiError implements Exception {
   final String message;
@@ -83,8 +84,8 @@ class Site {
         defaultCurrency = j['currencies']?['default'] ?? 'INR',
         payMethods = List<String>.from(j['payments']?['methods'] ?? ['cod']),
         razorpayKeyId = j['payments']?['razorpayKeyId'];
-  String text(String k, [String fallback = '']) =>
-      (content[k] ?? fallback).toString().replaceAll(RegExp(r'<[^>]+>'), '');
+  /// CMS text, in the app's language when the text still matches a known translation.
+  String text(String k, [String fallback = '']) => tr((content[k] ?? fallback).toString().replaceAll(RegExp(r'<[^>]+>'), ''));
 }
 
 class User {

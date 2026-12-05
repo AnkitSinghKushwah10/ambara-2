@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -20,7 +21,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => savingP = true);
     try {
       await Scope.read(context).updateProfile(_name.text.trim(), _phone.text.trim());
-      if (mounted) toast(context, 'Profile saved');
+      if (mounted) toast(context, tr('Profile saved'));
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message, error: true);
     }
@@ -33,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Scope.read(context).api.call('/me/password', method: 'POST', body: {'current': _cur.text, 'next': _next.text});
       _cur.clear();
       _next.clear();
-      if (mounted) toast(context, 'Password changed');
+      if (mounted) toast(context, tr('Password changed'));
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message, error: true);
     }
@@ -44,25 +45,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final u = Scope.of(context).user;
     return Scaffold(
-      appBar: AppBar(title: Text('Profile', style: A.display(24))),
+      appBar: AppBar(title: Text(tr('Profile'), style: A.display(24))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 120), children: [
-        const Eyebrow('Your details'),
+        Eyebrow(tr('Your details')),
         const SizedBox(height: 14),
-        TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Full name')).reveal(),
+        TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Full name'))).reveal(),
         const SizedBox(height: 12),
-        TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone')).reveal(i: 1),
+        TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Phone'))).reveal(i: 1),
         const SizedBox(height: 12),
-        TextField(enabled: false, controller: TextEditingController(text: u?.email), decoration: const InputDecoration(labelText: 'Email')).reveal(i: 2),
+        TextField(enabled: false, controller: TextEditingController(text: u?.email), decoration: InputDecoration(labelText: tr('Email'))).reveal(i: 2),
         const SizedBox(height: 16),
-        Btn('Save details', busy: savingP, onTap: _saveProfile),
+        Btn(tr('Save details'), busy: savingP, onTap: _saveProfile),
         const SizedBox(height: 40),
-        const Eyebrow('Change password'),
+        Eyebrow(tr('Change password')),
         const SizedBox(height: 14),
-        TextField(controller: _cur, obscureText: true, decoration: const InputDecoration(labelText: 'Current password')),
+        TextField(controller: _cur, obscureText: true, decoration: InputDecoration(labelText: tr('Current password'))),
         const SizedBox(height: 12),
-        TextField(controller: _next, obscureText: true, decoration: const InputDecoration(labelText: 'New password', helperText: 'At least 8 characters')),
+        TextField(controller: _next, obscureText: true, decoration: InputDecoration(labelText: tr('New password'), helperText: tr('At least 8 characters'))),
         const SizedBox(height: 16),
-        Btn('Change password', style: BtnStyle.line, busy: savingPw, onTap: _savePassword),
+        Btn(tr('Change password'), style: BtnStyle.line, busy: savingPw, onTap: _savePassword),
       ]),
     );
   }

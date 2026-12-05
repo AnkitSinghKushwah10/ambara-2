@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -46,7 +47,7 @@ class _SplashState extends State<Splash> {
               const SizedBox(height: 18),
               const ZariRule(width: 70).animate().fadeIn(delay: 900.ms).scaleX(begin: 0, end: 1, duration: 900.ms, curve: A.ease),
               const SizedBox(height: 18),
-              Text('Woven slowly. Worn forever.', style: A.body(14, color: A.mut, spacing: 1.4)).animate().fadeIn(delay: 1200.ms, duration: 800.ms),
+              Text(tr('Woven slowly. Worn forever.'), style: A.body(14, color: A.mut, spacing: 1.4)).animate().fadeIn(delay: 1200.ms, duration: 800.ms),
             ]),
           ]),
         ),

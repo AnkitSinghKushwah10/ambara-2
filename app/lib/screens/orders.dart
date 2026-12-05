@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -38,13 +39,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget build(BuildContext context) {
     final s = Scope.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('My orders', style: A.display(24))),
+      appBar: AppBar(title: Text(tr('My orders'), style: A.display(24))),
       body: error != null
-          ? Empty(icon: Icons.cloud_off_outlined, title: 'Could not load', text: error!, action: Btn('Try again', expand: false, onTap: _load))
+          ? Empty(icon: Icons.cloud_off_outlined, title: tr('Could not load'), text: error!, action: Btn(tr('Try again'), expand: false, onTap: _load))
           : orders == null
               ? const Center(child: CircularProgressIndicator())
               : orders!.isEmpty
-                  ? const Empty(icon: Icons.receipt_long_outlined, title: 'No orders yet', text: 'When you place an order, you can follow it here from the loom to your door.')
+                  ? Empty(icon: Icons.receipt_long_outlined, title: tr('No orders yet'), text: tr('When you place an order, you can follow it here from the loom to your door.'))
                   : RefreshIndicator(
                       onRefresh: _load,
                       color: A.zari,
@@ -84,7 +85,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                     if (items.length > 4) Text('+${items.length - 4}', style: A.body(14, color: A.mut)),
                                     const Spacer(),
                                     Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                      Text('${items.fold<int>(0, (a, x) => a + (x['qty'] as int))} item${items.length == 1 && items[0]['qty'] == 1 ? '' : 's'}', style: A.body(12.5, color: A.mut)),
+                                      Text(_count(items) == 1 ? tr('1 item') : tr('{n} items', {'n': _count(items)}), style: A.body(12.5, color: A.mut)),
                                       Text(s.money(o['total'], cur), style: A.body(16, weight: FontWeight.w500)),
                                     ]),
                                   ]),
@@ -98,3 +99,5 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 }
+
+int _count(List items) => items.fold<int>(0, (a, x) => a + (x['qty'] as int));

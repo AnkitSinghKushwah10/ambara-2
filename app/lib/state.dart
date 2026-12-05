@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'i18n.dart' as i18n;
 
 class BagLine {
   final String id, size;
@@ -32,6 +34,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    await initializeDateFormatting();
+    final device = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    i18n.lang = _prefs.getString('lang') ?? (i18n.languages.containsKey(device) ? device : 'en');
+    Intl.defaultLocale = i18n.lang;
     api.token = _prefs.getString('token');
     final u = _prefs.getString('user');
     if (u != null) user = User.fromJson(jsonDecode(u));
@@ -77,6 +83,15 @@ class AppState extends ChangeNotifier {
       decimalDigits: cur.code == 'INR' ? 0 : 2,
     );
     return f.format(v);
+  }
+
+  String get language => i18n.lang;
+
+  void setLanguage(String code) {
+    i18n.lang = code;
+    Intl.defaultLocale = code;
+    _prefs.setString('lang', code);
+    notifyListeners();
   }
 
   void setCurrency(Currency c) {

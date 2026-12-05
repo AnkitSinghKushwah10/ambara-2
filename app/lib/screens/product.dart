@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -42,7 +43,7 @@ class _ProductScreenState extends State<ProductScreen> {
   void _add() {
     if (size == null) {
       HapticFeedback.heavyImpact();
-      toast(context, 'Please choose a size first', error: true, above: _buyBarHeight);
+      toast(context, tr('Please choose a size first'), error: true, above: _buyBarHeight);
       // Bring the size picker into view so the shopper can see what to tap.
       final ctx = _sizeKey.currentContext;
       if (ctx != null) Scrollable.ensureVisible(ctx, alignment: .3, duration: 500.ms, curve: A.ease);
@@ -82,30 +83,30 @@ class _ProductScreenState extends State<ProductScreen> {
                 ),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x6614122A), Color(0x0014122A), Color(0x0014122A), A.night], stops: [0, .2, .7, 1]))),
                 if (p.tag != null)
-                  Positioned(left: 20, bottom: 26, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), color: A.deep.withValues(alpha: .85), child: Text(p.tag!, style: A.body(12, color: A.zari, spacing: .8)))),
+                  Positioned(left: 20, bottom: 26, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), color: A.deep.withValues(alpha: .85), child: Text(tr(p.tag!), style: A.body(12, color: A.zari, spacing: .8)))),
               ]),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
             sliver: SliverList.list(children: [
-              Text(p.isPair ? (p.details['dv'] ?? p.town).toString() : 'Handwoven in ${p.town}', style: p.isPair ? A.deva(15) : A.body(14, color: A.zari, spacing: .5)).reveal(),
+              Text(p.isPair ? (p.details['dv'] ?? p.town).toString() : tr('Handwoven in {town}', {'town': p.town}), style: p.isPair ? A.deva(15) : A.body(14, color: A.zari, spacing: .5)).reveal(),
               const SizedBox(height: 6),
               Text(p.name, style: A.display(40, height: 1.05)).reveal(i: 1),
               const SizedBox(height: 12),
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(s.money(p.price), style: A.display(30)),
                 const SizedBox(width: 10),
-                Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${p.isPair ? 'for the pair, ' : ''}incl. taxes', style: A.body(12.5, color: A.mut)))),
+                Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(p.isPair ? tr('for the pair, incl. taxes') : tr('incl. taxes'), style: A.body(12.5, color: A.mut)))),
               ]).reveal(i: 2),
               const SizedBox(height: 16),
               Text(p.description, style: A.body(16, color: A.mut, height: 1.6)).reveal(i: 3),
               const SizedBox(height: 22),
               if (p.sizes.length > 1) ...[
                 Row(key: _sizeKey, children: [
-                  Text('SIZE', style: A.eyebrow(color: A.ink)),
+                  Text(tr('SIZE'), style: A.eyebrow(color: A.ink)),
                   const Spacer(),
-                  if (s.site?.pages.any((x) => x['slug'] == 'size-guide') == true) Text('Size guide in Help', style: A.body(12, color: A.mut)),
+                  if (s.site?.pages.any((x) => x['slug'] == 'size-guide') == true) Text(tr('Size guide in Help'), style: A.body(12, color: A.mut)),
                 ]),
                 const SizedBox(height: 10),
                 Wrap(spacing: 10, runSpacing: 10, children: [
@@ -140,7 +141,7 @@ class _ProductScreenState extends State<ProductScreen> {
             ]),
           ),
           if (related.isNotEmpty || more.isNotEmpty) ...[
-            SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.only(top: 40), child: SectionHead('You may also love', p.isPair ? 'More pairs' : 'More ${p.category.toLowerCase()}'))),
+            SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.only(top: 40), child: SectionHead(tr('You may also love'), p.isPair ? tr('More pairs') : tr('More {category}', {'category': tr(p.category).toLowerCase()})))),
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 360,
@@ -187,13 +188,13 @@ class _ProductScreenState extends State<ProductScreen> {
                   transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .3), end: Offset.zero).animate(a), child: c)),
                   child: added
                       ? Row(key: const ValueKey('added'), children: [
-                          Expanded(child: Btn('Keep shopping', style: BtnStyle.line, onTap: () => Navigator.of(context).pop())),
+                          Expanded(child: Btn(tr('Keep shopping'), style: BtnStyle.line, onTap: () => Navigator.of(context).pop())),
                           const SizedBox(width: 12),
-                          Expanded(child: Btn('View bag', icon: Icons.check, onTap: () => Shell.of(context)?.goBag(context))),
+                          Expanded(child: Btn(tr('View bag'), icon: Icons.check, onTap: () => Shell.of(context)?.goBag(context))),
                         ])
                       : Btn(
                           key: const ValueKey('add'),
-                          p.inStock ? 'Add to bag' : 'Order, made for you',
+                          p.inStock ? tr('Add to bag') : tr('Order, made for you'),
                           icon: Icons.shopping_bag_outlined,
                           onTap: _add,
                         ),
@@ -246,15 +247,15 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
       if (p.isPair) ...[
-        ('For her', '${p.details['her'] ?? ''}'),
-        ('For him', '${p.details['him'] ?? ''}'),
+        (tr('For her'), '${p.details['her'] ?? ''}'),
+        (tr('For him'), '${p.details['him'] ?? ''}'),
       ] else ...[
-        ('Fabric', p.fabric ?? ''),
-        if (p.weeks != null) ('On the loom', '${p.weeks} week${p.weeks == 1 ? '' : 's'}'),
-        ('Category', p.category),
+        (tr('Fabric'), p.fabric ?? ''),
+        if (p.weeks != null) (tr('On the loom'), p.weeks == 1 ? tr('1 week') : tr('{n} weeks', {'n': p.weeks})),
+        (tr('Category'), tr(p.category)),
       ],
-      ('Woven in', p.town),
-      ('Availability', p.inStock ? 'In stock, ships in 3 to 5 days' : 'Made to order'),
+      (tr('Woven in'), p.town),
+      (tr('Availability'), p.inStock ? tr('In stock, ships in 3 to 5 days') : tr('Made to order')),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -296,8 +297,8 @@ class _Perks extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(x.$2, style: A.display(19)),
-                  Text(x.$3, style: A.body(13, color: A.mut)),
+                  Text(tr(x.$2), style: A.display(19)),
+                  Text(tr(x.$3), style: A.body(13, color: A.mut)),
                 ]),
               ),
             ]).reveal(i: i),

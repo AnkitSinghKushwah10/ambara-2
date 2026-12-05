@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/address_form.dart';
@@ -47,11 +48,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final s = Scope.read(context);
     setState(() => error = null);
     final ship = pick != null ? saved!.firstWhere((a) => a.id == pick) : _ship.currentState?.read();
-    if (ship == null) return setState(() => error = 'Please check the delivery address.');
+    if (ship == null) return setState(() => error = tr('Please check the delivery address.'));
     Address? bill;
     if (!sameBilling) {
       bill = _bill.currentState?.read();
-      if (bill == null) return setState(() => error = 'Please check the billing address.');
+      if (bill == null) return setState(() => error = tr('Please check the billing address.'));
     }
     setState(() => busy = true);
     try {
@@ -68,7 +69,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         if (!mounted) return;
         final paid = await Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PayScreen(order: order, user: s.user!)));
         if (paid == null) {
-          setState(() => error = 'Payment was not completed. Order ${order['number']} is saved under your orders as awaiting payment.');
+          setState(() => error = tr('Payment was not completed. Order {number} is saved under your orders as awaiting payment.', {'number': order['number']}));
           return;
         }
         order = Map<String, dynamic>.from(await s.api.call('/orders/${order['id']}/verify-payment', method: 'POST', body: paid));
@@ -92,11 +93,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final s = Scope.of(context);
     final site = s.site!;
     return Scaffold(
-      appBar: AppBar(title: Text('Checkout', style: A.display(24))),
+      appBar: AppBar(title: Text(tr('Checkout'), style: A.display(24))),
       body: saved == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
-              _Step(1, 'Delivery address'),
+              _Step(1, tr('Delivery address')),
               if (saved!.isNotEmpty) ...[
                 for (final a in saved!) _AddrTile(a: a, on: pick == a.id, onTap: () => setState(() => pick = a.id)),
                 _AddrTile(on: pick == null, onTap: () => setState(() => pick = null)),
@@ -114,20 +115,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             controlAffinity: ListTileControlAffinity.leading,
                             value: saveAddr,
                             onChanged: (v) => setState(() => saveAddr = v!),
-                            title: Text('Save this address for next time', style: A.body(14)),
+                            title: Text(tr('Save this address for next time'), style: A.body(14)),
                           ),
                         ]),
                       )
                     : const SizedBox(width: double.infinity),
               ),
               const SizedBox(height: 18),
-              _Step(2, 'Billing address'),
+              _Step(2, tr('Billing address')),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: sameBilling,
                 activeThumbColor: A.zari,
                 onChanged: (v) => setState(() => sameBilling = v),
-                title: Text('Same as delivery address', style: A.body(15)),
+                title: Text(tr('Same as delivery address'), style: A.body(15)),
               ),
               AnimatedSize(
                 duration: 350.ms,
@@ -135,18 +136,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: sameBilling ? const SizedBox(width: double.infinity) : AddressForm(key: _bill, value: _newBill),
               ),
               const SizedBox(height: 18),
-              _Step(3, 'Payment'),
+              _Step(3, tr('Payment')),
               for (final m in site.payMethods)
                 _Choice(
                   on: method == m,
                   icon: m == 'cod' ? Icons.payments_outlined : Icons.credit_card,
-                  title: m == 'cod' ? 'Cash on delivery' : 'Pay online',
-                  sub: m == 'cod' ? 'Pay in cash or UPI when your trunk arrives.' : 'UPI, cards, net banking and wallets via Razorpay.',
+                  title: m == 'cod' ? tr('Cash on delivery') : tr('Pay online'),
+                  sub: m == 'cod' ? tr('Pay in cash or UPI when your trunk arrives.') : tr('UPI, cards, net banking and wallets via Razorpay.'),
                   onTap: () => setState(() => method = m),
                 ),
               const SizedBox(height: 8),
               if (site.currencies.length > 1) ...[
-                Text('Show prices in', style: A.body(13, color: A.mut)),
+                Text(tr('Show prices in'), style: A.body(13, color: A.mut)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final c in site.currencies)
@@ -163,7 +164,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ]),
               ],
               const SizedBox(height: 22),
-              _Step(4, 'Your order'),
+              _Step(4, tr('Your order')),
               Panel(
                 child: Column(children: [
                   for (final l in s.bag)
@@ -179,12 +180,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                   const Divider(),
                   Row(children: [
-                    Text('Total', style: A.display(22)),
+                    Text(tr('Total'), style: A.display(22)),
                     const Spacer(),
                     Text(s.money(s.bagTotal), style: A.display(24, color: A.zariLight)),
                   ]),
                   if (s.currency.code != 'INR')
-                    Align(alignment: Alignment.centerRight, child: Text('You will be charged ${s.money(s.bagTotal, Currency.inr)}', style: A.body(12, color: A.mut))),
+                    Align(alignment: Alignment.centerRight, child: Text(tr('You will be charged {amount}', {'amount': s.money(s.bagTotal, Currency.inr)}), style: A.body(12, color: A.mut))),
                 ]),
               ),
               AnimatedSize(
@@ -197,9 +198,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
               ),
               const SizedBox(height: 20),
-              Btn(method == 'cod' ? 'Place order' : 'Pay ${s.money(s.bagTotal, Currency.inr)}', icon: Icons.lock_outline, busy: busy, onTap: s.bag.isEmpty ? null : _place),
+              Btn(method == 'cod' ? tr('Place order') : tr('Pay {amount}', {'amount': s.money(s.bagTotal, Currency.inr)}), icon: Icons.lock_outline, busy: busy, onTap: s.bag.isEmpty ? null : _place),
               const SizedBox(height: 10),
-              Text('Free insured shipping. Exchange within 7 days.', style: A.body(12.5, color: A.mut), textAlign: TextAlign.center),
+              Text(tr('Free insured shipping. Exchange within 7 days.'), style: A.body(12.5, color: A.mut), textAlign: TextAlign.center),
             ]),
     );
   }
@@ -235,8 +236,8 @@ class _AddrTile extends StatelessWidget {
   Widget build(BuildContext context) => _Choice(
         on: on,
         icon: a == null ? Icons.add_location_alt_outlined : Icons.location_on_outlined,
-        title: a == null ? 'A new address' : '${a!.label.isNotEmpty ? '${a!.label} · ' : ''}${a!.name}',
-        sub: a == null ? 'Deliver somewhere else' : '${a!.oneLine}\n${a!.phone}',
+        title: a == null ? tr('A new address') : '${a!.label.isNotEmpty ? '${a!.label} · ' : ''}${a!.name}',
+        sub: a == null ? tr('Deliver somewhere else') : '${a!.oneLine}\n${a!.phone}',
         onTap: onTap,
       );
 }
@@ -306,18 +307,18 @@ class SuccessScreen extends StatelessWidget {
               const SizedBox(height: 28),
               Text('Dhanyavaad', style: A.deva(20)).animate().fadeIn(delay: 700.ms),
               const SizedBox(height: 6),
-              Text('Your order is placed', style: A.display(38), textAlign: TextAlign.center).animate().fadeIn(delay: 850.ms).moveY(begin: 16, end: 0),
+              Text(tr('Your order is placed'), style: A.display(38), textAlign: TextAlign.center).animate().fadeIn(delay: 850.ms).moveY(begin: 16, end: 0),
               const SizedBox(height: 12),
               Text(
-                'Order ${order['number']} · ${s.money(order['total'], cur)}\n'
-                '${order['paymentMethod'] == 'cod' ? 'Pay when your trunk arrives.' : 'Paid online. Thank you.'} We will email you as it moves.',
+                '${tr('Order {number} · {total}', {'number': order['number'], 'total': s.money(order['total'], cur)})}\n'
+                '${order['paymentMethod'] == 'cod' ? tr('Pay when your trunk arrives.') : tr('Paid online. Thank you.')} ${tr('We will email you as it moves.')}',
                 style: A.body(15, color: const Color(0xFFDDD6C8)),
                 textAlign: TextAlign.center,
               ).animate().fadeIn(delay: 1000.ms),
               const Spacer(),
-              Btn('Track this order', onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => OrderDetailScreen(id: order['id'])))).animate().fadeIn(delay: 1200.ms),
+              Btn(tr('Track this order'), onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => OrderDetailScreen(id: order['id'])))).animate().fadeIn(delay: 1200.ms),
               const SizedBox(height: 12),
-              Btn('Continue shopping', style: BtnStyle.line, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)).animate().fadeIn(delay: 1300.ms),
+              Btn(tr('Continue shopping'), style: BtnStyle.line, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)).animate().fadeIn(delay: 1300.ms),
             ]),
           ),
         ),
