@@ -153,3 +153,24 @@ CREATE TABLE IF NOT EXISTS password_resets (
   used_at    TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---------- v4: appointments (store visits and video consults) ----------
+CREATE TABLE IF NOT EXISTS appointments (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL CHECK (kind IN ('store', 'video')),
+  store      TEXT,
+  starts_at  TIMESTAMPTZ NOT NULL,
+  minutes    INTEGER NOT NULL DEFAULT 45,
+  guests     INTEGER NOT NULL DEFAULT 1,
+  topic      TEXT,
+  note       TEXT,
+  products   JSONB NOT NULL DEFAULT '[]',
+  room       TEXT,
+  status     TEXT NOT NULL DEFAULT 'booked',
+  staff_note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS appointments_user_idx ON appointments(user_id, starts_at);
+CREATE INDEX IF NOT EXISTS appointments_slot_idx ON appointments(kind, store, starts_at) WHERE status <> 'cancelled';

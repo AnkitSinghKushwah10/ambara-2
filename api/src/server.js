@@ -5,6 +5,8 @@ import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypt
 import { sendMail } from './mail.js';
 import { seed } from './seed.js';
 import { adminRouter, UPLOAD_DIR } from './admin.js';
+import { appointmentsRouter, adminAppointmentsRouter } from './appointments.js';
+import { tryOnRouter, tryOnReady } from './tryon.js';
 import {
   db, wrap, HttpError, auth, hashPassword, checkPassword, sign, publicUser, getSetting, razorpayReady, paymentMethods,
   EMAIL, str, cleanAddress, toProduct, loadOrder, orderNumber, JWT_SECRET
@@ -33,6 +35,7 @@ const app = express();
 app.set('trust proxy', true);
 app.use(cors({ origin: CORS_ORIGIN === '*' ? true : CORS_ORIGIN.split(',') }));
 app.use('/api/admin/uploads', express.json({ limit: '12mb' }));
+app.use('/api/tryon', express.json({ limit: '12mb' }));
 app.use(express.json({ limit: '200kb' }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
@@ -59,7 +62,8 @@ app.get('/api/site', wrap(async (_req, res) => {
     payments: {
       methods: paymentMethods(payments),
       razorpayKeyId: razorpayReady(payments) ? payments.razorpay.keyId : null
-    }
+    },
+    features: { tryOn360: tryOnReady() }
   });
 }));
 
@@ -187,6 +191,7 @@ app.delete('/api/me', auth, wrap(async (req, res) => {
     await client.query('DELETE FROM addresses WHERE user_id = $1', [id]);
     await client.query('DELETE FROM cart_items WHERE user_id = $1', [id]);
     await client.query('DELETE FROM password_resets WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM appointments WHERE user_id = $1', [id]);
     await client.query('DELETE FROM subscribers WHERE lower(email) = lower($1)', [req.user.email]);
     await client.query(`UPDATE orders SET ship_name = 'Deleted customer', ship_phone = NULL, ship_address = NULL,
          shipping = CASE WHEN shipping IS NULL THEN NULL ELSE jsonb_build_object('name', 'Deleted customer', 'city', shipping->>'city', 'country', shipping->>'country') END,
@@ -398,7 +403,12 @@ app.post('/api/orders/:id/cancel', auth, wrap(async (req, res) => {
   res.json(await loadOrder(id, req.user.id));
 }));
 
+// ---------- appointments and try-on ----------
+app.use('/api/appointments', appointmentsRouter());
+app.use('/api/tryon', tryOnRouter());
+
 // ---------- admin ----------
+app.use('/api/admin/appointments', auth, adminAppointmentsRouter());
 app.use('/api/admin', auth, adminRouter({ cancelOrder }));
 
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found.')));

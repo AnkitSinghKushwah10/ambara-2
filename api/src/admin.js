@@ -25,7 +25,8 @@ export function adminRouter({ cancelOrder }) {
           COUNT(*) FILTER (WHERE status IN ('placed','confirmed','packed'))::int AS to_ship,
           (SELECT COUNT(*) FROM users WHERE role = 'customer')::int AS customers,
           (SELECT COUNT(*) FROM products WHERE active)::int AS products,
-          (SELECT COUNT(*) FROM subscribers)::int AS subscribers
+          (SELECT COUNT(*) FROM subscribers)::int AS subscribers,
+          (SELECT COUNT(*) FROM appointments WHERE starts_at > now() AND status IN ('booked','confirmed'))::int AS appointments
         FROM orders`),
       db.query('SELECT status, COUNT(*)::int AS n FROM orders GROUP BY status'),
       db.query(`SELECT o.id, o.status, o.total, o.created_at, o.payment_method, u.name FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.created_at DESC LIMIT 6`),
@@ -36,7 +37,7 @@ export function adminRouter({ cancelOrder }) {
                  GROUP BY d ORDER BY d`)
     ]);
     res.json({
-      revenue: Number(t.revenue), orders: t.orders, toShip: t.to_ship, customers: t.customers, products: t.products, subscribers: t.subscribers,
+      revenue: Number(t.revenue), orders: t.orders, toShip: t.to_ship, customers: t.customers, products: t.products, subscribers: t.subscribers, appointments: t.appointments,
       byStatus: Object.fromEntries(byStatus.map((s) => [s.status, s.n])),
       recent: recent.map((o) => ({ ...o, number: orderNumber(o.id) })),
       lowStock: low,
