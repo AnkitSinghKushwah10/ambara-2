@@ -48,7 +48,7 @@ article p:first-child::first-letter{font:400 3.4em/0.85 var(--fd);float:left;mar
     document.title = p.title + ' · Ambara';
     document.getElementById('title').textContent = p.title;
     document.getElementById('body').innerHTML = p.body.split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
-    document.getElementById('more').innerHTML = (site.pages || []).map((x) => `<a href="page.html?p=${encodeURIComponent(x.slug)}" ${x.slug === slug ? 'aria-current="page"' : ''}>${esc(x.title)}</a>`).join('') + '<a href="account.html#orders">Track your order</a>';
+    document.getElementById('more').innerHTML = (site.pages || []).map((x) => `<a href="page?p=${encodeURIComponent(x.slug)}" ${x.slug === slug ? 'aria-current="page"' : ''}>${esc(x.title)}</a>`).join('') + '<a href="account#orders">Track your order</a>';
     const M = window.Motion;
     if (M && !matchMedia('(prefers-reduced-motion: reduce)').matches) M.animate('#title, article p', { opacity: [0, 1], y: [24, 0] }, { delay: M.stagger(0.06), duration: 0.8, ease: [0.2, 0.7, 0.2, 1] });
   } catch (e) {

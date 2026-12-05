@@ -133,7 +133,7 @@ app.post('/api/auth/forgot', wrap(async (req, res) => {
       const token = randomBytes(32).toString('base64url');
       await db.query("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')",
         [createHash('sha256').update(token).digest('hex'), u.id]);
-      const link = `${APP_URL}/reset.html?token=${token}`;
+      const link = `${APP_URL}/reset?token=${token}`;
       await sendMail({
         to: u.email,
         subject: 'Reset your Ambara password',

@@ -59,7 +59,7 @@ a{color:var(--ink);font-size:14px}
         localStorage.setItem('ambaraToken', r.token); localStorage.setItem('ambaraUser', JSON.stringify(r.user));
         if (r.user.role === 'admin') localStorage.setItem('ambaraAdminToken', r.token);
         $('#body').innerHTML = `<h1>Password updated</h1><p>You are signed in.</p><p style="margin-top:14px;display:flex;gap:16px">${r.user.role === 'admin' ? '<a href="admin/">Open the admin panel</a>' : ''}<a href="./">Go to the shop</a></p>`;
-        msg('', true); history.replaceState(null, '', 'reset.html');
+        msg('', true); history.replaceState(null, '', 'reset');
       } catch (err) { msg(err.message); b.disabled = false; }
     };
   }

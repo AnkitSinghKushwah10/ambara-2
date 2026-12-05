@@ -287,7 +287,7 @@ function renderAuth() {
         <label>Password<input name="password" type="password" autocomplete="${authTab === 'signup' ? 'new-password' : 'current-password'}" minlength="8" required></label>
         <button class="btn" type="submit">${authTab === 'signup' ? 'Create account' : 'Sign in'}</button>
         <p class="err" id="authMsg" role="status"></p>
-        ${authTab === 'login' ? '<a href="reset.html" class="mut" style="font-size:14px">Forgot your password?</a>' : '<p class="mut" style="font-size:13px;margin:0">At least 8 characters for your password.</p>'}
+        ${authTab === 'login' ? '<a href="reset" class="mut" style="font-size:14px">Forgot your password?</a>' : '<p class="mut" style="font-size:13px;margin:0">At least 8 characters for your password.</p>'}
       </form>
     </div></div></section>`;
   $$('[data-t]').forEach((b) => (b.onclick = () => { authTab = b.dataset.t; renderAuth(); }));
@@ -468,7 +468,7 @@ function renderProfile() {
         <label>Current password<input name="current" type="password" autocomplete="current-password"></label>
         <label>New password<input name="next" type="password" autocomplete="new-password" minlength="8"></label>
         <button class="btn line" type="submit">Update password</button><p class="err" id="pwmsg" role="status"></p>
-        <a href="reset.html" class="mut" style="font-size:14px">Forgot your current password?</a></form>
+        <a href="reset" class="mut" style="font-size:14px">Forgot your current password?</a></form>
     </div>`;
   $('#pf').onsubmit = async (e) => {
     e.preventDefault();
