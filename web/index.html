@@ -473,7 +473,7 @@ const FILTERS=['All',...(SITE.categories.length?SITE.categories.filter(c=>c.inNa
   if(el.dataset.cms==='heroTag')el.innerHTML=esc(v).replace(/&lt;(\/?)em&gt;/g,'<$1em>');else el.textContent=v});
   if(C.contactEmail)$('#cEmail').innerHTML=`<a href="mailto:${esc(C.contactEmail)}">${esc(C.contactEmail)}</a>`;
   if(SITE.pages.length){$('#helpList').innerHTML=SITE.pages.map(p=>`<li><button class="lnk" type="button" data-page="${esc(p.slug)}">${esc(p.title)}</button></li>`).join('')+'<li><button class="lnk" type="button" id="trackLnk">Track your order</button></li>'}
-  $('#helpList').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)pageOpen(b.dataset.page);if(e.target.closest('#trackLnk')){me?acctOpen():acctOpen('login','Sign in to see and track your orders.')}})}
+  $('#helpList').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)location.href='page.html?p='+encodeURIComponent(b.dataset.page);if(e.target.closest('#trackLnk'))location.href='account.html#orders'})}
 const match=(x,f)=>f==='All'||x.c===f||(f==='Bridal'&&x.b)||(f==='Women'&&['Sarees','Lehengas','Kurta sets'].includes(x.c))||(f.startsWith('town:')&&x.town.startsWith(f.slice(5)));
 
 function chips(){$('#chips').innerHTML=FILTERS.concat(filter==='Women'||filter.startsWith('town:')?[filter]:[]).map(c=>`<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c.replace('town:',''))}</button>`).join('')}
@@ -573,12 +573,12 @@ function coMode(on){checkoutMode=on;$('#coForm').hidden=!on;$('#checkout').textC
 $('#checkout').onclick=e=>{if(checkoutMode)return;e.preventDefault();
   if(!bag.length){$('#coMsg').textContent='Add a piece first.';return}
   if(apiDown){$('#coMsg').textContent='The shop is offline, so orders cannot be placed right now.';return}
-  if(!token){wantCheckout=true;bagOpen(false);acctOpen('login','Sign in or create an account to place your order. Your bag is kept.');return}
+  if(!token){save();location.href='account.html?next=checkout';return}
   coMode(true)};
 function loadRazorpay(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the payment window. Check your connection and try again.'));document.head.appendChild(s)})}
 function orderDone(o){bag=[];coMode(false);renderBag();$('#coForm').innerHTML='';
   $('#bagList').innerHTML=`<div class="done"><span class="deva" style="color:var(--gold);font-size:22px">धन्यवाद</span><h3>Order ${esc(o.number)} placed</h3><p>${o.items.length} piece${o.items.length>1?'s':''}, ${esc(money(o.total,o.currency,o.fxRate))}. ${o.paymentMethod==='cod'?'Pay on delivery.':'Payment received.'} We will write to ${esc(me.email)} when it leaves the atelier.</p><button class="btn line" type="button" id="seeOrders">Track this order</button></div>`;
-  $('#coMsg').textContent='';$('#seeOrders').onclick=()=>{bagOpen(false);acctOpen(null,null,o.id)};
+  $('#coMsg').textContent='';$('#seeOrders').onclick=()=>{location.href='account.html#orders/'+o.id};
   if(live)M.animate('.done > *',{opacity:[0,1],y:[16,0]},{delay:M.stagger(.08),duration:.6})}
 $('#coForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),btn=$('#checkout');
   btn.disabled=true;$('#coMsg').textContent='Placing your order…';
@@ -667,7 +667,7 @@ function acctOpen(tab,note,orderId){if(tab)acctTab=tab;acctOn=true;window.__len&
   if(live){M.animate('#acct',{opacity:[0,1],y:[24,0]},{duration:.5,ease:[.2,.7,.2,1]});M.animate('#veil',{opacity:1},{duration:.3})}else $('#veil').style.opacity=1;
   renderAcct(note,orderId);$('#closeAcct').focus()}
 function acctClose(){acctOn=false;wantCheckout=false;$('#acct').classList.remove('on');if(!drawerOn){window.__len&&__len.start();$('#veil').classList.remove('on');live?M.animate('#veil',{opacity:0},{duration:.25}):$('#veil').style.opacity=0}}
-$('#acctBtn').onclick=()=>acctOpen();$('#closeAcct').onclick=acctClose;
+$('#acctBtn').onclick=()=>{location.href='account.html'};$('#closeAcct').onclick=acctClose;
 $('#acctBody').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){acctTab=t.dataset.t;renderAcct();return}
   const v=e.target.closest('[data-v]');if(v){acctView=v.dataset.v;renderAcct();return}
   const o=e.target.closest('[data-o]');if(o)renderOrder(o.dataset.o)});
@@ -717,6 +717,7 @@ $('#maniP').innerHTML=$('#maniP').innerHTML.replace(/<span class="sig">.*<\/span
 $('#stack').innerHTML=JODI.map((j,i)=>`<article class="jc" style="--i:${i}"><div class="ji"><img src="${esc(j.img)}" alt="${esc(j.a)}" loading="lazy"></div><div class="jt"><span class="jn">${esc(j.dv)}</span><h3>${esc(j.n)}</h3><p style="margin:0;color:#ddd6c8">${esc(j.d)}</p><dl><dt>For her</dt><dd>${esc(j.her)}</dd><dt>For him</dt><dd>${esc(j.him)}</dd><dt>Woven in</dt><dd>${esc(j.town)}</dd></dl><div class="jp"><span data-inr="${j.p}">${inr(j.p)}</span><small style="color:#bdb5cf;font-size:14px">as a pair</small></div><div><button class="btn gold mag" data-j="${i}">Add the pair</button></div></div></article>`).join('');
 $('#stack').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=JODI[+b.dataset.j];add(j.id,'Pair',b.closest('.jc').querySelector('img'))});
 setUser(token,me);renderGrid();renderBag();
+{const h=location.hash;if(h==='#bag'||h==='#checkout'){history.replaceState(null,'',location.pathname);setTimeout(async()=>{if(token&&!apiDown){try{await pullBag()}catch(e){}}bagOpen(true);if(h==='#checkout'&&token&&bag.length)coMode(true)},live?1900:50)}}
 if(token&&!apiDown){api('/me').then(u=>{setUser(token,u);return pullBag()}).catch(()=>{})}
 
 function startGL(){
