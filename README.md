@@ -7,6 +7,7 @@ It is a full app: a Next.js (React) shop with the original Motion + Lenis animat
 ```
 web/   Next.js 16 + React 19 shop: server-rendered pages, SEO, photos; admin panel in web/public/admin
 api/   Node 22 + Express API, talks to Postgres
+app/   Flutter app for Android and iOS (shop and account, no admin), same API
 docker-compose.yml   runs everything together
 ```
 
@@ -107,6 +108,10 @@ Signed-in calls send `Authorization: Bearer <token>`. Passwords are hashed with 
 Guests keep their bag in the browser. When they sign in, it merges into their saved bag.
 
 The seed in `api/src/seed.js` only fills an empty shop. After that, manage everything from the admin panel.
+
+## Mobile app
+
+`app/` is a Flutter app for Android and iOS with the same shop, bag, checkout and account as the website, without the admin. It calls the same API through the website address. See [app/README.md](app/README.md) to run or build it.
 
 ## Deploying
 
