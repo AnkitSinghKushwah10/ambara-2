@@ -76,7 +76,7 @@ export default async function Home() {
 
   const jsonLd = [
     {
-      '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL, logo: abs('/icon.svg'),
+      '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL, logo: abs('/brand/ambara-icon.png'),
       email, telephone: C('contactPhone', '+91 555 010 2026'), description: DEFAULT_DESCRIPTION,
     },
     { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL, inLanguage: 'en-IN' },
