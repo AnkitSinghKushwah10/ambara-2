@@ -1,0 +1,75 @@
+variable "region" {
+  description = "AWS region. Mumbai is closest to shoppers in India."
+  type        = string
+  default     = "ap-south-1"
+}
+
+variable "name" {
+  type    = string
+  default = "ambara"
+}
+
+variable "github_repo" {
+  description = "owner/repo allowed to deploy through GitHub Actions (OIDC, no stored keys)."
+  type        = string
+  default     = "AnkitSinghKushwah10/ambara-2"
+}
+
+variable "domain_cert_arn" {
+  description = "Optional ACM certificate ARN for your own domain. When set, the load balancer serves HTTPS and redirects HTTP."
+  type        = string
+  default     = ""
+}
+
+variable "site_url" {
+  description = "Public address of the shop (canonical links, emails). Leave empty to use the load balancer address."
+  type        = string
+  default     = ""
+}
+
+variable "admin_email" {
+  type    = string
+  default = "admin@ambara.example"
+}
+
+variable "smtp_url" {
+  description = "SMTP connection string for password-reset emails, for example Amazon SES SMTP. Empty disables email."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "mail_from" {
+  type    = string
+  default = "Ambara <care@ambara.example>"
+}
+
+variable "seed_demo" {
+  description = "Load the demo catalogue on first start."
+  type        = bool
+  default     = true
+}
+
+# Auto scaling limits. Each task is 0.5 vCPU / 1 GB.
+variable "api_min" {
+  type    = number
+  default = 1
+}
+variable "api_max" {
+  type    = number
+  default = 6
+}
+variable "web_min" {
+  type    = number
+  default = 1
+}
+variable "web_max" {
+  type    = number
+  default = 6
+}
+
+variable "db_image" {
+  description = "Postgres container image for the database service."
+  type        = string
+  default     = "postgres:17-alpine"
+}
