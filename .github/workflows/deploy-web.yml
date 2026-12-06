@@ -55,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/workflows/build-android.yml/runs?branch=fullstack&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
-          if [ -n "$id" ]; then gh run download "$id" --repo "${{ github.repository }}" --dir apk || echo "No APK artifact found"; fi
+          if [ -n "$id" ]; then gh run download "$id" --repo "${{ github.repository }}" --pattern "ambara-android-*" --dir apk || echo "No APK artifact found"; fi
       - name: Put the APK in the site
         run: |
           f=$(find apk -name app-release.apk 2>/dev/null | head -1)
