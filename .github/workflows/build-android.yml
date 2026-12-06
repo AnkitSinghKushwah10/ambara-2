@@ -81,3 +81,15 @@ jobs:
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  # Ship the new APK on the website's download page (www.ambarafashion.com/download).
+  website:
+    needs: build
+    permissions:
+      id-token: write
+      contents: read
+      actions: read
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      apk_artifact: ambara-android-${{ inputs.build_name || '1.0.0' }}-${{ inputs.build_number || github.run_number }}
+    secrets: inherit

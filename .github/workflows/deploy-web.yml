@@ -8,6 +8,14 @@ on:
       - "web/**"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
+  # Build Android calls this after each app build, so the site always offers the newest APK.
+  workflow_call:
+    inputs:
+      apk_artifact:
+        description: Name of the artifact (in the calling run) that holds app-release.apk
+        type: string
+        required: false
+        default: ""
 
 # One deploy at a time per service; a newer push cancels a queued older one.
 concurrency:
@@ -17,6 +25,7 @@ concurrency:
 permissions:
   id-token: write # sign in to AWS with OIDC, no stored keys
   contents: read
+  actions: read # fetch the newest Android APK for the download page
 
 env:
   AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
@@ -32,6 +41,25 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+
+      # The download page (/download) serves public/files/ambara.apk.
+      - name: Get the APK from this build
+        if: inputs.apk_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.apk_artifact }}
+          path: apk
+      - name: Or the newest successful Android build
+        if: inputs.apk_artifact == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/workflows/build-android.yml/runs?branch=fullstack&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -n "$id" ]; then gh run download "$id" --repo "${{ github.repository }}" --dir apk || echo "No APK artifact found"; fi
+      - name: Put the APK in the site
+        run: |
+          f=$(find apk -name app-release.apk 2>/dev/null | head -1)
+          if [ -n "$f" ]; then mkdir -p web/public/files && cp "$f" web/public/files/ambara.apk && ls -l web/public/files; else echo "No APK this time; /download says it is being prepared."; fi
 
       - name: Sign in to AWS
         uses: aws-actions/configure-aws-credentials@v4

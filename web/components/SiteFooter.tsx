@@ -12,6 +12,7 @@ export default function SiteFooter({ site }: { site: Site }) {
         <nav aria-label="Help">
           {site.pages.map((p) => <a key={p.slug} href={`/help/${p.slug}`}>{p.title}</a>)}
           <a href="/account#orders">Track your order</a>
+          <a href="/download">Get the Android app</a>
         </nav>
       </div>
     </footer>
