@@ -112,11 +112,25 @@ export const CURRENCIES = {
   ]
 };
 
-export const PAGES = [
+export // Full policy for the website and the Google Play listing (https://www.ambarafashion.com/help/privacy).
+const PRIVACY_OLD = 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.';
+const PRIVACY = [
+  'Ambara ("we") runs the shop at ambarafashion.com and the Ambara app for Android and iOS. This policy explains what we collect, why, and the choices you have.',
+  'What we collect: when you create an account or order, your name, email address, phone number, and shipping and billing addresses; your orders, bag and wishlist; and, if you join the circle, your email for news. Payments are handled by our payment partner; we never see or store your full card details. The app and site also keep basic technical logs (such as IP address and device type) to keep the service secure.',
+  'Why we use it: to take and deliver your orders, to reply to your messages, to keep your account secure, and, only if you agree, to send you news. We never sell your data and we do not use it for third-party advertising.',
+  'Who we share it with: only the partners who help us run the shop, such as our courier, our payment partner and our hosting provider (Amazon Web Services), and only as much as they need to do that work. We may also share data when the law requires it.',
+  'How long we keep it: for as long as your account is open. Order records are kept as long as tax law requires, without your name, phone or address once you delete your account.',
+  'Your choices: you can see and change your details in your account, unsubscribe from news at any time, and delete your account from the app (Account, Delete account) or by writing to us. Deleting your account removes your personal details from our systems.',
+  'Security: all data travels over HTTPS and is stored in secured systems with restricted access.',
+  'Children: the shop is meant for adults; we do not knowingly collect data from children under 13.',
+  'Contact: for any privacy question or request, write to us through the contact details on this site. We will update this page if anything changes.'
+].join('\n\n');
+
+const PAGES = [
   { slug: 'shipping', title: 'Shipping', sort: 1, body: 'Every Ambara order ships fully insured, in our signature box.\n\nIndia: complimentary delivery in 5 to 9 working days. Made-to-order pieces ship when they come off the loom; we will tell you the date when you order.\n\nInternational: delivery in 10 to 15 working days. Duties are paid by the receiver.' },
   { slug: 'returns', title: 'Returns and exchange', sort: 2, body: 'You can exchange a piece within 7 days of delivery, unworn and with its tags and authenticity card.\n\nCustom-fit and made-to-measure pieces are final sale.\n\nTo start an exchange, write to us with your order number.' },
   { slug: 'size-guide', title: 'Size guide', sort: 3, body: 'XS: bust 32, waist 26\nS: bust 34, waist 28\nM: bust 36, waist 30\nL: bust 38, waist 32\nXL: bust 40, waist 34\n\nAll measurements in inches. Sarees are free size. Our stylists can help on WhatsApp.' },
-  { slug: 'privacy', title: 'Privacy', sort: 4, body: 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.' },
+  { slug: 'privacy', title: 'Privacy policy', sort: 4, body: PRIVACY },
   { slug: 'terms', title: 'Terms of sale', sort: 5, body: 'Prices are shown in Indian rupees; other currencies are an estimate at checkout.\n\nYour order is confirmed once payment is received, or when you choose cash on delivery.\n\nEach piece is handwoven, so small differences in colour and weave are part of its character, not a flaw.\n\nYou can delete your account at any time from the app or by writing to us. Your past orders stay with us for tax records, without your name, phone or address.' }
 ];
 
@@ -141,6 +155,8 @@ export async function seed(db, { adminEmail, adminPassword, demo, hashPassword }
   for (const pg of PAGES) {
     await db.query('INSERT INTO pages (slug, title, body, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [pg.slug, pg.title, pg.body, pg.sort]);
   }
+  // Replace the old one-line privacy note with the full policy, unless it was edited in admin.
+  await db.query(`UPDATE pages SET title = 'Privacy policy', body = $1 WHERE slug = 'privacy' AND body = $2`, [PRIVACY, PRIVACY_OLD]);
   // Older orders: copy the flat address columns into the JSON shape and give them a first timeline event.
   await db.query(`UPDATE orders SET shipping = jsonb_build_object('name', ship_name, 'phone', ship_phone, 'line1', ship_address, 'city', ship_city, 'pin', ship_pin, 'country', 'India')
                    WHERE shipping IS NULL AND ship_name IS NOT NULL`);
