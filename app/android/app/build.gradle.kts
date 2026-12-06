@@ -16,7 +16,8 @@ fun signing(name: String, env: String): String? = keyProps.getProperty(name) ?: 
 
 android {
     namespace = "com.ambarafashion.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs Android API 37 to compile against.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
