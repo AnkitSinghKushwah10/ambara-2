@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import 'account.dart';
@@ -39,6 +40,7 @@ class ShellState extends State<Shell> {
 
   void go(int i) {
     HapticFeedback.selectionClick();
+    if (i == 3) Scope.read(context).refreshOrders();
     if (i == tab) {
       _keys[i].currentState?.popUntil((r) => r.isFirst);
     } else {
@@ -79,16 +81,16 @@ class ShellState extends State<Shell> {
           for (var i = 0; i < pages.length; i++)
             AnimatedOpacity(opacity: i == tab ? 1 : 0, duration: 300.ms, child: pages[i]),
         ]),
-        bottomNavigationBar: _TabBar(tab: tab, onTap: go, bagCount: s.bagCount),
+        bottomNavigationBar: _TabBar(tab: tab, onTap: go, bagCount: s.bagCount, updates: s.updateCount),
       ),
     );
   }
 }
 
 class _TabBar extends StatelessWidget {
-  final int tab, bagCount;
+  final int tab, bagCount, updates;
   final ValueChanged<int> onTap;
-  const _TabBar({required this.tab, required this.onTap, required this.bagCount});
+  const _TabBar({required this.tab, required this.onTap, required this.bagCount, this.updates = 0});
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Shop'),
@@ -126,7 +128,12 @@ class _TabBar extends StatelessWidget {
                 Row(children: [
                   for (var i = 0; i < _items.length; i++)
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(
+                        button: true,
+                        selected: i == tab,
+                        label: [tr(_items[i].$3), if (i == 2 && bagCount > 0) tr('{n} in bag', {'n': bagCount}), if (i == 3 && updates > 0) tr('Order updates')].join(', '),
+                        excludeSemantics: true,
+                        child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onTap(i),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -149,10 +156,19 @@ class _TabBar extends StatelessWidget {
                                   child: Text('$bagCount', style: A.body(10.5, color: Colors.white, weight: FontWeight.w600, height: 1)),
                                 ).animate(key: ValueKey(bagCount)).scale(begin: const Offset(.4, .4), duration: 400.ms, curve: Curves.elasticOut),
                               ),
+                            if (i == 3 && updates > 0)
+                              Positioned(
+                                right: -3,
+                                top: -2,
+                                child: Container(width: 10, height: 10, decoration: BoxDecoration(color: A.rani, shape: BoxShape.circle, border: Border.all(color: A.deep, width: 1.5)))
+                                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                                    .scale(begin: const Offset(.8, .8), end: const Offset(1.15, 1.15), duration: 900.ms),
+                              ),
                           ]),
                           const SizedBox(height: 3),
-                          Text(_items[i].$3, style: A.body(10.5, color: i == tab ? A.zari : A.mut, spacing: .4, height: 1.2)),
+                          Text(tr(_items[i].$3), style: A.body(10.5, color: i == tab ? A.zari : A.mut, spacing: .4, height: 1.2)),
                         ]),
+                      ),
                       ),
                     ),
                 ]),

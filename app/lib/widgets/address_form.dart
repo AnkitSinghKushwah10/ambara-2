@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../theme.dart';
 
 const countries = ['India', 'United States', 'United Kingdom', 'United Arab Emirates', 'Canada', 'Australia', 'Singapore', 'Germany', 'France', 'Netherlands', 'New Zealand', 'Saudi Arabia', 'Qatar', 'Malaysia', 'Nepal', 'Sri Lanka'];
@@ -62,10 +63,10 @@ class AddressFormState extends State<AddressForm> {
           controller: c[k],
           keyboardType: type,
           textCapitalization: type == null ? TextCapitalization.words : TextCapitalization.none,
-          decoration: InputDecoration(labelText: optional ? '$label (optional)' : label),
+          decoration: InputDecoration(labelText: optional ? tr('{label} (optional)', {'label': label}) : label),
           validator: (v) {
             v = (v ?? '').trim();
-            if (!optional && v.isEmpty) return 'Please fill this in';
+            if (!optional && v.isEmpty) return tr('Please fill this in');
             return check?.call(v);
           },
         ),
@@ -77,23 +78,23 @@ class AddressFormState extends State<AddressForm> {
     return Form(
       key: _form,
       child: Column(children: [
-        if (widget.showLabel) _f('label', 'Label, like Home or Office', optional: true),
-        _f('name', 'Full name'),
-        _f('phone', 'Phone', type: TextInputType.phone, check: (v) => RegExp(r'^[+\d][\d\s-]{7,16}$').hasMatch(v) ? null : 'Enter a valid phone number'),
-        _f('line1', 'House, street'),
-        _f('line2', 'Area, landmark', optional: true),
+        if (widget.showLabel) _f('label', tr('Label, like Home or Office'), optional: true),
+        _f('name', tr('Full name')),
+        _f('phone', tr('Phone'), type: TextInputType.phone, check: (v) => RegExp(r'^[+\d][\d\s-]{7,16}$').hasMatch(v) ? null : tr('Enter a valid phone number')),
+        _f('line1', tr('House, street')),
+        _f('line2', tr('Area, landmark'), optional: true),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: _f('city', 'City')),
+          Expanded(child: _f('city', tr('City'))),
           const SizedBox(width: 12),
-          Expanded(child: _f('state', 'State', optional: !india)),
+          Expanded(child: _f('state', tr('State'), optional: !india)),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: _f('pin', india ? 'PIN code' : 'Postal code',
+            child: _f('pin', india ? tr('PIN code') : tr('Postal code'),
                 type: india ? TextInputType.number : TextInputType.text,
                 check: (v) => india
-                    ? (RegExp(r'^\d{6}$').hasMatch(v) ? null : '6 digits')
-                    : (RegExp(r'^[A-Za-z0-9 -]{3,10}$').hasMatch(v) ? null : 'Enter a valid code')),
+                    ? (RegExp(r'^\d{6}$').hasMatch(v) ? null : tr('6 digits'))
+                    : (RegExp(r'^[A-Za-z0-9 -]{3,10}$').hasMatch(v) ? null : tr('Enter a valid code'))),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -103,7 +104,7 @@ class AddressFormState extends State<AddressForm> {
                 initialValue: countries.contains(widget.value.country) ? widget.value.country : 'India',
                 isExpanded: true,
                 dropdownColor: A.deep,
-                decoration: const InputDecoration(labelText: 'Country'),
+                decoration: InputDecoration(labelText: tr('Country')),
                 items: [for (final x in countries) DropdownMenuItem(value: x, child: Text(x, style: A.body(14), overflow: TextOverflow.ellipsis))],
                 onChanged: (v) => setState(() => widget.value.country = v ?? 'India'),
               ),

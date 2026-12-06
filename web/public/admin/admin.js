@@ -80,6 +80,7 @@ views.dashboard = async () => {
       <div class="kpi"><span>Customers</span><b>${s.customers}</b></div>
       <div class="kpi"><span>Live products</span><b>${s.products}</b></div>
       <div class="kpi"><span>Subscribers</span><b>${s.subscribers}</b></div>
+      <a class="kpi" href="#appointments" style="color:inherit;text-decoration:none"><span>Upcoming visits</span><b>${s.appointments ?? 0}</b></a>
     </div>
     <div class="cols">
       <div class="stack">
@@ -329,6 +330,75 @@ async function customerDetail(id) {
   if (!self) $('#saveU').onclick = guard(async () => {
     await api('/admin/customers/' + id, { method: 'PATCH', body: { role: $('#role').value, disabled: $('#dis').checked } });
     toast('Account updated'); customerDetail(id);
+  });
+}
+
+
+// ---------- appointments: store visits and video consults ----------
+const AST = { booked: 'Booked', confirmed: 'Confirmed', done: 'Done', no_show: 'No show', cancelled: 'Cancelled' };
+const APILL = { booked: 'placed', confirmed: 'confirmed', done: 'delivered', no_show: 'off', cancelled: 'cancelled' };
+const apptFilter = { when: 'upcoming', status: '' };
+const slotTime = (a) => {
+  const tz = a.kind === 'store' ? a.store?.timezone : undefined;
+  try { return new Date(a.startsAt).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz, timeZoneName: 'short' }); } catch { return when(a.startsAt); }
+};
+views.appointments = async (id) => {
+  if (id === 'settings') return bookingSettingsView();
+  const qs = new URLSearchParams({ when: apptFilter.when, ...(apptFilter.status ? { status: apptFilter.status } : {}) });
+  const list = await api('/admin/appointments?' + qs);
+  main.innerHTML = head('Appointments', `${list.length} store visit(s) and video consult(s)`, `
+    <select id="aw"><option value="upcoming" ${apptFilter.when === 'upcoming' ? 'selected' : ''}>Upcoming</option><option value="all" ${apptFilter.when === 'all' ? 'selected' : ''}>All</option></select>
+    <select id="as"><option value="">All statuses</option>${Object.entries(AST).map(([k, v]) => `<option value="${k}" ${apptFilter.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <a class="btn line" href="#appointments/settings">Stores and hours</a>`) + `
+  <div class="wrapx"><table class="tbl"><thead><tr><th>When</th><th>Type</th><th>Customer</th><th>About</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map((a) => `<tr data-id="${a.id}">
+    <td><b>${esc(slotTime(a))}</b><br><small class="muted">${a.minutes} min</small></td>
+    <td>${a.kind === 'video' ? `Video call${a.videoUrl ? `<br><a href="${esc(a.videoUrl)}" target="_blank" rel="noopener">Open room ↗</a>` : ''}` : `Store visit<br><small class="muted">${esc(a.store?.name || '')}${a.guests > 1 ? ` · ${a.guests} people` : ''}</small>`}</td>
+    <td>${esc(a.name)}<br><small class="muted">${esc(a.email)}${a.phone ? ' · ' + esc(a.phone) : ''}</small></td>
+    <td>${esc(a.topic || '')}${a.note ? `<br><small class="muted">${esc(a.note)}</small>` : ''}${a.products.length ? `<br><small class="muted">To show: ${a.products.map(esc).join(', ')}</small>` : ''}</td>
+    <td><select data-st>${Object.entries(AST).map(([k, v]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><br>${pill(APILL[a.status], AST[a.status])}</td>
+    <td><input data-note placeholder="Note for the customer" value="${esc(a.staffNote || '')}"><button class="btn line" data-save type="button" style="margin-top:6px">Save</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="muted">No appointments here yet.</td></tr>'}
+  </tbody></table></div>
+  <p class="note">Video calls open in Jitsi Meet, and the customer needs no account. On meet.jit.si the stylist, as the first person in the room, signs in with a free Google, GitHub or Facebook login to open it.</p>`;
+  $('#aw').onchange = (e) => { apptFilter.when = e.target.value; route(); };
+  $('#as').onchange = (e) => { apptFilter.status = e.target.value; route(); };
+  $$('[data-save]', main).forEach((b) => { b.onclick = guard(async () => {
+    const row = b.closest('tr');
+    await api('/admin/appointments/' + row.dataset.id, { method: 'PATCH', body: { status: $('[data-st]', row).value, staffNote: $('[data-note]', row).value } });
+    toast('Appointment saved'); route();
+  }); });
+};
+async function bookingSettingsView() {
+  const b = await api('/admin/appointments/settings');
+  const row = (s = {}) => `<div class="panel store"><div class="grid2">
+      <label>Name<input data-k="name" value="${esc(s.name || '')}"></label><label>City<input data-k="city" value="${esc(s.city || '')}"></label>
+      <label>Address<input data-k="address" value="${esc(s.address || '')}"></label><label>Time zone<input data-k="timezone" value="${esc(s.timezone || 'Asia/Kolkata')}" placeholder="Asia/Kolkata"></label>
+      <label>Opens (hour, 0 to 24)<input data-k="open" type="number" min="0" max="24" value="${s.open ?? 11}"></label><label>Closes (hour)<input data-k="close" type="number" min="0" max="24" value="${s.close ?? 19}"></label>
+    </div><input type="hidden" data-k="id" value="${esc(s.id || '')}">
+    <div class="tools"><label class="chk"><input type="checkbox" data-k="active" ${s.active !== false ? 'checked' : ''}> Taking bookings</label><button class="btn danger" type="button" data-rm>Remove</button></div></div>`;
+  main.innerHTML = head('Stores and hours', 'Where customers can book a visit, and when stylists take video calls.', '<a class="btn line" href="#appointments">← Appointments</a>') + `
+  <div class="stack"><div id="stores" class="stack">${b.stores.map(row).join('')}</div>
+  <div><button class="btn line" id="addStore" type="button">Add a store</button></div>
+  <div class="panel"><h3>Bookings</h3><div class="grid2">
+    <label>Visits per store per hour<input id="per" type="number" min="1" value="${b.perStoreSlot}"></label>
+    <label>Days ahead customers can book<input id="days" type="number" min="1" value="${b.daysAhead}"></label></div></div>
+  <div class="panel"><h3>Video consults</h3><div class="grid2">
+    <label>Stylists' time zone<input id="vtz" value="${esc(b.video.timezone)}"></label>
+    <label>Stylists free at the same time (0 turns video off)<input id="vst" type="number" min="0" value="${b.video.stylists}"></label>
+    <label>From (hour)<input id="vo" type="number" min="0" max="24" value="${b.video.open}"></label><label>Until (hour)<input id="vc" type="number" min="0" max="24" value="${b.video.close}"></label>
+    <label>Call length (minutes)<input id="vm" type="number" min="15" max="120" value="${b.video.minutes}"></label></div></div>
+  <div><button class="btn gold" id="saveB" type="button">Save</button></div></div>`;
+  const wire = () => $$('[data-rm]', main).forEach((x) => { x.onclick = () => x.closest('.store').replaceWith(); });
+  wire();
+  $('#addStore').onclick = () => { $('#stores').insertAdjacentHTML('beforeend', row()); wire(); };
+  $('#saveB').onclick = guard(async () => {
+    const stores = $$('.store', main).map((el) => Object.fromEntries($$('[data-k]', el).map((i) => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value])));
+    await api('/admin/appointments/settings', { method: 'PUT', body: {
+      stores, perStoreSlot: $('#per').value, daysAhead: $('#days').value,
+      video: { timezone: $('#vtz').value, stylists: $('#vst').value, open: $('#vo').value, close: $('#vc').value, minutes: $('#vm').value }
+    } });
+    toast('Stores and hours saved'); bookingSettingsView();
   });
 }
 

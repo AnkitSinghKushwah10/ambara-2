@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/chakra.dart';
 import '../widgets/ui.dart';
 import 'shell.dart';
 
@@ -30,10 +32,15 @@ class _SplashState extends State<Splash> {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Container(
+          width: double.infinity,
+          height: double.infinity,
           decoration: const BoxDecoration(gradient: A.heroGradient),
           child: Stack(alignment: Alignment.center, children: [
             const Mandala(size: 520, opacity: .14).animate().fadeIn(duration: 1200.ms).scale(begin: const Offset(.8, .8), duration: 2.seconds, curve: A.ease),
             Column(mainAxisSize: MainAxisSize.min, children: [
+              // The icon's chakra, turning, picks up where the launch screen left off.
+              const TurningChakra(size: 150).animate().fadeIn(duration: 500.ms).scale(begin: const Offset(1.07, 1.07), duration: 900.ms, curve: A.ease),
+              const SizedBox(height: 26),
               Text('अम्बर', style: A.deva(22)).animate().fadeIn(delay: 300.ms, duration: 800.ms).moveY(begin: 10, end: 0),
               const SizedBox(height: 10),
               Text('AMBARA', style: A.display(52, spacing: 18))
@@ -46,7 +53,7 @@ class _SplashState extends State<Splash> {
               const SizedBox(height: 18),
               const ZariRule(width: 70).animate().fadeIn(delay: 900.ms).scaleX(begin: 0, end: 1, duration: 900.ms, curve: A.ease),
               const SizedBox(height: 18),
-              Text('Woven slowly. Worn forever.', style: A.body(14, color: A.mut, spacing: 1.4)).animate().fadeIn(delay: 1200.ms, duration: 800.ms),
+              Text(tr('Woven slowly. Worn forever.'), style: A.body(14, color: A.mut, spacing: 1.4)).animate().fadeIn(delay: 1200.ms, duration: 800.ms),
             ]),
           ]),
         ),

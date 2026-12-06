@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/address_form.dart';
@@ -46,7 +47,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Addresses', style: A.display(24))),
+        appBar: AppBar(title: Text(tr('Addresses'), style: A.display(24))),
         floatingActionButton: Padding(
           padding: const EdgeInsets.only(bottom: 80),
           child: FloatingActionButton.extended(
@@ -54,13 +55,13 @@ class _AddressesScreenState extends State<AddressesScreen> {
             foregroundColor: A.deep,
             onPressed: () => _edit(),
             icon: const Icon(Icons.add),
-            label: Text('ADD ADDRESS', style: A.body(13, color: A.deep, weight: FontWeight.w500, spacing: 1.4)),
+            label: Text(tr('ADD ADDRESS'), style: A.body(13, color: A.deep, weight: FontWeight.w500, spacing: 1.4)),
           ),
         ),
         body: list == null
             ? const Center(child: CircularProgressIndicator())
             : list!.isEmpty
-                ? const Empty(icon: Icons.location_on_outlined, title: 'No saved addresses', text: 'Save one now, or tick "save this address" at checkout.')
+                ? Empty(icon: Icons.location_on_outlined, title: tr('No saved addresses'), text: tr('Save one now, or tick "save this address" at checkout.'))
                 : ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 180), children: [
                     for (final (i, a) in list!.indexed)
                       Padding(
@@ -73,15 +74,15 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(border: Border.all(color: A.zari), borderRadius: BorderRadius.circular(10)),
-                                  child: Text('Default', style: A.body(11.5, color: A.zari)),
+                                  child: Text(tr('Default'), style: A.body(11.5, color: A.zari)),
                                 ),
                             ]),
                             const SizedBox(height: 6),
                             Text('${a.name}\n${a.oneLine}\n${a.phone}', style: A.body(14, color: A.mut, height: 1.5)),
                             const SizedBox(height: 6),
                             Row(children: [
-                              TextButton.icon(onPressed: () => _edit(a), icon: const Icon(Icons.edit_outlined, size: 18, color: A.zari), label: Text('Edit', style: A.body(13.5, color: A.zari))),
-                              TextButton.icon(onPressed: () => _delete(a), icon: const Icon(Icons.delete_outline, size: 18, color: A.rani), label: Text('Delete', style: A.body(13.5, color: A.rani))),
+                              TextButton.icon(onPressed: () => _edit(a), icon: const Icon(Icons.edit_outlined, size: 18, color: A.zari), label: Text(tr('Edit'), style: A.body(13.5, color: A.zari))),
+                              TextButton.icon(onPressed: () => _delete(a), icon: const Icon(Icons.delete_outline, size: 18, color: A.rani), label: Text(tr('Delete'), style: A.body(13.5, color: A.rani))),
                             ]),
                           ]),
                         ).reveal(i: i),
@@ -124,7 +125,7 @@ class _EditAddressState extends State<_EditAddress> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.a == null ? 'New address' : 'Edit address', style: A.display(24))),
+        appBar: AppBar(title: Text(widget.a == null ? tr('New address') : tr('Edit address'), style: A.display(24))),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 120), children: [
           AddressForm(key: _f, value: a, showLabel: true),
           SwitchListTile(
@@ -132,10 +133,10 @@ class _EditAddressState extends State<_EditAddress> {
             value: def,
             activeThumbColor: A.zari,
             onChanged: (v) => setState(() => def = v),
-            title: Text('Use as my default address', style: A.body(15)),
+            title: Text(tr('Use as my default address'), style: A.body(15)),
           ),
           const SizedBox(height: 16),
-          Btn('Save address', busy: busy, onTap: _save),
+          Btn(tr('Save address'), busy: busy, onTap: _save),
         ]),
       );
 }

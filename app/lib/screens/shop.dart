@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -53,11 +54,11 @@ class ShopScreenState extends State<ShopScreen> {
             flexibleSpace: FlexibleSpaceBar(
               titlePadding: const EdgeInsetsDirectional.only(start: 20, bottom: 14),
               centerTitle: false,
-              title: Text('The collection', style: A.display(24)),
+              title: Text(tr('The collection'), style: A.display(24)),
               background: Stack(children: [
                 const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: A.heroGradient))),
                 const Positioned(right: -90, top: -70, child: Mandala(size: 260, opacity: .2)),
-                Positioned(left: 20, bottom: 52, child: Eyebrow('${s.products.length} handwoven pieces')),
+                Positioned(left: 20, bottom: 52, child: Eyebrow(tr('{n} handwoven pieces', {'n': s.products.length}))),
               ]),
             ),
             actions: [
@@ -67,9 +68,9 @@ class ShopScreenState extends State<ShopScreen> {
                 initialValue: sort,
                 onSelected: (v) => setState(() => sort = v),
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: _Sort.featured, child: Text('Featured', style: A.body(14))),
-                  PopupMenuItem(value: _Sort.low, child: Text('Price: low to high', style: A.body(14))),
-                  PopupMenuItem(value: _Sort.high, child: Text('Price: high to low', style: A.body(14))),
+                  PopupMenuItem(value: _Sort.featured, child: Text(tr('Featured'), style: A.body(14))),
+                  PopupMenuItem(value: _Sort.low, child: Text(tr('Price: low to high'), style: A.body(14))),
+                  PopupMenuItem(value: _Sort.high, child: Text(tr('Price: high to low'), style: A.body(14))),
                 ],
               ),
               const SizedBox(width: 4),
@@ -90,7 +91,7 @@ class ShopScreenState extends State<ShopScreen> {
                       onChanged: (v) => setState(() => query = v),
                       decoration: InputDecoration(
                         isDense: true,
-                        hintText: 'Search Banarasi, Lucknow, velvet…',
+                        hintText: tr('Search Banarasi, Lucknow, velvet…'),
                         prefixIcon: const Icon(Icons.search, color: A.mut),
                         suffixIcon: query.isEmpty
                             ? null
@@ -125,7 +126,7 @@ class ShopScreenState extends State<ShopScreen> {
                               border: Border.all(color: on ? A.zari : A.zari.withValues(alpha: .4)),
                               borderRadius: BorderRadius.circular(19),
                             ),
-                            child: Text(filters[i], style: A.body(13, color: on ? A.deep : A.ink, weight: on ? FontWeight.w500 : FontWeight.w400, spacing: .4)),
+                            child: Text(tr(filters[i]), style: A.body(13, color: on ? A.deep : A.ink, weight: on ? FontWeight.w500 : FontWeight.w400, spacing: .4)),
                           ),
                         );
                       },
@@ -139,7 +140,7 @@ class ShopScreenState extends State<ShopScreen> {
         body: AnimatedSwitcher(
           duration: 350.ms,
           child: items.isEmpty
-              ? Empty(key: const ValueKey('empty'), icon: Icons.search_off, title: 'Nothing on the loom', text: 'Try another word or filter.')
+              ? Empty(key: const ValueKey('empty'), icon: Icons.search_off, title: tr('Nothing on the loom'), text: tr('Try another word or filter.'))
               : GridView.builder(
                   key: ValueKey('$filter|$query|$sort'),
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),

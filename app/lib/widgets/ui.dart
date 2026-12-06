@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../config.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../screens/product.dart';
@@ -13,7 +15,8 @@ class Photo extends StatelessWidget {
   final String? path;
   final int w;
   final BoxFit fit;
-  const Photo(this.path, {super.key, this.w = 828, this.fit = BoxFit.cover});
+  final Alignment alignment;
+  const Photo(this.path, {super.key, this.w = 828, this.fit = BoxFit.cover, this.alignment = Alignment.center});
   @override
   Widget build(BuildContext context) {
     final url = imageUrl(path, w: w, q: w > 900 ? 85 : 75);
@@ -21,6 +24,7 @@ class Photo extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
+      alignment: alignment,
       fadeInDuration: const Duration(milliseconds: 500),
       placeholder: (_, _) => const ColoredBox(color: A.deep2, child: Center(child: Shimmer())),
       errorWidget: (_, _, _) => const ColoredBox(color: A.deep2, child: Icon(Icons.image_not_supported_outlined, color: A.mut)),
@@ -96,7 +100,7 @@ class _BtnState extends State<Btn> {
           child: Container(
             height: 54,
             width: widget.expand ? double.infinity : null,
-            padding: const EdgeInsets.symmetric(horizontal: 26),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: bg,
               border: widget.style == BtnStyle.line ? Border.all(color: A.zari.withValues(alpha: .6)) : null,
@@ -109,7 +113,8 @@ class _BtnState extends State<Btn> {
                 ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
                 : Row(mainAxisSize: MainAxisSize.min, children: [
                     if (widget.icon != null) ...[Icon(widget.icon, size: 18, color: fg), const SizedBox(width: 10)],
-                    Text(widget.label.toUpperCase(), style: A.body(13, color: fg, weight: FontWeight.w500, spacing: 1.8)),
+                    // Long labels in Dutch or French shrink to fit instead of overflowing.
+                    Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label.toUpperCase(), maxLines: 1, style: A.body(13, color: fg, weight: FontWeight.w500, spacing: 1.8)))),
                   ]),
           ),
         ),
@@ -136,7 +141,10 @@ class ProductCard extends StatelessWidget {
     final s = Scope.of(context);
     return SizedBox(
       width: width,
-      child: Pressable(
+      child: Semantics(
+        button: true,
+        label: '${p.name}, ${s.money(p.price)}',
+        child: Pressable(
         onTap: () => openProduct(context, p, hero: '$hero-${p.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
@@ -145,7 +153,8 @@ class ProductCard extends StatelessWidget {
               Hero(tag: '$hero-${p.id}', child: ClipRect(child: Photo(p.image))),
               const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.center, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x99000000)]))),
               if (p.tag != null)
-                Positioned(top: 10, left: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), color: A.deep.withValues(alpha: .85), child: Text(p.tag!, style: A.body(10.5, color: A.zari, spacing: .8)))),
+                Positioned(top: 10, left: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), color: A.deep.withValues(alpha: .85), child: Text(tr(p.tag!), style: A.body(10.5, color: A.zari, spacing: .8)))),
+              Positioned(top: 6, right: 6, child: WishButton(p, size: 34)),
               Positioned(
                 right: 8,
                 bottom: 8,
@@ -156,12 +165,48 @@ class ProductCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(p.isPair ? (p.details['dv'] ?? p.town).toString() : p.townShort, style: A.body(11.5, color: A.zari, spacing: .4), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),
-          Text(p.name, style: A.display(19, height: 1.15), maxLines: 2, overflow: TextOverflow.ellipsis),
+          Flexible(child: Text(p.name, style: A.display(19, height: 1.15), maxLines: 2, overflow: TextOverflow.ellipsis)),
           const SizedBox(height: 4),
           Text(s.money(p.price), style: A.body(14, weight: FontWeight.w500)),
         ]),
       ),
+      ),
     ).reveal(i: index % 6);
+  }
+}
+
+/// Link to a piece on the website, for sharing.
+String productLink(Product p) => '${Config.baseUrl}/product/${p.id}';
+
+/// Heart that saves a piece to the wishlist.
+class WishButton extends StatelessWidget {
+  final Product p;
+  final double size;
+  const WishButton(this.p, {super.key, this.size = 44});
+  @override
+  Widget build(BuildContext context) {
+    final s = Scope.of(context);
+    final on = s.wished(p.id);
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: on ? tr('Remove from wishlist') : tr('Save to wishlist'),
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          final added = s.toggleWish(p.id);
+          toast(context, added ? tr('Saved to your wishlist') : tr('Removed from your wishlist'));
+        },
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: A.deep.withValues(alpha: .55)),
+          child: Icon(on ? Icons.favorite : Icons.favorite_border, size: size * .5, color: on ? A.rani : A.ink)
+              .animate(key: ValueKey(on))
+              .scale(begin: const Offset(.5, .5), end: const Offset(1, 1), duration: 450.ms, curve: Curves.elasticOut),
+        ),
+      ),
+    );
   }
 }
 
@@ -179,7 +224,7 @@ class QuickAdd extends StatelessWidget {
             if (p.sizes.length > 1) return openProduct(context, p);
             HapticFeedback.mediumImpact();
             Scope.read(context).addToBag(p.id, p.sizes.isEmpty ? 'Free' : p.sizes.first);
-            toast(context, '${p.name} is in your bag');
+            toast(context, tr('{name} is in your bag', {'name': p.name}));
           },
           child: const SizedBox(width: 36, height: 36, child: Icon(Icons.add, size: 20, color: A.deep)),
         ),
@@ -355,6 +400,8 @@ const statusLabel = {
   'returned': 'Returned',
 };
 
+String statusText(String s) => tr(statusLabel[s] ?? s);
+
 Color statusColor(String s) => switch (s) {
       'delivered' => A.ok,
       'cancelled' || 'returned' => A.rani,
@@ -371,7 +418,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: c.withValues(alpha: .12), border: Border.all(color: c.withValues(alpha: .5)), borderRadius: BorderRadius.circular(20)),
-      child: Text(statusLabel[status] ?? status, style: A.body(12, color: c, weight: FontWeight.w500)),
+      child: Text(statusText(status), style: A.body(12, color: c, weight: FontWeight.w500)),
     );
   }
 }
@@ -382,4 +429,73 @@ Currency orderCurrency(AppState s, Map o) {
   final known = s.site?.currencies.where((c) => c.code == code).firstOrNull;
   final rate = (o['fxRate'] as num?)?.toDouble() ?? known?.rate ?? 1;
   return Currency(code, known?.symbol ?? (code == 'INR' ? '₹' : '$code '), rate, known?.locale ?? 'en');
+}
+
+/// Bottom sheet to switch the app's language. Every screen redraws in place.
+void showLanguagePicker(BuildContext context) {
+  final s = Scope.read(context);
+  showModalBottomSheet(
+    context: context,
+    useRootNavigator: true,
+    backgroundColor: A.deep,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (c) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const SizedBox(height: 10),
+        Container(width: 40, height: 4, decoration: BoxDecoration(color: A.line, borderRadius: BorderRadius.circular(2))),
+        Padding(padding: const EdgeInsets.all(18), child: Text(tr('Choose your language'), style: A.display(26))),
+        for (final e in languages.entries)
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: A.zari.withValues(alpha: .5))),
+              child: Text(e.key.toUpperCase(), style: A.body(12.5, color: A.zari, weight: FontWeight.w500, spacing: 1)),
+            ),
+            title: Text(e.value, style: A.body(16)),
+            trailing: s.language == e.key ? const Icon(Icons.check_circle, color: A.zari) : null,
+            onTap: () {
+              Navigator.pop(c);
+              s.setLanguage(e.key);
+              _rebuildAll(context);
+            },
+          ),
+        const SizedBox(height: 10),
+      ]),
+    ),
+  );
+}
+
+void _rebuildAll(BuildContext context) {
+  void walk(Element e) {
+    e.markNeedsBuild();
+    e.visitChildren(walk);
+  }
+
+  final root = Navigator.of(context, rootNavigator: true).context as Element;
+  root.markNeedsBuild();
+  root.visitChildren(walk);
+}
+
+/// Small round "EN / NL / FR" button that opens the language picker.
+class LanguageButton extends StatelessWidget {
+  const LanguageButton({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = Scope.of(context);
+    return GestureDetector(
+      onTap: () => showLanguagePicker(context),
+      child: Container(
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(color: A.deep.withValues(alpha: .55), border: Border.all(color: A.zari.withValues(alpha: .5)), borderRadius: BorderRadius.circular(17)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.language, size: 16, color: A.zari),
+          const SizedBox(width: 6),
+          Text(s.language.toUpperCase(), style: A.body(12, color: A.ink, weight: FontWeight.w500, spacing: 1)),
+        ]),
+      ),
+    );
+  }
 }

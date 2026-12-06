@@ -116,7 +116,8 @@ export const PAGES = [
   { slug: 'shipping', title: 'Shipping', sort: 1, body: 'Every Ambara order ships fully insured, in our signature box.\n\nIndia: complimentary delivery in 5 to 9 working days. Made-to-order pieces ship when they come off the loom; we will tell you the date when you order.\n\nInternational: delivery in 10 to 15 working days. Duties are paid by the receiver.' },
   { slug: 'returns', title: 'Returns and exchange', sort: 2, body: 'You can exchange a piece within 7 days of delivery, unworn and with its tags and authenticity card.\n\nCustom-fit and made-to-measure pieces are final sale.\n\nTo start an exchange, write to us with your order number.' },
   { slug: 'size-guide', title: 'Size guide', sort: 3, body: 'XS: bust 32, waist 26\nS: bust 34, waist 28\nM: bust 36, waist 30\nL: bust 38, waist 32\nXL: bust 40, waist 34\n\nAll measurements in inches. Sarees are free size. Our stylists can help on WhatsApp.' },
-  { slug: 'privacy', title: 'Privacy', sort: 4, body: 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.' }
+  { slug: 'privacy', title: 'Privacy', sort: 4, body: 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.' },
+  { slug: 'terms', title: 'Terms of sale', sort: 5, body: 'Prices are shown in Indian rupees; other currencies are an estimate at checkout.\n\nYour order is confirmed once payment is received, or when you choose cash on delivery.\n\nEach piece is handwoven, so small differences in colour and weave are part of its character, not a flaw.\n\nYou can delete your account at any time from the app or by writing to us. Your past orders stay with us for tax records, without your name, phone or address.' }
 ];
 
 export async function seed(db, { adminEmail, adminPassword, demo, hashPassword } = {}) {

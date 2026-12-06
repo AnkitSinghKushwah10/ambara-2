@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       { source: '/uploads/:path*', destination: `${API_URL}/uploads/:path*` },
       // The admin panel is a separate static app in public/admin.
       { source: '/admin', destination: '/admin/index.html' },
+      // The phone app's web build (app/tool/build_web.sh copies it into public/app).
+      { source: '/app', destination: '/app/index.html' },
     ];
   },
   async redirects() {
@@ -44,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/app/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       {
         source: '/Ambara.apk',
         headers: [

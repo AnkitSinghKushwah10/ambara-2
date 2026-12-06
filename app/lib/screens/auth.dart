@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../api.dart';
+import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
@@ -57,11 +58,11 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = switch (mode) { _Mode.signIn => 'Welcome back', _Mode.signUp => 'Join Ambara', _Mode.forgot => 'Forgot password' };
+    final title = switch (mode) { _Mode.signIn => tr('Welcome back'), _Mode.signUp => tr('Join Ambara'), _Mode.forgot => tr('Forgot password') };
     final sub = switch (mode) {
-      _Mode.signIn => widget.reason ?? 'Sign in to see your orders, track deliveries and check out faster.',
-      _Mode.signUp => 'An account keeps your bag, addresses and orders in one place.',
-      _Mode.forgot => 'Enter your email and we will send you a link to choose a new password.',
+      _Mode.signIn => widget.reason ?? tr('Sign in to see your orders, track deliveries and check out faster.'),
+      _Mode.signUp => tr('An account keeps your bag, addresses and orders in one place.'),
+      _Mode.forgot => tr('Enter your email and we will send you a link to choose a new password.'),
     };
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).pop(false))),
@@ -70,6 +71,7 @@ class _AuthScreenState extends State<AuthScreen> {
         SafeArea(
           child: ListView(padding: EdgeInsets.fromLTRB(24, widget.embedded ? 40 : 8, 24, 120), children: [
             if (widget.embedded) ...[
+              const Align(alignment: Alignment.centerRight, child: LanguageButton()),
               Center(child: Column(children: [Text('AMBARA', style: A.display(28, spacing: 12)), Text('अम्बर', style: A.deva(13))])),
               const SizedBox(height: 40),
             ],
@@ -109,7 +111,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               child: AnimatedDefaultTextStyle(
                                 duration: 250.ms,
                                 style: A.body(13.5, color: mode == m ? A.deep : A.ink, weight: FontWeight.w500, spacing: .6),
-                                child: Text(m == _Mode.signIn ? 'Sign in' : 'Create account'),
+                                child: Text(m == _Mode.signIn ? tr('Sign in') : tr('Create account')),
                               ),
                             ),
                           ),
@@ -129,8 +131,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     TextFormField(
                       controller: _name,
                       textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline)),
-                      validator: (v) => (v ?? '').trim().isEmpty ? 'Please enter your name' : null,
+                      decoration: InputDecoration(labelText: tr('Full name'), prefixIcon: Icon(Icons.person_outline)),
+                      validator: (v) => (v ?? '').trim().isEmpty ? tr('Please enter your name') : null,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -138,8 +140,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
-                    validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid email',
+                    decoration: InputDecoration(labelText: tr('Email'), prefixIcon: Icon(Icons.mail_outline)),
+                    validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : tr('Enter a valid email'),
                   ),
                   if (mode != _Mode.forgot) ...[
                     const SizedBox(height: 12),
@@ -148,13 +150,13 @@ class _AuthScreenState extends State<AuthScreen> {
                       obscureText: hide,
                       autofillHints: [mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: tr('Password'),
                         prefixIcon: const Icon(Icons.lock_outline),
-                        helperText: mode == _Mode.signUp ? 'At least 8 characters' : null,
+                        helperText: mode == _Mode.signUp ? tr('At least 8 characters') : null,
                         helperStyle: A.body(12, color: A.mut),
                         suffixIcon: IconButton(icon: Icon(hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: A.mut), onPressed: () => setState(() => hide = !hide)),
                       ),
-                      validator: (v) => (v ?? '').length < (mode == _Mode.signUp ? 8 : 1) ? (mode == _Mode.signUp ? 'Use at least 8 characters' : 'Enter your password') : null,
+                      validator: (v) => (v ?? '').length < (mode == _Mode.signUp ? 8 : 1) ? (mode == _Mode.signUp ? tr('Use at least 8 characters') : tr('Enter your password')) : null,
                       onFieldSubmitted: (_) => _go(),
                     ),
                   ],
@@ -164,7 +166,7 @@ class _AuthScreenState extends State<AuthScreen> {
             if (mode == _Mode.signIn)
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => _switch(_Mode.forgot), child: Text('Forgot password?', style: A.body(13.5, color: A.zari))),
+                child: TextButton(onPressed: () => _switch(_Mode.forgot), child: Text(tr('Forgot password?'), style: A.body(13.5, color: A.zari))),
               ),
             const SizedBox(height: 10),
             if (error != null) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(error!, style: A.body(14, color: A.rani)).animate().shakeX(hz: 4, amount: 4)),
@@ -179,9 +181,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   ]),
                 ).animate().fadeIn().moveY(begin: 10, end: 0),
               ),
-            Btn(switch (mode) { _Mode.signIn => 'Sign in', _Mode.signUp => 'Create account', _Mode.forgot => 'Send reset link' }, busy: busy, onTap: _go),
+            Btn(switch (mode) { _Mode.signIn => tr('Sign in'), _Mode.signUp => tr('Create account'), _Mode.forgot => tr('Send reset link') }, busy: busy, onTap: _go),
             if (mode == _Mode.forgot)
-              Center(child: TextButton(onPressed: () => _switch(_Mode.signIn), child: Text('Back to sign in', style: A.body(14, color: A.zari)))),
+              Center(child: TextButton(onPressed: () => _switch(_Mode.signIn), child: Text(tr('Back to sign in'), style: A.body(14, color: A.zari)))),
           ]),
         ),
       ]),
