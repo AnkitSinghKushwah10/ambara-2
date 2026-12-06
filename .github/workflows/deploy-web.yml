@@ -36,7 +36,7 @@ jobs:
       - name: Sign in to AWS
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN || 'arn:aws:iam::958625620271:role/ambara-github-deploy' }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Sign in to ECR
@@ -57,7 +57,7 @@ jobs:
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
           build-args: |
-            API_URL=${{ vars.SITE_URL }}
+            API_URL=${{ vars.SITE_URL || 'http://ambara-269075127.ap-southeast-2.elb.amazonaws.com' }}
 
       - name: Get the running task definition
         run: |
