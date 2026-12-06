@@ -51,7 +51,7 @@ export default function FilterPanel({ action, nActive, clearHref, children }: { 
           {nActive > 0 && <a className="lnk" href={clearHref}>Clear all</a>}
           <button type="button" className="fx" onClick={() => setOpen(false)} aria-label="Close filters">✕</button>
         </div>
-        <form ref={form} action={action} onChange={onChange} onBlur={(e) => { const t = e.target as HTMLInputElement; if ((t.name === 'min' || t.name === 'max') && !isSheet()) go(urlFrom(form.current!)); }} onSubmit={(e) => { e.preventDefault(); setOpen(false); go(urlFrom(e.currentTarget)); }}>
+        <form ref={form} action={action} onChange={onChange} onBlur={(e) => { const t = e.target as unknown as HTMLInputElement; if ((t.name === 'min' || t.name === 'max') && !isSheet()) go(urlFrom(form.current!)); }} onSubmit={(e) => { e.preventDefault(); setOpen(false); go(urlFrom(e.currentTarget)); }}>
           {children}
           <div className="fapply"><button className="btn gold" type="submit">Show results</button></div>
         </form>
