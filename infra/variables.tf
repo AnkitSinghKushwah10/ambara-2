@@ -21,6 +21,12 @@ variable "github_oidc_repo" {
   default     = "AnkitSinghKushwah10@335514964/ambara-2@1484964113"
 }
 
+variable "cdn" {
+  description = "Put CloudFront in front of the shop for free HTTPS on a cloudfront.net address."
+  type        = bool
+  default     = true
+}
+
 variable "domain" {
   description = "Your own domain, for example ambaracouture.com. Empty keeps the load balancer address and plain HTTP."
   type        = string

@@ -3,8 +3,15 @@
 # with its data on EFS, reachable only from the API at db.ambara.internal.
 
 locals {
-  site_url = var.site_url != "" ? var.site_url : var.domain != "" ? "https://${var.domain}" : "${var.domain_cert_arn != "" ? "https" : "http"}://${aws_lb.main.dns_name}"
-  log      = { for s in ["web", "api", "db"] : s => "/ecs/${var.name}/${s}" }
+  site_url = (
+    var.site_url != "" ? var.site_url :
+    var.domain != "" ? "https://${var.domain}" :
+    var.cdn ? "https://${aws_cloudfront_distribution.site[0].domain_name}" :
+    "${var.domain_cert_arn != "" ? "https" : "http"}://${aws_lb.main.dns_name}"
+  )
+  # The web server calls the API through the load balancer directly (inside AWS), not through CloudFront.
+  api_internal_url = "${local.https ? "https" : "http"}://${local.https && var.domain != "" ? var.domain : aws_lb.main.dns_name}"
+  log              = { for s in ["web", "api", "db"] : s => "/ecs/${var.name}/${s}" }
 }
 
 data "aws_caller_identity" "me" {}
@@ -249,7 +256,7 @@ resource "aws_ecs_task_definition" "web" {
     essential    = true
     portMappings = [{ containerPort = 3000, protocol = "tcp" }]
     environment = [
-      { name = "API_URL", value = local.site_url },
+      { name = "API_URL", value = local.api_internal_url },
       { name = "SITE_URL", value = local.site_url },
       { name = "NEXT_PUBLIC_SITE_URL", value = local.site_url },
     ]
