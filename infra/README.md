@@ -29,7 +29,9 @@ cd infra && terraform plan -out=tfplan && terraform apply tfplan
 terraform output
 ```
 
-Then in GitHub, under Settings > Secrets and variables > Actions > Variables, set:
+The deploy workflows default to the values from the first apply (role ARN and load balancer
+address). To change them without editing the workflows, set these repository variables under
+Settings > Secrets and variables > Actions > Variables:
 
 | Variable | Value |
 | --- | --- |
