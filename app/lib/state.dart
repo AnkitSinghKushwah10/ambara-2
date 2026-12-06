@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'phone_notes.dart';
+import 'push.dart';
 import 'i18n.dart' as i18n;
 
 class BagLine {
@@ -233,6 +234,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _startNotes() async {
     await PhoneNotes.init();
     await PhoneNotes.askPermission();
+    await Push.register(api);
     await checkNotes();
     _startPoll();
   }
@@ -260,6 +262,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> signOut() async {
+    await Push.unregister(api);
     await _setSession(null, null);
     orders = [];
     unseen = {};
