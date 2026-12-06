@@ -222,12 +222,12 @@ export default function CheckoutApp({ products, apiDown, payments, currencies, c
             <datalist id="co-states">{STATES.map((c) => <option key={c} value={c} />)}</datalist>
 
             <div className="co-main">
-              <section className="card">
+              <section className="co-card">
                 <div className="card-h"><span className="n">1</span><div><h2>Contact</h2><p className="mut">Order updates go here.</p></div></div>
                 <div className="contact"><div><b>{me?.name}</b><br /><span className="mut">{me?.email}</span></div><a className="lnk" href="/account">Not you?</a></div>
               </section>
 
-              <section className="card">
+              <section className="co-card">
                 <div className="card-h"><span className="n">2</span><div><h2>Delivery address</h2><p className="mut">Insured shipping, free across India.</p></div></div>
                 {book.length > 0 && (
                   <div className="addrs" role="radiogroup" aria-label="Saved addresses">
@@ -237,7 +237,7 @@ export default function CheckoutApp({ products, apiDown, payments, currencies, c
                         <span className="c-body"><b>{a.label || a.name}{a.isDefault && <em className="tag">Default</em>}</b>{a.label && <span>{a.name}</span>}<span className="mut">{oneLine(a)}</span><span className="mut">{a.phone}</span></span>
                       </label>
                     ))}
-                    <label className={'choice add' + (addrSel === 'new' ? ' sel' : '')}>
+                    <label className={'choice co-new' + (addrSel === 'new' ? ' sel' : '')}>
                       <input type="radio" name="addr" value="new" checked={addrSel === 'new'} onChange={() => setAddrSel('new')} />
                       <span className="c-body"><b>+ Deliver to a new address</b></span>
                     </label>
@@ -253,7 +253,7 @@ export default function CheckoutApp({ products, apiDown, payments, currencies, c
                 {!sameBill && (<div className="bill"><h3 className="sub">Billing address</h3><AddressFields p="b_" a={{ country: 'India' }} /></div>)}
               </section>
 
-              <section className="card">
+              <section className="co-card">
                 <div className="card-h"><span className="n">3</span><div><h2>Payment</h2><p className="mut">Choose how you would like to pay.</p></div></div>
                 <div className="pays" role="radiogroup" aria-label="Payment method">
                   {methods.map((m) => {
@@ -271,7 +271,7 @@ export default function CheckoutApp({ products, apiDown, payments, currencies, c
             </div>
 
             <aside className="co-side">
-              <section className="card sum">
+              <section className="co-card sum">
                 <div className="sum-h"><h2>Order summary</h2><span className="mut">{count} piece{count === 1 ? '' : 's'}</span></div>
                 <ul className="items">
                   {lines.map((b, i) => {

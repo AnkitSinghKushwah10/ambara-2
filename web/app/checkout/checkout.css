@@ -21,8 +21,8 @@
 @media(max-width:960px){.co-grid{grid-template-columns:minmax(0,1fr)}.co-side{position:static}}
 
 /* cards */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px}
-.card h2{font-size:26px}
+.co-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px}
+.co-card h2{font-size:26px}
 .card-h{display:flex;gap:14px;align-items:flex-start}
 .card-h p{margin:2px 0 0;font-size:14px}
 .card-h .n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--deep);color:var(--zari);font-size:14px;flex:none;margin-top:2px}
@@ -55,7 +55,7 @@ h3.sub{font:500 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;col
 .c-body{display:grid;gap:3px;line-height:1.45}
 .c-body b{font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .c-body .mut{font-size:14px}
-.choice.add{align-items:center}.choice.add b{color:var(--gold)}
+.choice.co-new{align-items:center}.choice.co-new b{color:var(--gold)}
 .tag{font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--zari) 50%,transparent);border-radius:20px;padding:1px 9px;justify-self:start;margin-top:4px}
 .c-body b .tag{margin-top:0}
 .choice.pay{padding:18px}
@@ -73,7 +73,7 @@ h3.sub{font:500 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;col
 .pr{font-size:15px;white-space:nowrap}
 .qty{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
 .qty button:not(.lnk){width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;line-height:1;padding:0}
-.qty .rm{margin-left:8px;font-size:13px;color:var(--mut)}
+.qty .rm{margin-left:8px;font-size:13px;color:var(--mut);border:0;border-radius:0;width:auto;height:auto;background:none}
 .tot{margin:0;display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 .tot div{display:flex;justify-content:space-between;font-size:15px}
 .tot dt{color:var(--mut)}.tot dd{margin:0}
