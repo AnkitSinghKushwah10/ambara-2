@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'phone_notes.dart';
 import 'i18n.dart' as i18n;
 
 class BagLine {
@@ -86,6 +88,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         user = User.fromJson(await api.call('/me'));
         await _mergeServerBag();
         await refreshOrders();
+        _startNotes();
       } on ApiError catch (e) {
         if (e.status == 401) await _setSession(null, null);
       }
@@ -215,8 +218,23 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       await _prefs.setString('token', token);
       await _prefs.setString('user', jsonEncode(u!.toJson()));
+      _startNotes();
+    }
+    if (token == null) {
+      _poll?.cancel();
+      notes = [];
+      unreadNotes = 0;
+      await _prefs.remove('lastNote');
     }
     notifyListeners();
+  }
+
+  /// After sign-in: ask for notification permission once and start checking for messages.
+  Future<void> _startNotes() async {
+    await PhoneNotes.init();
+    await PhoneNotes.askPermission();
+    await checkNotes();
+    _startPoll();
   }
 
   Future<void> signIn(String email, String password) async {
@@ -258,10 +276,59 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await signOut();
   }
 
-  /// Coming back to the app checks for order changes.
+  /// Coming back to the app checks for order changes; while it is open it checks every minute.
+  Timer? _poll;
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed) refreshOrders();
+    if (s == AppLifecycleState.resumed) {
+      refreshOrders();
+      checkNotes();
+      _startPoll();
+    } else if (s == AppLifecycleState.paused) {
+      _poll?.cancel();
+    }
+  }
+
+  void _startPoll() {
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(minutes: 1), (_) {
+      checkNotes();
+    });
+  }
+
+  // ---------- messages from the shop (order placed, shipped, delivered...) ----------
+  int unreadNotes = 0;
+  List<Map<String, dynamic>> notes = [];
+
+  /// Fetches the shop's messages and shows new ones as phone notifications.
+  Future<void> checkNotes() async {
+    if (!signedIn) return;
+    try {
+      final r = Map<String, dynamic>.from(await api.call('/notifications'));
+      notes = [for (final n in r['items'] as List) Map<String, dynamic>.from(n)];
+      unreadNotes = (r['unread'] as num?)?.toInt() ?? 0;
+    } catch (_) {
+      return;
+    }
+    final last = _prefs.getInt('lastNote');
+    final newest = notes.isEmpty ? 0 : notes.map((n) => n['id'] as int).reduce((a, b) => a > b ? a : b);
+    if (last != null) {
+      for (final n in notes.reversed.where((n) => (n['id'] as int) > last && n['read'] != true).take(3)) {
+        await PhoneNotes.show(n['id'] as int, '${n['title']}', '${n['body']}');
+      }
+      if (notes.any((n) => (n['id'] as int) > last)) refreshOrders();
+    }
+    if (last == null || newest > last) await _prefs.setInt('lastNote', newest);
+    notifyListeners();
+  }
+
+  Future<void> markNotesRead() async {
+    if (unreadNotes == 0) return;
+    unreadNotes = 0;
+    notifyListeners();
+    try {
+      await api.call('/notifications/read', method: 'POST', body: {});
+    } catch (_) {}
   }
 
   // ---------- order updates ----------

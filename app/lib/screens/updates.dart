@@ -35,6 +35,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
       _loading = false;
     });
     _s.markOrdersSeen();
+    _s.markNotesRead();
   }
 
   static String message(String status) => switch (status) {
