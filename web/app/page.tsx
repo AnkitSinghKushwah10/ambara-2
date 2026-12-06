@@ -6,6 +6,7 @@ import { opt, srcSet } from '@/lib/img';
 import { BRAND, DEFAULT_DESCRIPTION, SITE_URL, abs, slugify } from '@/lib/seo';
 import ShopEngine, { type ShopData } from '@/components/ShopEngine';
 import JsonLd from '@/components/JsonLd';
+import SearchBox from '@/components/SearchBox';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,6 +113,7 @@ export default async function Home() {
           </nav>
           <a className="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small></a>
           <div className="icons">
+            <SearchBox />
             <select id="curSel" className="hbtn" aria-label="Currency" hidden />
             <a id="acctBtn" className="hbtn" href="/account" aria-label="Sign in">Sign in</a>
             <button id="bagBtn" type="button" aria-label="Open bag">Bag <span id="bagCount">0</span></button>

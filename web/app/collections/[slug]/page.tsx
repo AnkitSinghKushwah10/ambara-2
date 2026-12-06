@@ -79,6 +79,7 @@ export default async function CollectionPage({ params }: Props) {
             <p className="lead" data-rv>{copy.lead}</p>
             <nav className="chiplinks" aria-label="Collections" data-rv>
               {links.map((l) => <a key={l.slug} href={`/collections/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}>{l.name}</a>)}
+              <a className="filt" href={slug === 'bridal' ? '/search?bridal=1' : `/search?cat=${encodeURIComponent(c.name)}`}>Filter &amp; sort this collection →</a>
             </nav>
           </div>
         </section>

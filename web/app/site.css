@@ -111,3 +111,4 @@ footer.site .wm b{color:#f4efe4}
   .perks{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.pcard,.pcard .im img{transition:none}}
+.chiplinks a.filt{border-style:dashed;color:var(--zari)}

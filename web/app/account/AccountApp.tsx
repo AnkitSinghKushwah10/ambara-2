@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { animate, stagger } from 'motion';
 import Mandala from '@/components/Mandala';
 import BagLink from '@/components/BagLink';
+import SearchBox from '@/components/SearchBox';
 
 // ---------- types and helpers ----------
 type User = { id: number; name: string; email: string; phone?: string; role: 'customer' | 'admin' };
@@ -90,7 +91,7 @@ export default function AccountApp({ contactEmail }: { contactEmail: string }) {
       <header className="top"><div className="in">
         <a className="back" href="/">← <span>Back to the shop</span></a>
         <a className="wm" href="/" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small></a>
-        <div className="right"><BagLink /></div>
+        <div className="right"><SearchBox /><BagLink /></div>
       </div></header>
       <main id="main">
         {me === undefined ? null : me === null

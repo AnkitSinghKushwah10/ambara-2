@@ -272,3 +272,4 @@ html.lenis,html.lenis body{height:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card img{transition:none}#cur{display:none!important}}
 
 #acctBtn{text-decoration:none}
+@media(max-width:420px){.icons{gap:6px}.wm b{letter-spacing:.32em;margin-right:-.32em}#curSel{max-width:64px}}
