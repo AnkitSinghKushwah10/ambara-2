@@ -161,7 +161,6 @@ footer .lnk{color:#bdb5cf;text-decoration:none}footer .lnk:hover{color:var(--zar
 .stackf label{display:grid;gap:6px;font-size:13px;letter-spacing:.06em;color:var(--mut)}
 .stackf input{flex:none;width:100%;color:var(--ink)}
 .stackf .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
-#coForm{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
 h4.sub{margin:8px 0 0;font:500 13px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .hint{color:var(--mut);font-size:14px}
 .err{color:var(--rani);min-height:1.4em;margin:0;font-size:14px}

@@ -303,11 +303,10 @@ export default async function Home() {
         <header><h3>Your bag</h3><button className="x" id="closeBag" type="button" aria-label="Close bag">✕</button></header>
         <div className="dbody" data-lenis-prevent>
           <div id="bagList" />
-          <form id="coForm" className="stackf" hidden noValidate />
         </div>
         <div className="foot">
           <div className="sum"><span>Subtotal</span><span id="sub">₹0</span></div>
-          <button className="btn" id="checkout" form="coForm" type="button">Checkout</button>
+          <button className="btn" id="checkout" type="button">Checkout</button>
           <small id="coMsg" style={{ color: 'var(--mut)' }} />
         </div>
       </aside>

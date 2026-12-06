@@ -45,7 +45,7 @@ export default function AddToBag({ id, sizes, pair }: { id: string; sizes: strin
       )}
       <div className="buy">
         <button className="btn" type="button" onClick={add} disabled={busy}>{pair ? 'Add the pair to bag' : 'Add to bag'}</button>
-        <a className="btn line" href="/#checkout">Checkout</a>
+        <a className="btn line" href="/checkout">Checkout</a>
       </div>
       <p className="added" role="status">{msg && <>{msg} <a href="/#bag">View bag</a></>}</p>
     </div>

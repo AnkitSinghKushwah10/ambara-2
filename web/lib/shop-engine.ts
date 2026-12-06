@@ -58,7 +58,7 @@ export function startShop(data: ShopData) {
     if (L.length > 1) {
       $('#curSel').innerHTML = L.map((c) => `<option value="${esc(c.code)}" ${c.code === cc.code ? 'selected' : ''}>${esc(c.code)}</option>`).join('');
       $('#curSel').hidden = false;
-      $('#curSel').onchange = (e) => { cc = L.find((c) => c.code === e.target.value) || INR; localStorage.setItem('ambaraCur', cc.code); refreshPrices(); if (checkoutMode) buildCheckout(); };
+      $('#curSel').onchange = (e) => { cc = L.find((c) => c.code === e.target.value) || INR; localStorage.setItem('ambaraCur', cc.code); refreshPrices(); };
     }
   }
 
@@ -132,7 +132,6 @@ export function startShop(data: ShopData) {
     $('#bagCount').textContent = bag.reduce((a, b) => a + b.q, 0);
     $('#bagList').innerHTML = vis.length ? vis.map((b, i) => { const x = item(b.id); return `<div class="li"><img src="${esc(opt(x.img, 256))}" alt=""><div><b style="font-weight:500">${esc(x.n)}</b><br><small>Size ${esc(b.s)} · ${inr(x.p)}</small></div><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Fewer">−</button>${b.q}<button type="button" data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`; }).join('') : '<p class="empty">Your bag is empty. Begin with an heirloom.</p>';
     $('#sub').textContent = inr(vis.reduce((a, b) => a + b.q * item(b.id).p, 0));
-    if (!vis.length) coMode(false);
     save();
   }
   $('#bagList').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const it = bag[+b.dataset.i]; it.q += +b.dataset.d; if (it.q < 1) bag.splice(+b.dataset.i, 1); renderBag(); });
@@ -156,76 +155,18 @@ export function startShop(data: ShopData) {
   }
   $('#bagBtn').onclick = () => bagOpen(true); $('#closeBag').onclick = () => bagOpen(false);
 
-  // ---------- checkout: delivery + billing address, payment method ----------
-  let checkoutMode = false, addrBook = [];
-  const COUNTRIES = ['India', 'United States', 'United Kingdom', 'United Arab Emirates', 'Canada', 'Australia', 'Singapore', 'Germany', 'France', 'Netherlands', 'New Zealand', 'Saudi Arabia', 'Qatar', 'Malaysia', 'Nepal', 'Sri Lanka'];
-  const ac = (p, f) => `${p === 's_' ? 'shipping' : 'billing'} ${f}`;
-  const addrFields = (p, a = {}) => `<label>Full name<input name="${p}name" autocomplete="${ac(p, 'name')}" value="${esc(a.name || '')}" required></label>
-    <label>Phone<input name="${p}phone" type="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx" value="${esc(a.phone || '')}" required></label>
-    <label>Address<input name="${p}line1" autocomplete="${ac(p, 'address-line1')}" placeholder="House, street" value="${esc(a.line1 || '')}" required></label>
-    <label>Area, landmark (optional)<input name="${p}line2" autocomplete="${ac(p, 'address-line2')}" value="${esc(a.line2 || '')}"></label>
-    <div class="two"><label>City<input name="${p}city" autocomplete="${ac(p, 'address-level2')}" value="${esc(a.city || '')}" required></label><label>State<input name="${p}state" autocomplete="${ac(p, 'address-level1')}" value="${esc(a.state || '')}"></label></div>
-    <div class="two"><label>PIN / postal code<input name="${p}pin" autocomplete="${ac(p, 'postal-code')}" maxlength="10" value="${esc(a.pin || '')}" required></label><label>Country<input name="${p}country" list="countries" autocomplete="${ac(p, 'country-name')}" value="${esc(a.country || 'India')}" required></label></div>`;
-  const pickAddr = (f, p) => ({ name: f.get(p + 'name'), phone: f.get(p + 'phone'), line1: f.get(p + 'line1'), line2: f.get(p + 'line2'), city: f.get(p + 'city'), state: f.get(p + 'state'), pin: f.get(p + 'pin'), country: f.get(p + 'country') });
-  async function buildCheckout() {
-    try { addrBook = await api('/addresses'); } catch (e) { addrBook = []; }
-    const def = addrBook.find((a) => a.isDefault) || addrBook[0] || { name: me?.name, phone: me?.phone };
-    const methods = SITE.payments?.methods || ['cod'];
-    $('#coForm').innerHTML = `<datalist id="countries">${COUNTRIES.map((c) => `<option value="${c}">`).join('')}</datalist>
-      <h4 class="sub">Deliver to</h4>
-      ${addrBook.length ? `<label>Saved addresses<select id="coSaved">${addrBook.map((a) => `<option value="${a.id}" ${a === def ? 'selected' : ''}>${esc((a.label ? a.label + ': ' : '') + a.line1 + ', ' + a.city)}</option>`).join('')}<option value="">Use a new address</option></select></label>` : ''}
-      <div class="stackf" id="shipF">${addrFields('s_', def)}</div>
-      <label class="chk"><input type="checkbox" name="save" ${addrBook.length ? '' : 'checked'}> Save this address to my account</label>
-      <label class="chk"><input type="checkbox" id="sameBill" checked> Billing address is the same</label>
-      <div id="billF" class="stackf" hidden><h4 class="sub">Billing address</h4>${addrFields('b_', { country: 'India' })}</div>
-      <h4 class="sub">Payment</h4>
-      <div class="pay">${methods.map((m, i) => `<label class="opt"><input type="radio" name="pay" value="${m}" ${i ? '' : 'checked'}><span><b>${m === 'cod' ? 'Cash on delivery' : 'Pay online'}</b><small>${m === 'cod' ? 'Pay in cash or UPI when your parcel arrives.' : 'UPI, cards, net banking and wallets, secured by Razorpay.'}</small></span></label>`).join('')}</div>
-      ${cc.code !== 'INR' ? `<p class="hint" id="fxNote">Prices are shown in ${esc(cc.code)}. Your order is charged in Indian rupees.</p>` : ''}`;
-    $('#billF').querySelectorAll('input').forEach((i) => (i.disabled = true));
-    $('#sameBill').onchange = (e) => { $('#billF').hidden = e.target.checked; $('#billF').querySelectorAll('input').forEach((i) => (i.disabled = e.target.checked)); };
-    const sv = $('#coSaved');
-    if (sv) sv.onchange = () => { const a = addrBook.find((x) => String(x.id) === sv.value) || { name: me?.name, phone: me?.phone, country: 'India' }; $('#shipF').innerHTML = addrFields('s_', a); };
-  }
-  function coMode(on) {
-    checkoutMode = on; $('#coForm').hidden = !on; $('#checkout').textContent = on ? 'Place order' : 'Checkout'; $('#checkout').type = on ? 'submit' : 'button';
-    if (on) { $('#coMsg').textContent = ''; buildCheckout().then(() => setTimeout(() => $('#coForm').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)); }
-  }
-  $('#checkout').onclick = (e) => {
-    if (checkoutMode) return; e.preventDefault();
+  // ---------- checkout: its own page (/checkout) with address, payment and summary ----------
+  function goCheckout() {
+    const btn = $('#checkout');
     if (!bag.length) { $('#coMsg').textContent = 'Add a piece first.'; return; }
     if (apiDown) { $('#coMsg').textContent = 'The shop is offline, so orders cannot be placed right now.'; return; }
-    if (!token) { save(); location.href = '/account?next=checkout'; return; }
-    coMode(true);
-  };
-  function loadRazorpay() {
-    return window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Check your connection and try again.')); document.head.appendChild(s); });
+    save();
+    if (!token) { location.href = '/account?next=checkout'; return; }
+    btn.disabled = true; btn.textContent = 'Opening checkout…';
+    clearTimeout(syncT); pushBag().finally(() => { location.href = '/checkout'; });
   }
-  function orderDone(o) {
-    bag = []; coMode(false); renderBag(); $('#coForm').innerHTML = '';
-    $('#bagList').innerHTML = `<div class="done"><span class="deva" style="color:var(--gold);font-size:22px">धन्यवाद</span><h3>Order ${esc(o.number)} placed</h3><p>${o.items.length} piece${o.items.length > 1 ? 's' : ''}, ${esc(money(o.total, o.currency, o.fxRate))}. ${o.paymentMethod === 'cod' ? 'Pay on delivery.' : 'Payment received.'} We will write to ${esc(me.email)} when it leaves the atelier.</p><a class="btn line" href="/account#orders/${o.id}">Track this order</a></div>`;
-    $('#coMsg').textContent = '';
-    if (live) M.animate('.done > *', { opacity: [0, 1], y: [16, 0] }, { delay: M.stagger(0.08), duration: 0.6 });
-  }
-  $('#coForm').addEventListener('submit', async (e) => {
-    e.preventDefault(); const f = new FormData(e.target), btn = $('#checkout');
-    btn.disabled = true; $('#coMsg').textContent = 'Placing your order…';
-    try {
-      await pushBag();
-      const same = $('#sameBill').checked, pay = f.get('pay') || 'cod';
-      const o = await api('/orders', { method: 'POST', body: { shipping: pickAddr(f, 's_'), billingSameAsShipping: same, billing: same ? null : pickAddr(f, 'b_'), paymentMethod: pay, currency: cc.code, saveAddress: !!f.get('save') } });
-      if (pay !== 'razorpay' || !o.razorpay) { orderDone(o); return; }
-      $('#coMsg').textContent = 'Opening secure payment…'; await loadRazorpay();
-      await new Promise((resolve) => {
-        const rz = new window.Razorpay({
-          key: o.razorpay.keyId, order_id: o.razorpay.orderId, amount: o.razorpay.amount, currency: o.razorpay.currency, name: 'Ambara', description: 'Order ' + o.number,
-          prefill: { name: me.name, email: me.email, contact: o.shipping.phone }, theme: { color: '#14122a' },
-          handler: async (r) => { try { const v = await api(`/orders/${o.id}/verify-payment`, { method: 'POST', body: r }); orderDone(v); } catch (err) { $('#coMsg').textContent = err.message; } resolve(); },
-          modal: { ondismiss: async () => { try { await api(`/orders/${o.id}/cancel`, { method: 'POST' }); } catch (_) {} $('#coMsg').textContent = 'Payment was not finished, so the order was cancelled. Your bag is still here.'; resolve(); } },
-        });
-        rz.open();
-      });
-    } catch (err) { $('#coMsg').textContent = err.message; } finally { btn.disabled = false; }
-  });
+  $('#checkout').onclick = goCheckout;
+  addEventListener('pageshow', () => { const btn = $('#checkout'); btn.disabled = false; btn.textContent = 'Checkout'; });
 
   // ---------- account button ----------
   function setUser(t, u) {
@@ -235,7 +176,7 @@ export function startShop(data: ShopData) {
     $('#acctBtn').textContent = me ? me.name.split(' ')[0] : 'Sign in';
     $('#acctBtn').setAttribute('aria-label', me ? 'Your account' : 'Sign in');
   }
-  function signOut() { setUser(null, null); bag = []; coMode(false); renderBag(); }
+  function signOut() { setUser(null, null); bag = []; renderBag(); }
 
   // ---------- quick view sheet ----------
   let cur = null, size = 'M', sheetOn = false;
@@ -289,9 +230,10 @@ export function startShop(data: ShopData) {
   setUser(token, me); renderGrid(true); renderBag();
   {
     const h = location.hash;
-    if (h === '#bag' || h === '#checkout') {
+    if (h === '#checkout') { location.replace('/checkout'); }
+    else if (h === '#bag') {
       history.replaceState(history.state, '', location.pathname);
-      setTimeout(async () => { if (token && !apiDown) { try { await pullBag(); } catch (e) {} } bagOpen(true); if (h === '#checkout' && token && bag.length) coMode(true); }, live ? 1900 : 50);
+      setTimeout(async () => { if (token && !apiDown) { try { await pullBag(); } catch (e) {} } bagOpen(true); }, live ? 1900 : 50);
     }
   }
   if (token && !apiDown) api('/me').then((u) => { setUser(token, u); return pullBag(); }).catch(() => {});

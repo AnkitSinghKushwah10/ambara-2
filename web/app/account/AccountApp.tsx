@@ -129,7 +129,7 @@ function AuthView({ api, next, onSignedIn }: { api: Api; next: string | null; on
         local.forEach((l) => { const ex = m.find((x) => x.id === l.id && x.size === l.s); if (ex) ex.qty = Math.max(ex.qty, l.q); else m.push({ id: l.id, size: l.s, qty: l.q }); });
         await api('/cart', { method: 'PUT', body: { items: m } });
       }
-      if (next === 'checkout') { localStorage.setItem('ambaraUser', JSON.stringify(r.user)); location.href = '/#checkout'; return; }
+      if (next === 'checkout') { localStorage.setItem('ambaraUser', JSON.stringify(r.user)); location.href = '/checkout'; return; }
       onSignedIn(r.token, r.user);
     } catch (e2) { setErr((e2 as Error).message); setBusy(false); }
   }
