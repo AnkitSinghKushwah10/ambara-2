@@ -110,7 +110,7 @@ export default async function Home() {
             <a href="#jodi">Couples</a>
             <a href="/Ambara.apk" download>Get the app</a>
           </nav>
-          <a className="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small><sup>2.0</sup></a>
+          <a className="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small></a>
           <div className="icons">
             <select id="curSel" className="hbtn" aria-label="Currency" hidden />
             <a id="acctBtn" className="hbtn" href="/account" aria-label="Sign in">Sign in</a>
@@ -133,7 +133,7 @@ export default async function Home() {
           <div className="hcount" aria-hidden="true"><span id="hn">01</span><i><b id="hbar" /></i><span id="ht">{String(HERO.length).padStart(2, '0')}</span></div>
           <div className="in">
             <h1 className="big" id="mark" aria-label="Ambara, handwoven Indian couture">
-              {'AMBARA'.split('').map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}<span className="v" aria-hidden="true">2.0</span>
+              {'AMBARA'.split('').map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}
             </h1>
             <p className="tag" id="tagline"><HeroTag text={C('heroTag', 'Woven slowly. <em>Worn forever.</em>')} /></p>
             <div className="hrow" id="hrow">
