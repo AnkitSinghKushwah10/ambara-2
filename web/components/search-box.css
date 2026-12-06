@@ -1,5 +1,5 @@
 /* Header search button and the search bar it opens (used on every page). */
-.sbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:transparent;color:inherit;font:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer}
+.sbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:transparent;color:inherit;font:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer}
 .sbtn:hover{border-color:var(--zari)}
 @media(max-width:1100px){.sbtn-t{display:none}.sbtn{padding:0;width:44px;justify-content:center}}
 .sbox{position:fixed;inset:0;z-index:120}
@@ -28,3 +28,4 @@
 @keyframes sbIn{from{opacity:0;transform:translateY(-12px)}}
 @keyframes sbF{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.sbox-veil,.sbox-panel{animation:none}}
+.sbox-f input::-webkit-search-cancel-button{display:none}
