@@ -5,6 +5,7 @@ import '../api.dart';
 import '../i18n.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/liquid_hero.dart';
 import '../widgets/ui.dart';
 import 'help.dart';
 import 'booking.dart';
@@ -272,11 +273,19 @@ class _HeroState extends State<_Hero> {
         // Parallax photo with a slow Ken Burns zoom; slides cross-fade.
         Transform.translate(
           offset: Offset(0, widget.offset * .45),
-          child: AnimatedSwitcher(
-            duration: 1400.ms,
-            child: SizedBox.expand(
-              key: ValueKey(_i),
-              child: Photo(_slides[_i], w: 1080, alignment: _align(_focus[_i], Size(MediaQuery.sizeOf(context).width, h))).animate().scale(begin: const Offset(1.12, 1.12), end: const Offset(1, 1), duration: 7.seconds, curve: Curves.easeOut),
+          child: LiquidHero(
+            slides: _slides,
+            focus: _focus,
+            onSlide: (i) {
+              _t?.cancel(); // the liquid wipe now sets the pace
+              if (mounted) setState(() => _i = i);
+            },
+            fallback: AnimatedSwitcher(
+              duration: 1400.ms,
+              child: SizedBox.expand(
+                key: ValueKey(_i),
+                child: Photo(_slides[_i], w: 1080, alignment: _align(_focus[_i], Size(MediaQuery.sizeOf(context).width, h))).animate().scale(begin: const Offset(1.12, 1.12), end: const Offset(1, 1), duration: 7.seconds, curve: Curves.easeOut),
+              ),
             ),
           ),
         ),
