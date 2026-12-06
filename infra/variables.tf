@@ -21,8 +21,14 @@ variable "github_oidc_repo" {
   default     = "AnkitSinghKushwah10@335514964/ambara-2@1484964113"
 }
 
+variable "domain" {
+  description = "Your own domain, for example ambaracouture.com. Empty keeps the load balancer address and plain HTTP."
+  type        = string
+  default     = ""
+}
+
 variable "domain_cert_arn" {
-  description = "Optional ACM certificate ARN for your own domain. When set, the load balancer serves HTTPS and redirects HTTP."
+  description = "Optional ACM certificate ARN, only if you bring your own certificate instead of using var.domain."
   type        = string
   default     = ""
 }

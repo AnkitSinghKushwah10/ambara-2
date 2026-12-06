@@ -54,3 +54,15 @@ and point your domain at the load balancer with a CNAME. Update the `SITE_URL` v
 
 Load balancer ~$18, three Fargate tasks at 0.5 vCPU / 1 GB ~$45, EFS and backups ~$2,
 Secrets Manager, logs and ECR ~$3. About **$65-70 a month**, and more only while it scales out.
+
+## Your own domain with HTTPS (Route 53 + free ACM certificate)
+
+1. Buy the domain at any registrar (this AWS account can't register domains).
+2. Create the DNS zone and certificate request first:
+   `terraform apply -var domain=ambaracouture.com -target=aws_route53_zone.site -target=aws_acm_certificate.site -target=aws_route53_record.cert`
+   then `terraform output nameservers` and paste the four values into the registrar as custom nameservers.
+3. When the nameservers are live (usually 15 minutes to a few hours):
+   `terraform apply -var domain=ambaracouture.com`
+   This issues the certificate, adds HTTPS on the load balancer (HTTP redirects to it) and points
+   the bare domain and www at the shop.
+4. Set the GitHub variable `SITE_URL` to `https://ambaracouture.com` and run both Deploy workflows.

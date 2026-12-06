@@ -3,7 +3,7 @@
 # with its data on EFS, reachable only from the API at db.ambara.internal.
 
 locals {
-  site_url = var.site_url != "" ? var.site_url : "${var.domain_cert_arn != "" ? "https" : "http"}://${aws_lb.main.dns_name}"
+  site_url = var.site_url != "" ? var.site_url : var.domain != "" ? "https://${var.domain}" : "${var.domain_cert_arn != "" ? "https" : "http"}://${aws_lb.main.dns_name}"
   log      = { for s in ["web", "api", "db"] : s => "/ecs/${var.name}/${s}" }
 }
 

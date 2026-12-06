@@ -24,7 +24,8 @@ resource "aws_lb_target_group" "app" {
 }
 
 locals {
-  https = var.domain_cert_arn != ""
+  cert_arn = var.domain != "" ? aws_acm_certificate_validation.site[0].certificate_arn : var.domain_cert_arn
+  https    = var.domain != "" || var.domain_cert_arn != ""
 }
 
 # Plain HTTP serves the shop until you add a domain; with a certificate it redirects to HTTPS.
@@ -52,7 +53,7 @@ resource "aws_lb_listener" "https" {
   port              = 443
   protocol          = "HTTPS"
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = var.domain_cert_arn
+  certificate_arn   = local.cert_arn
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app["web"].arn
