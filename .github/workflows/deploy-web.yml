@@ -1,0 +1,110 @@
+name: Deploy web
+
+on:
+  push:
+    # main is the live branch. fullstack deploys too until it is merged into main.
+    branches: [main, fullstack]
+    paths:
+      - "web/**"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+  # Build Android calls this after each app build, so the site always offers the newest APK.
+  workflow_call:
+    inputs:
+      apk_artifact:
+        description: Name of the artifact (in the calling run) that holds app-release.apk
+        type: string
+        required: false
+        default: ""
+
+# One deploy at a time per service; a newer push cancels a queued older one.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # sign in to AWS with OIDC, no stored keys
+  contents: read
+  actions: read # fetch the newest Android APK for the download page
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
+  ECR_REPOSITORY: ambara/web
+  ECS_CLUSTER: ambara
+  ECS_SERVICE: web
+  TASK_FAMILY: ambara-web
+  CONTAINER: web
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      # The download page (/download) serves public/files/ambara.apk.
+      - name: Get the APK from this build
+        if: inputs.apk_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.apk_artifact }}
+          path: apk
+      - name: Or the newest successful Android build
+        if: inputs.apk_artifact == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/workflows/build-android.yml/runs?branch=fullstack&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -n "$id" ]; then gh run download "$id" --repo "${{ github.repository }}" --pattern "ambara-android-*" --dir apk || echo "No APK artifact found"; fi
+      - name: Put the APK in the site
+        run: |
+          f=$(find apk -name app-release.apk 2>/dev/null | head -1)
+          if [ -n "$f" ]; then mkdir -p web/public/files && cp "$f" web/public/files/ambara.apk && ls -l web/public/files; else echo "No APK this time; /download says it is being prepared."; fi
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN || 'arn:aws:iam::958625620271:role/ambara-github-deploy' }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sign in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: web
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+          build-args: |
+            API_URL=${{ vars.SITE_URL || 'http://ambara-269075127.ap-southeast-2.elb.amazonaws.com' }}
+
+      - name: Get the running task definition
+        run: |
+          aws ecs describe-task-definition --task-definition "$TASK_FAMILY" \
+            --query taskDefinition > task-definition.json
+
+      - name: Point it at the new image
+        id: task
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER }}
+          image: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: Roll out (zero downtime, rolls back automatically if health checks fail)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15

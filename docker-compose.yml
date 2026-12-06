@@ -1,0 +1,70 @@
+# One command: docker compose up --build
+# Shop:      http://localhost:8080
+# Admin:     http://localhost:8080/admin/
+# API:       http://localhost:4000/api/health
+# Emails:    http://localhost:8025 (Mailpit catches every email sent locally)
+# Postgres:  localhost:5433 (user/pass/db: ambara)
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ambara
+      POSTGRES_PASSWORD: ambara
+      POSTGRES_DB: ambara
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ambara -d ambara"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://ambara:ambara@db:5432/ambara
+      JWT_SECRET: local-dev-secret-not-for-production
+      PORT: 4000
+      UPLOAD_DIR: /app/uploads
+      # Local sample logins (see README "Sample logins"). Change these before deploying.
+      ADMIN_EMAIL: admin@ambara.local
+      ADMIN_PASSWORD: Ambara@Admin2026
+      SEED_DEMO: "true"
+      APP_URL: http://localhost:8080
+      # Local emails (password resets) are caught by Mailpit: http://localhost:8025
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: Ambara <care@ambara.example>
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+  web:
+    # Next.js (React) shop: server-rendered pages, SEO, and the admin panel at /admin
+    build:
+      context: ./web
+      args:
+        API_URL: http://api:4000
+    environment:
+      API_URL: http://api:4000
+      # Public address of the shop, used in canonical links, the sitemap and social previews
+      SITE_URL: http://localhost:8080
+    ports:
+      - "8080:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:

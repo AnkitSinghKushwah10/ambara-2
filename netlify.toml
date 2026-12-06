@@ -1,0 +1,9 @@
+# Netlify builds the Next.js shop in web/ (Netlify's Next.js runtime is used automatically).
+# API calls (/api, /uploads) are forwarded by Next to API_URL, so the browser never needs CORS.
+# Set these in Netlify > Site configuration > Environment variables:
+#   API_URL  = https://<your-api-host>        (for example https://ambara-api.onrender.com)
+#   SITE_URL = https://<your-site>.netlify.app (or your own domain)
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"

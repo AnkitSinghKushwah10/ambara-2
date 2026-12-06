@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ambara admin</title>
+<link rel="stylesheet" href="/fonts/f.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card" novalidate>
+    <div class="wm"><b>AMBARA</b><small>अम्बर · admin</small></div>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="err" id="loginMsg" role="status"></p>
+    <a class="muted" href="/reset">Forgot your password?</a>
+    <a class="muted" href="/">← Back to the shop</a>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="wm"><b>AMBARA</b><small>admin</small></div>
+    <nav id="nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#orders">Orders</a>
+      <a href="#products">Products</a>
+      <a href="#categories">Categories</a>
+      <a href="#customers">Customers</a>
+      <a href="#appointments">Appointments</a>
+      <span class="grp">Content</span>
+      <a href="#content">Home page</a>
+      <a href="#pages">Pages</a>
+      <a href="#subscribers">Subscribers</a>
+      <span class="grp">Settings</span>
+      <a href="#payments">Payments</a>
+      <a href="#currencies">Currencies</a>
+      <a href="#notifications">Notifications</a>
+      <a href="#tryon">AI try-on</a>
+    </nav>
+    <div class="me"><span id="meName"></span><a href="/" target="_blank" rel="noopener">View shop ↗</a><button id="logout" class="lnk" type="button">Sign out</button></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
