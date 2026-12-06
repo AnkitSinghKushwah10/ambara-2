@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
   ECR_REPOSITORY: ambara/api
   ECS_CLUSTER: ambara
   ECS_SERVICE: api

@@ -3,7 +3,7 @@
 # Needs AWS credentials (for example AWS_PROFILE=ambara) and terraform on PATH.
 set -euo pipefail
 cd "$(dirname "$0")"
-REGION="${AWS_REGION:-ap-south-1}"
+REGION="${AWS_REGION:-ap-southeast-2}"
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 BUCKET="ambara-tfstate-${ACCOUNT}"
 

@@ -1,7 +1,7 @@
 variable "region" {
-  description = "AWS region. Mumbai is closest to shoppers in India."
+  description = "AWS region. Sydney: the only region this AWS account's organization allows."
   type        = string
-  default     = "ap-south-1"
+  default     = "ap-southeast-2"
 }
 
 variable "name" {

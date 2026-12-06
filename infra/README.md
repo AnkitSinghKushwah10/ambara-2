@@ -23,7 +23,7 @@
 ## First-time setup
 
 ```bash
-export AWS_PROFILE=ambara AWS_REGION=ap-south-1
+export AWS_PROFILE=ambara AWS_REGION=ap-southeast-2
 ./infra/bootstrap.sh
 cd infra && terraform plan -out=tfplan && terraform apply tfplan
 terraform output
@@ -35,7 +35,7 @@ Then in GitHub, under Settings > Secrets and variables > Actions > Variables, se
 | --- | --- |
 | `AWS_DEPLOY_ROLE_ARN` | `terraform output -raw github_role_arn` |
 | `SITE_URL` | `terraform output -raw site_url` |
-| `AWS_REGION` | `ap-south-1` |
+| `AWS_REGION` | `ap-southeast-2` |
 
 Run the "Deploy api" and "Deploy web" workflows once (Actions tab > Run workflow). After that,
 every push that changes `api/` or `web/` deploys itself.
@@ -48,7 +48,7 @@ Request a certificate in ACM (same region), then:
 `terraform apply -var domain_cert_arn=arn:aws:acm:... -var site_url=https://shop.example.com`
 and point your domain at the load balancer with a CNAME. Update the `SITE_URL` variable and redeploy web.
 
-## Rough monthly cost (ap-south-1, low traffic)
+## Rough monthly cost (ap-southeast-2, low traffic)
 
 Load balancer ~$18, three Fargate tasks at 0.5 vCPU / 1 GB ~$45, EFS and backups ~$2,
 Secrets Manager, logs and ECR ~$3. About **$65-70 a month**, and more only while it scales out.
