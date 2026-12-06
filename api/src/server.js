@@ -3,6 +3,7 @@ import cors from 'cors';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { sendMail } from './mail.js';
+import { notifyLater } from './notify.js';
 import { seed } from './seed.js';
 import { adminRouter, UPLOAD_DIR } from './admin.js';
 import { appointmentsRouter, adminAppointmentsRouter } from './appointments.js';
@@ -345,21 +346,26 @@ app.post('/api/orders', auth, wrap(async (req, res) => {
       await cancelOrder(order.id, 'Online payment could not start.');
       throw e;
     }
-  }
+  } else notifyLater(order.id, 'placed');
   res.status(201).json(out);
 }));
 
 async function cancelOrder(id, note, byAdmin = false) {
   const client = await db.connect();
+  let notifyAfter = false;
   try {
     await client.query('BEGIN');
+    const { rows: [prev] } = await client.query('SELECT status FROM orders WHERE id = $1 FOR UPDATE', [id]);
     const { rows: [o] } = await client.query("UPDATE orders SET status = 'cancelled', updated_at = now() WHERE id = $1 AND status <> 'cancelled' RETURNING id", [id]);
+    // An online payment the customer walked away from was never a placed order: no message for that.
+    if (o && prev?.status !== 'awaiting_payment') notifyAfter = true;
     if (o) {
       await client.query('UPDATE products p SET stock = p.stock + i.qty FROM order_items i WHERE i.order_id = $1 AND i.product_id = p.id', [id]);
       await client.query('INSERT INTO order_events (order_id, status, note, by_admin) VALUES ($1,$2,$3,$4)', [id, 'cancelled', note, byAdmin]);
     }
     await client.query('COMMIT');
   } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
+  if (notifyAfter) notifyLater(id, 'cancelled');
 }
 export { cancelOrder };
 
@@ -377,6 +383,7 @@ app.post('/api/orders/:id/verify-payment', auth, wrap(async (req, res) => {
     await db.query("UPDATE orders SET payment_status = 'paid', payment_ref = $2, status = 'placed', updated_at = now() WHERE id = $1", [id, pid]);
     await db.query("INSERT INTO order_events (order_id, status, note) VALUES ($1, 'placed', 'Paid online.')", [id]);
     await db.query('DELETE FROM cart_items WHERE user_id = $1', [req.user.id]);
+    notifyLater(id, 'placed');
   }
   res.json(await loadOrder(id, req.user.id));
 }));
@@ -406,6 +413,30 @@ app.post('/api/orders/:id/cancel', auth, wrap(async (req, res) => {
 // ---------- appointments and try-on ----------
 app.use('/api/appointments', appointmentsRouter());
 app.use('/api/tryon', tryOnRouter());
+
+// ---------- notifications (in-app list, push registration) ----------
+app.get('/api/notifications', auth, wrap(async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT id, order_id AS "orderId", event, title, body, link, read_at IS NOT NULL AS read, created_at AS "createdAt"
+       FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`, [req.user.id]);
+  res.json({ unread: rows.filter((r) => !r.read).length, items: rows });
+}));
+app.post('/api/notifications/read', auth, wrap(async (req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Boolean) : null;
+  await db.query(`UPDATE notifications SET read_at = now() WHERE user_id = $1 AND read_at IS NULL ${ids ? 'AND id = ANY($2)' : ''}`, ids ? [req.user.id, ids] : [req.user.id]);
+  res.json({ ok: true });
+}));
+app.post('/api/devices', auth, wrap(async (req, res) => {
+  const token = str(req.body?.token, 400), platform = str(req.body?.platform, 20);
+  if (!token) throw new HttpError(400, 'Send { token }.');
+  await db.query(`INSERT INTO device_tokens (token, user_id, platform) VALUES ($1,$2,$3)
+                  ON CONFLICT (token) DO UPDATE SET user_id = $2, platform = $3, updated_at = now()`, [token, req.user.id, platform]);
+  res.json({ ok: true });
+}));
+app.delete('/api/devices', auth, wrap(async (req, res) => {
+  await db.query('DELETE FROM device_tokens WHERE token = $1 AND user_id = $2', [str(req.body?.token, 400), req.user.id]);
+  res.json({ ok: true });
+}));
 
 // ---------- admin ----------
 app.use('/api/admin/appointments', auth, adminAppointmentsRouter());

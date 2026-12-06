@@ -6,6 +6,7 @@ import {
   db, wrap, HttpError, adminOnly, getSetting, setSetting, razorpayReady, paymentMethods, str, toProduct, loadOrder,
   orderNumber, ORDER_STATUSES, publicUser
 } from './lib.js';
+import { getNotifySettings, notifyLater, notifyOrder, sendEmail, sendSms, sendPush, parseServiceAccount, EVENTS, EVENT_LABELS } from './notify.js';
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.resolve('uploads');
 
@@ -62,7 +63,11 @@ export function adminRouter({ cancelOrder }) {
     res.json(rows.map((o) => ({ ...o, number: orderNumber(o.id) })));
   }));
 
-  r.get('/orders/:id', wrap(async (req, res) => res.json(await loadOrder(Number(req.params.id)))));
+  r.get('/orders/:id', wrap(async (req, res) => {
+    const o = await loadOrder(Number(req.params.id));
+    const { rows } = await db.query('SELECT event, title, channels, created_at AS "at" FROM notifications WHERE order_id = $1 ORDER BY created_at DESC', [o.id]);
+    res.json({ ...o, notifications: rows });
+  }));
 
   r.patch('/orders/:id', wrap(async (req, res) => {
     const id = Number(req.params.id);
@@ -95,6 +100,8 @@ export function adminRouter({ cancelOrder }) {
       put('payment_status', b.paymentStatus);
     }
     if (sets.length) await db.query(`UPDATE orders SET ${sets.join(', ')}, updated_at = now() WHERE id = $1`, args);
+    // Cancellation sends its own message from cancelOrder.
+    if (status && status !== 'cancelled' && EVENTS.includes(status) && b.notify !== false) notifyLater(id, status);
     res.json(await loadOrder(id));
   }));
 
@@ -309,6 +316,77 @@ export function adminRouter({ cancelOrder }) {
     if (!clean.find((c) => c.code === def && c.enabled)) throw new HttpError(400, 'The default currency must be in the list and turned on.');
     await setSetting('currencies', { default: def, list: clean });
     res.json(await getSetting('currencies'));
+  }));
+
+  // ---------- settings: customer notifications (email, SMS, push) ----------
+  r.get('/settings/notifications', wrap(async (_req, res) => {
+    const c = await getNotifySettings();
+    let push = { projectId: '', clientEmail: '' };
+    try { const sa = parseServiceAccount(c.push.serviceAccount); if (sa) push = { projectId: sa.project_id, clientEmail: sa.client_email }; } catch {}
+    const { rows: [{ n }] } = await db.query('SELECT count(*)::int AS n FROM device_tokens');
+    res.json({
+      email: { ...c.email, pass: '', hasPass: !!c.email.pass, envFallback: !!process.env.SMTP_URL },
+      sms: {
+        ...c.sms,
+        msg91: { ...c.sms.msg91, authKey: '', hasAuthKey: !!c.sms.msg91.authKey },
+        twilio: { ...c.sms.twilio, authToken: '', hasAuthToken: !!c.sms.twilio.authToken },
+        fast2sms: { apiKey: '', hasApiKey: !!c.sms.fast2sms.apiKey }
+      },
+      push: { enabled: c.push.enabled, hasServiceAccount: !!c.push.serviceAccount, ...push, devices: n },
+      adminAlerts: c.adminAlerts,
+      events: c.events,
+      eventLabels: EVENT_LABELS
+    });
+  }));
+
+  r.put('/settings/notifications', wrap(async (req, res) => {
+    const old = await getNotifySettings();
+    const b = req.body || {};
+    const keep = (v, prev, max = 400) => str(v, max) || prev || '';
+    const next = {
+      email: {
+        enabled: !!b.email?.enabled, host: str(b.email?.host, 200), port: int(b.email?.port, 587) || 587, secure: !!b.email?.secure,
+        user: str(b.email?.user, 200), pass: keep(b.email?.pass, old.email.pass), from: str(b.email?.from, 200)
+      },
+      sms: {
+        enabled: !!b.sms?.enabled, provider: ['msg91', 'twilio', 'fast2sms'].includes(b.sms?.provider) ? b.sms.provider : 'msg91',
+        msg91: { authKey: keep(b.sms?.msg91?.authKey, old.sms.msg91.authKey), templateId: str(b.sms?.msg91?.templateId, 100) },
+        twilio: { accountSid: str(b.sms?.twilio?.accountSid, 100), authToken: keep(b.sms?.twilio?.authToken, old.sms.twilio.authToken), from: str(b.sms?.twilio?.from, 30) },
+        fast2sms: { apiKey: keep(b.sms?.fast2sms?.apiKey, old.sms.fast2sms.apiKey) }
+      },
+      push: { enabled: !!b.push?.enabled, serviceAccount: b.push?.serviceAccount ? String(b.push.serviceAccount).slice(0, 10000) : old.push.serviceAccount },
+      adminAlerts: { email: str(b.adminAlerts?.email, 200), onPlaced: b.adminAlerts?.onPlaced !== false },
+      events: Object.fromEntries(EVENTS.map((e) => [e, { email: !!b.events?.[e]?.email, sms: !!b.events?.[e]?.sms, push: !!b.events?.[e]?.push }]))
+    };
+    if (b.push?.clearServiceAccount) next.push.serviceAccount = '';
+    if (next.push.serviceAccount) { try { parseServiceAccount(next.push.serviceAccount); } catch (e) { throw new HttpError(400, e.message.startsWith('The') ? e.message : 'That is not a valid service account JSON file.'); } }
+    if (next.email.enabled && !next.email.host) throw new HttpError(400, 'Add the SMTP host before turning email on.');
+    if (next.push.enabled && !next.push.serviceAccount) throw new HttpError(400, 'Upload the Firebase service account JSON before turning push on.');
+    await setSetting('notifications', next);
+    res.json({ ok: true });
+  }));
+
+  // Send one test message on a channel, with the saved settings.
+  r.post('/settings/notifications/test', wrap(async (req, res) => {
+    const c = await getNotifySettings();
+    const ch = req.body?.channel, to = str(req.body?.to, 200);
+    try {
+      if (ch === 'email') await sendEmail(c.email, { to: to || req.user.email, subject: 'Test email from Ambara', text: 'Email notifications are working.', html: '<p>Email notifications are working.</p>' });
+      else if (ch === 'sms') await sendSms(c.sms, to, 'Ambara: SMS notifications are working.', { name: 'Test', order: 'AMB-00000', status: 'Test', link: 'https://www.ambarafashion.com' });
+      else if (ch === 'push') {
+        const { rows } = await db.query('SELECT token FROM device_tokens WHERE user_id = $1', [req.user.id]);
+        if (!rows.length) throw new Error('Sign in to the Ambara app with this admin account on a phone first.');
+        await sendPush(c.push, rows.map((x) => x.token), { title: 'Ambara', body: 'Push notifications are working.' });
+      } else throw new Error('Pick email, sms or push.');
+    } catch (e) { throw new HttpError(400, e.message); }
+    res.json({ ok: true });
+  }));
+
+  // Send an order's latest status again (for example after fixing the settings).
+  r.post('/orders/:id/notify', wrap(async (req, res) => {
+    const o = await loadOrder(Number(req.params.id));
+    const ev = EVENTS.includes(req.body?.event) ? req.body.event : o.status;
+    res.json(await notifyOrder(o.id, ev));
   }));
 
   // ---------- CMS pages ----------

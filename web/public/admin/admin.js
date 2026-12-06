@@ -127,6 +127,7 @@ async function orderDetail(id) {
         <div class="panel"><h3>Billing address</h3><div class="addr">${addr(o.billing)}</div></div>
       </div>
       <div class="panel"><h3>Customer</h3><div><a href="#customers/${o.customer.id}">${esc(o.customer.name)}</a><br><span class="muted">${esc(o.customer.email)}</span></div></div>
+      <div class="panel"><h3>Messages to the customer <button class="lnk" type="button" id="resend" style="font:13px var(--fb, sans-serif)">Send latest status again</button></h3>${(o.notifications || []).length ? `<ul class="timeline">${o.notifications.map((n) => `<li><b>${esc(n.title)}</b> <small>${when(n.at)}</small><br>${Object.entries(n.channels || {}).map(([c, r]) => `<small class="${String(r).startsWith('sent') ? '' : 'muted'}">${esc(c)}: ${esc(r)}</small>`).join(' · ') || '<small class="muted">In the app only</small>'}</li>`).join('')}</ul>` : '<p class="note">No messages yet. They are sent when the order is placed and each time its status changes.</p>'}</div>
       <div class="panel"><h3>Timeline</h3><ul class="timeline">${o.events.slice().reverse().map((e) => `<li><b>${ST[e.status] || esc(e.status)}</b> <small>${when(e.at)}</small>${e.note ? `<br>${esc(e.note)}` : ''}</li>`).join('')}</ul></div>
     </div>
     <form class="panel" id="ordForm">
@@ -141,17 +142,23 @@ async function orderDetail(id) {
       <label>Tracking link<input name="trackingUrl" type="url" placeholder="https://" value="${esc(o.trackingUrl || '')}"></label>
       <label>Payment status<select name="paymentStatus">${['pending', 'paid', 'refunded', 'failed'].map((s) => `<option ${s === o.paymentStatus ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
       ${o.paymentRef ? `<p class="note">Razorpay payment: ${esc(o.paymentRef)}</p>` : ''}
+      <label class="chk"><input type="checkbox" name="notifyOn" checked> Tell the customer about a status change (email, SMS, app)</label>
       <button class="btn" type="submit">Save changes</button>
     </form>
   </div>`;
   const save = guard(async (extra = {}) => {
     const f = Object.fromEntries(new FormData($('#ordForm')));
+    f.notify = !!f.notifyOn; delete f.notifyOn;
     if (f.courier && !f.trackingUrl && f.trackingNumber) f.trackingUrl = trackingLink(f.courier, f.trackingNumber);
     await api('/admin/orders/' + id, { method: 'PATCH', body: { ...f, ...extra } });
     toast('Order updated'); orderDetail(id);
   });
   $('#ordForm').onsubmit = (e) => { e.preventDefault(); save(); };
   if ($('#advance')) $('#advance').onclick = () => save({ status: next });
+  $('#resend').onclick = guard(async () => {
+    const r = await api('/admin/orders/' + id + '/notify', { method: 'POST', body: {} });
+    toast(r.error ? r.error : 'Sent: ' + (Object.entries(r).map(([c, v]) => `${c} ${String(v).startsWith('sent') ? '✓' : '✗'}`).join(', ') || 'in the app only')); orderDetail(id);
+  });
 }
 // Best-effort public tracking pages for common couriers.
 function trackingLink(courier, n) {
@@ -485,6 +492,74 @@ views.payments = async () => {
     toast('Payment settings saved'); route();
     return r;
   });
+};
+
+// ---------- notifications ----------
+views.notifications = async () => {
+  const c = await api('/admin/settings/notifications');
+  const e = c.email, s = c.sms, p = c.push;
+  const sec = (has) => (has ? 'Saved. Type a new one to replace it.' : '');
+  const chans = ['email', 'sms', 'push'];
+  main.innerHTML = head('Notifications', 'Customers get a message when they place an order and each time its status changes. Every message also shows in the app and on their account page.') + `
+  <form id="ntf" class="stack" novalidate autocomplete="off">
+  <div class="grid2">
+    <div class="panel"><h3>Email ${e.enabled ? pill('delivered', 'On') : e.envFallback ? pill('placed', 'Server default') : pill('off', 'Off')}</h3>
+      <p class="note">Any SMTP service works: Gmail or Google Workspace (smtp.gmail.com, port 465, an app password), Zoho, Amazon SES, Brevo, SendGrid.</p>
+      <div class="grid2"><label>SMTP host<input name="eHost" value="${esc(e.host)}" placeholder="smtp.gmail.com"></label><label>Port<input name="ePort" type="number" value="${esc(e.port)}"></label></div>
+      <label class="chk"><input type="checkbox" name="eSecure" ${e.secure ? 'checked' : ''}> Use SSL (port 465)</label>
+      <div class="grid2"><label>Username<input name="eUser" value="${esc(e.user)}" autocomplete="off"></label><label>Password<input name="ePass" type="password" placeholder="${sec(e.hasPass)}" autocomplete="new-password"></label></div>
+      <label>Send from<input name="eFrom" value="${esc(e.from)}" placeholder="Ambara &lt;care@ambarafashion.com&gt;"></label>
+      <label class="chk"><input type="checkbox" name="eOn" ${e.enabled ? 'checked' : ''}> Send emails with these settings</label>
+      <div class="tools"><input name="eTest" type="email" placeholder="Send a test to (empty = you)"><button class="btn line" type="button" data-test="email">Send test</button></div>
+    </div>
+    <div class="panel"><h3>SMS ${s.enabled ? pill('delivered', 'On') : pill('off', 'Off')}</h3>
+      <label>Provider<select name="sProv">${[['msg91', 'MSG91 (India, DLT template)'], ['fast2sms', 'Fast2SMS (India)'], ['twilio', 'Twilio (worldwide)']].map(([v, l]) => `<option value="${v}" ${s.provider === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div data-prov="msg91"><p class="note">In India, SMS needs a DLT-registered template. Create a Flow in MSG91 with the variables ##name##, ##order##, ##status## and ##link##, and paste its id.</p>
+        <label>Auth key<input name="mKey" type="password" placeholder="${sec(s.msg91.hasAuthKey)}" autocomplete="new-password"></label><label>Flow (template) id<input name="mTpl" value="${esc(s.msg91.templateId)}"></label></div>
+      <div data-prov="fast2sms"><p class="note">Quick SMS route: no DLT template needed, a little more per message.</p><label>API key<input name="fKey" type="password" placeholder="${sec(s.fast2sms.hasApiKey)}" autocomplete="new-password"></label></div>
+      <div data-prov="twilio"><div class="grid2"><label>Account SID<input name="tSid" value="${esc(s.twilio.accountSid)}"></label><label>Auth token<input name="tTok" type="password" placeholder="${sec(s.twilio.hasAuthToken)}" autocomplete="new-password"></label></div><label>From number<input name="tFrom" value="${esc(s.twilio.from)}" placeholder="+1…"></label></div>
+      <label class="chk"><input type="checkbox" name="sOn" ${s.enabled ? 'checked' : ''}> Send SMS</label>
+      <div class="tools"><input name="sTest" type="tel" placeholder="Test number, e.g. 98xxxxxxxx"><button class="btn line" type="button" data-test="sms">Send test</button></div>
+    </div>
+    <div class="panel"><h3>App push ${p.enabled ? pill('delivered', 'On') : pill('off', 'Off')}</h3>
+      <p class="note">Push to the Ambara app uses Firebase Cloud Messaging (free). In the Firebase console: Project settings → Service accounts → Generate new private key, and upload that JSON file here. ${p.devices} phone(s) registered so far.</p>
+      ${p.hasServiceAccount ? `<p>Project <b>${esc(p.projectId)}</b><br><small class="muted">${esc(p.clientEmail)}</small> <button class="lnk" type="button" id="clearSa">Remove</button></p>` : ''}
+      <label>Service account JSON<input name="pFile" type="file" accept="application/json,.json"></label>
+      <label class="chk"><input type="checkbox" name="pOn" ${p.enabled ? 'checked' : ''}> Send push notifications</label>
+      <div class="tools"><button class="btn line" type="button" data-test="push">Send test to my phone</button></div>
+    </div>
+    <div class="panel"><h3>Alerts for you</h3>
+      <label>Email me new orders at<input name="aEmail" type="email" value="${esc(c.adminAlerts.email)}" placeholder="orders@ambarafashion.com"></label>
+      <label class="chk"><input type="checkbox" name="aOn" ${c.adminAlerts.onPlaced ? 'checked' : ''}> Email me when an order is placed</label>
+    </div>
+  </div>
+  <div class="panel"><h3>What to send, and when</h3>
+    <div class="wrapx"><table class="tbl"><thead><tr><th>When the order is…</th>${chans.map((x) => `<th>${x === 'sms' ? 'SMS' : x === 'push' ? 'App push' : 'Email'}</th>`).join('')}</tr></thead><tbody>
+    ${Object.entries(c.events).map(([ev, v]) => `<tr><td>${esc(c.eventLabels[ev] || ev)}</td>${chans.map((x) => `<td><input type="checkbox" data-ev="${ev}" data-ch="${x}" ${v[x] ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+  </div>
+  <div><button class="btn gold" type="submit">Save notification settings</button></div>
+  </form>`;
+  const f = $('#ntf');
+  const prov = () => $$('[data-prov]', f).forEach((d) => (d.hidden = d.dataset.prov !== f.sProv.value));
+  f.sProv.onchange = prov; prov();
+  let sa = null, clearSa = false;
+  f.pFile.onchange = async () => { const file = f.pFile.files[0]; sa = file ? await file.text() : null; };
+  if ($('#clearSa')) $('#clearSa').onclick = () => { clearSa = true; $('#clearSa').closest('p').innerHTML = '<span class="muted">Will be removed when you save.</span>'; };
+  const body = () => ({
+    email: { enabled: f.eOn.checked, host: f.eHost.value.trim(), port: Number(f.ePort.value) || 587, secure: f.eSecure.checked, user: f.eUser.value.trim(), pass: f.ePass.value, from: f.eFrom.value.trim() },
+    sms: { enabled: f.sOn.checked, provider: f.sProv.value, msg91: { authKey: f.mKey.value.trim(), templateId: f.mTpl.value.trim() }, fast2sms: { apiKey: f.fKey.value.trim() }, twilio: { accountSid: f.tSid.value.trim(), authToken: f.tTok.value.trim(), from: f.tFrom.value.trim() } },
+    push: { enabled: f.pOn.checked, serviceAccount: sa || undefined, clearServiceAccount: clearSa },
+    adminAlerts: { email: f.aEmail.value.trim(), onPlaced: f.aOn.checked },
+    events: $$('[data-ev]', f).reduce((a, i) => { (a[i.dataset.ev] ||= {})[i.dataset.ch] = i.checked; return a; }, {})
+  });
+  f.onsubmit = guard(async (ev) => { ev.preventDefault(); await api('/admin/settings/notifications', { method: 'PUT', body: body() }); toast('Notification settings saved'); route(); });
+  $$('[data-test]', f).forEach((b) => (b.onclick = guard(async () => {
+    const ch = b.dataset.test;
+    await api('/admin/settings/notifications', { method: 'PUT', body: body() });
+    await api('/admin/settings/notifications/test', { method: 'POST', body: { channel: ch, to: ch === 'email' ? f.eTest.value.trim() : ch === 'sms' ? f.sTest.value.trim() : '' } });
+    toast('Test sent. Settings saved too.');
+  })));
 };
 
 // ---------- currencies ----------

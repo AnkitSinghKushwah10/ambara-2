@@ -174,3 +174,26 @@ CREATE TABLE IF NOT EXISTS appointments (
 );
 CREATE INDEX IF NOT EXISTS appointments_user_idx ON appointments(user_id, starts_at);
 CREATE INDEX IF NOT EXISTS appointments_slot_idx ON appointments(kind, store, starts_at) WHERE status <> 'cancelled';
+
+-- ---------- v5: customer notifications (email, SMS, app push) ----------
+CREATE TABLE IF NOT EXISTS notifications (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  order_id   INTEGER REFERENCES orders(id) ON DELETE CASCADE,
+  event      TEXT NOT NULL,
+  title      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  link       TEXT,
+  channels   JSONB NOT NULL DEFAULT '{}',
+  read_at    TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications(user_id, created_at DESC);
+
+-- Phones that registered for push (Firebase Cloud Messaging tokens).
+CREATE TABLE IF NOT EXISTS device_tokens (
+  token      TEXT PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  platform   TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
