@@ -33,6 +33,12 @@ variable "domain" {
   default     = ""
 }
 
+variable "dns_zone" {
+  description = "Create a Route 53 zone for var.domain. Set false to keep DNS at your registrar and pass domain_cert_arn."
+  type        = bool
+  default     = true
+}
+
 variable "domain_cert_arn" {
   description = "Optional ACM certificate ARN, only if you bring your own certificate instead of using var.domain."
   type        = string

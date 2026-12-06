@@ -25,7 +25,7 @@ resource "aws_cloudfront_distribution" "site" {
 
   origin {
     origin_id   = "alb"
-    domain_name = aws_lb.main.dns_name
+    domain_name = local.origin_host
     custom_origin_config {
       http_port              = 80
       https_port             = 443

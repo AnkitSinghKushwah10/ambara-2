@@ -10,7 +10,7 @@ locals {
     "${var.domain_cert_arn != "" ? "https" : "http"}://${aws_lb.main.dns_name}"
   )
   # The web server calls the API through the load balancer directly (inside AWS), not through CloudFront.
-  api_internal_url = "${local.https ? "https" : "http"}://${local.https && var.domain != "" ? var.domain : aws_lb.main.dns_name}"
+  api_internal_url = "${local.https ? "https" : "http"}://${local.origin_host}"
   log              = { for s in ["web", "api", "db"] : s => "/ecs/${var.name}/${s}" }
 }
 

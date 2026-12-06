@@ -2,9 +2,11 @@
 # Terraform creates a Route 53 zone, an ACM certificate validated through DNS, and
 # records for the bare domain and www pointing at the load balancer.
 # After the first apply, copy the `nameservers` output into your registrar's settings.
+# With dns_zone = false the domain's DNS stays at the registrar (for example Namecheap):
+# no Route 53 zone is made, and domain_cert_arn names a certificate validated there.
 
 locals {
-  has_domain = var.domain != ""
+  has_domain = var.domain != "" && var.dns_zone
 }
 
 resource "aws_route53_zone" "site" {

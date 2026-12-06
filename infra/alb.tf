@@ -24,8 +24,10 @@ resource "aws_lb_target_group" "app" {
 }
 
 locals {
-  cert_arn = var.domain != "" ? aws_acm_certificate_validation.site[0].certificate_arn : var.domain_cert_arn
-  https    = var.domain != "" || var.domain_cert_arn != ""
+  cert_arn = local.has_domain ? aws_acm_certificate_validation.site[0].certificate_arn : var.domain_cert_arn
+  https    = local.has_domain || var.domain_cert_arn != ""
+  # The certificate covers the domain, not the load balancer's own name, so HTTPS callers use www.
+  origin_host = local.https && var.domain != "" ? "www.${var.domain}" : aws_lb.main.dns_name
 }
 
 # Plain HTTP serves the shop until you add a domain; with a certificate it redirects to HTTPS.
