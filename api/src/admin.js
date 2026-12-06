@@ -375,8 +375,11 @@ export function adminRouter({ cancelOrder }) {
       if (ch === 'email') await sendEmail(c.email, { to: to || req.user.email, subject: 'Test email from Ambara', text: 'Email notifications are working.', html: '<p>Email notifications are working.</p>' });
       else if (ch === 'sms') await sendSms(c.sms, to, 'Ambara: SMS notifications are working.', { name: 'Test', order: 'AMB-00000', status: 'Test', link: 'https://www.ambarafashion.com' });
       else if (ch === 'push') {
-        const { rows } = await db.query('SELECT token FROM device_tokens WHERE user_id = $1', [req.user.id]);
-        if (!rows.length) throw new Error('Sign in to the Ambara app with this admin account on a phone first.');
+        // Empty = the admin's own phones; or any account's email (for example your own shopping account).
+        const { rows } = to
+          ? await db.query('SELECT d.token FROM device_tokens d JOIN users u ON u.id = d.user_id WHERE lower(u.email) = lower($1)', [to])
+          : await db.query('SELECT token FROM device_tokens WHERE user_id = $1', [req.user.id]);
+        if (!rows.length) throw new Error(to ? `No phone is signed in to the app as ${to} yet.` : 'No phone is signed in to the app with this admin account. Type the email you use in the app in the box next to the button.');
         await sendPush(c.push, rows.map((x) => x.token), { title: 'Ambara', body: 'Push notifications are working.' });
       } else throw new Error('Pick email, sms or push.');
     } catch (e) { throw new HttpError(400, e.message); }

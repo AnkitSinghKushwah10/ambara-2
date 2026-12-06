@@ -526,7 +526,7 @@ views.notifications = async () => {
       ${p.hasServiceAccount ? `<p>Project <b>${esc(p.projectId)}</b><br><small class="muted">${esc(p.clientEmail)}</small> <button class="lnk" type="button" id="clearSa">Remove</button></p>` : ''}
       <label>Service account JSON<input name="pFile" type="file" accept="application/json,.json"></label>
       <label class="chk"><input type="checkbox" name="pOn" ${p.enabled ? 'checked' : ''}> Send push notifications</label>
-      <div class="tools"><button class="btn line" type="button" data-test="push">Send test to my phone</button></div>
+      <div class="tools"><input name="pTest" type="email" placeholder="App account email (empty = you)"><button class="btn line" type="button" data-test="push">Send test to phone</button></div>
     </div>
     <div class="panel"><h3>Alerts for you</h3>
       <label>Email me new orders at<input name="aEmail" type="email" value="${esc(c.adminAlerts.email)}" placeholder="orders@ambarafashion.com"></label>
@@ -557,7 +557,7 @@ views.notifications = async () => {
   $$('[data-test]', f).forEach((b) => (b.onclick = guard(async () => {
     const ch = b.dataset.test;
     await api('/admin/settings/notifications', { method: 'PUT', body: body() });
-    await api('/admin/settings/notifications/test', { method: 'POST', body: { channel: ch, to: ch === 'email' ? f.eTest.value.trim() : ch === 'sms' ? f.sTest.value.trim() : '' } });
+    await api('/admin/settings/notifications/test', { method: 'POST', body: { channel: ch, to: ch === 'email' ? f.eTest.value.trim() : ch === 'sms' ? f.sTest.value.trim() : f.pTest.value.trim() } });
     toast('Test sent. Settings saved too.');
   })));
 };
