@@ -18,13 +18,12 @@ resource "aws_iam_role" "github_deploy" {
       Condition = {
         # Deploy jobs run in the "production" GitHub environment, so the token subject names it.
         # Which branches may use that environment is set in GitHub (Settings > Environments).
-        # Newer repos send "repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:production", older ones
-        # "repo:OWNER/REPO:environment:production"; the pattern accepts both.
+        # GitHub sends the newer subject format with immutable owner and repo IDs
+        # (repo:OWNER@OWNER_ID/REPO@REPO_ID:...). Pinning the IDs means a renamed or
+        # look-alike account can never match.
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        }
-        StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:${split("/", var.github_repo)[0]}*/${split("/", var.github_repo)[1]}*:environment:production"
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_oidc_repo}:environment:production"
         }
       }
     }]

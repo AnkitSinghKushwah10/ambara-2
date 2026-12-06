@@ -15,6 +15,12 @@ variable "github_repo" {
   default     = "AnkitSinghKushwah10/ambara-2"
 }
 
+variable "github_oidc_repo" {
+  description = "Repo as it appears in GitHub's OIDC subject: OWNER@OWNER_ID/REPO@REPO_ID."
+  type        = string
+  default     = "AnkitSinghKushwah10@335514964/ambara-2@1484964113"
+}
+
 variable "domain_cert_arn" {
   description = "Optional ACM certificate ARN for your own domain. When set, the load balancer serves HTTPS and redirects HTTP."
   type        = string
