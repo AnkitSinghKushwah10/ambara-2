@@ -109,7 +109,7 @@ export default async function Home() {
             <a href={`/collections/${catSlug('Kids')}`} data-f="Kids">Kids</a>
             <a href="/collections/bridal" data-f="Bridal">Bridal</a>
             <a href="#jodi">Couples</a>
-            <a href="/Ambara.apk" download>Get the app</a>
+            <a href="/download">Get the app</a>
           </nav>
           <a className="wm" href="#top" aria-label="Ambara home"><b>AMBARA</b><small>अम्बर</small></a>
           <div className="icons">
@@ -143,7 +143,7 @@ export default async function Home() {
               <div className="cta">
                 <a className="btn gold mag" href="/collections/bridal" data-f="Bridal">Bridal couture</a>
                 <a className="btn line mag" href={`/collections/${catSlug('Sarees')}`} data-f="Sarees">Heirloom sarees</a>
-                <a className="btn line mag app-dl" href="/Ambara.apk" download>Get the Android app</a>
+                <a className="btn line mag app-dl" href="/download">Get the Android app</a>
               </div>
             </div>
           </div>
@@ -274,7 +274,7 @@ export default async function Home() {
           <div>
             <a className="wm" href="#top" style={{ alignItems: 'flex-start' }}><b>AMBARA</b><small>अम्बर</small></a>
             <p style={{ maxWidth: 320 }}>{C('footerAbout', "Handwoven heirlooms from India's great weaving towns, made slowly by master artisans.")}</p>
-            <a className="btn gold" href="/Ambara.apk" download style={{ marginTop: 18 }}>Download Android app</a>
+            <a className="btn gold" href="/download" style={{ marginTop: 18 }}>Download Android app</a>
             <p style={{ fontSize: 13, opacity: 0.7, marginTop: 10 }}>Free APK, about 11 MB. Allow installs from your browser when Android asks.</p>
           </div>
           <div><h4>Shop</h4><ul>

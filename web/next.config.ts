@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     return [
       // Old static-site addresses keep working.
       { source: '/index.html', destination: '/', permanent: true },
+      // old "Get the app" links: always hand out the newest build
+      { source: '/Ambara.apk', destination: '/files/ambara.apk', permanent: false },
       { source: '/account.html', destination: '/account', permanent: true },
       { source: '/reset.html', destination: '/reset', permanent: true },
       { source: '/page.html', has: [{ type: 'query', key: 'p', value: '(?<slug>[a-z0-9-]+)' }], destination: '/help/:slug', permanent: true },
@@ -48,10 +50,11 @@ const nextConfig: NextConfig = {
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/app/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       {
-        source: '/Ambara.apk',
+        source: '/files/ambara.apk',
         headers: [
           { key: 'Content-Type', value: 'application/vnd.android.package-archive' },
           { key: 'Content-Disposition', value: 'attachment; filename="Ambara.apk"' },
+          { key: 'Cache-Control', value: 'no-cache' },
         ],
       },
     ];
