@@ -1,5 +1,6 @@
 # Builds the Flutter app for Google Play: a signed .aab (upload this in Play Console)
-# and a signed .apk (to install directly). Run it from the Actions tab.
+# and a signed .apk (to install directly). Runs on every app change pushed to fullstack;
+# the version code is the run number, so each build can be uploaded to Play.
 #
 # Needs these repository secrets (set once with gh secret set):
 #   ANDROID_KEYSTORE_BASE64   base64 of the upload keystore (.jks)
@@ -9,15 +10,20 @@
 name: Build Android
 
 on:
+  push:
+    branches: [fullstack]
+    paths:
+      - "app/**"
+      - ".github/workflows/build-android.yml"
   workflow_dispatch:
     inputs:
       build_number:
-        description: Version code (must go up with every Play upload)
-        required: true
-        default: "1"
+        description: Version code (must go up with every Play upload; empty = run number)
+        required: false
+        default: ""
       build_name:
         description: Version name shown in the store
-        required: true
+        required: false
         default: "1.0.0"
 
 permissions:
@@ -57,8 +63,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          BUILD_NUMBER: ${{ inputs.build_number }}
-          BUILD_NAME: ${{ inputs.build_name }}
+          BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+          BUILD_NAME: ${{ inputs.build_name || '1.0.0' }}
         run: |
           args="--release --build-number=$BUILD_NUMBER --build-name=$BUILD_NAME --dart-define=BASE_URL=https://www.ambarafashion.com"
           flutter build appbundle $args
@@ -66,7 +72,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ambara-android-${{ inputs.build_name }}-${{ inputs.build_number }}
+          name: ambara-android-${{ inputs.build_name || '1.0.0' }}-${{ inputs.build_number || github.run_number }}
           path: |
             app/build/app/outputs/bundle/release/app-release.aab
             app/build/app/outputs/flutter-apk/app-release.apk
