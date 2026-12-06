@@ -70,6 +70,10 @@ resource "aws_service_discovery_service" "db" {
     }
   }
   health_check_custom_config {}
+  # The API reads back this block differently from what was sent; ignore it so plans stay clean.
+  lifecycle {
+    ignore_changes = [health_check_custom_config]
+  }
 }
 
 # ---------- IAM ----------

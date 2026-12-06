@@ -18,9 +18,13 @@ resource "aws_iam_role" "github_deploy" {
       Condition = {
         # Deploy jobs run in the "production" GitHub environment, so the token subject names it.
         # Which branches may use that environment is set in GitHub (Settings > Environments).
+        # Newer repos send "repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:production", older ones
+        # "repo:OWNER/REPO:environment:production"; the pattern accepts both.
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:environment:production"
+        }
+        StringLike = {
+          "token.actions.githubusercontent.com:sub" = "repo:${split("/", var.github_repo)[0]}*/${split("/", var.github_repo)[1]}*:environment:production"
         }
       }
     }]
