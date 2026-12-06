@@ -114,8 +114,9 @@ class _ProductScreenState extends State<ProductScreen> {
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
                 child: Row(children: [
-                  if (!p.isPair) _Action(Icons.threesixty, tr('360° try-on'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOn360Screen(product: p)))),
-                  if (!p.isPair) _Action(Icons.person_pin_outlined, tr('Try-on preview'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOnScreen(p)))),
+                  if (!p.isPair && Scope.of(context).site?.tryOnAI == true) _Action(Icons.auto_awesome, tr('Try it on you'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOnScreen(p)))),
+                  if (!p.isPair && (Scope.of(context).site?.tryOn360 == true || Scope.of(context).site?.tryOnAI != true)) _Action(Icons.threesixty, tr('360° try-on'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOn360Screen(product: p)))),
+                  if (!p.isPair && Scope.of(context).site?.tryOnAI != true) _Action(Icons.person_pin_outlined, tr('Try-on preview'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TryOnScreen(p)))),
                   _Action(Icons.event_available_outlined, tr('See it with a stylist'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookingScreen(product: p)))),
                   _Action(
                     s.plan.values.any((l) => l.contains(p.id)) ? Icons.event_available : Icons.event_note_outlined,

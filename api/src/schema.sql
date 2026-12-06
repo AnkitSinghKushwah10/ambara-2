@@ -197,3 +197,16 @@ CREATE TABLE IF NOT EXISTS device_tokens (
   platform   TEXT,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- v6: AI photo try-on runs, for the daily limits set in the admin. The photos are never stored.
+CREATE TABLE IF NOT EXISTS tryon_runs (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  product_id TEXT,
+  provider   TEXT,
+  ok         BOOLEAN NOT NULL DEFAULT false,
+  error      TEXT,
+  ms         INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS tryon_runs_day ON tryon_runs (created_at);

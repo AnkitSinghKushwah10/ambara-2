@@ -114,7 +114,7 @@ export const CURRENCIES = {
 
 export // Full policy for the website and the Google Play listing (https://www.ambarafashion.com/help/privacy).
 const PRIVACY_OLD = 'We use your details only to deliver your order and, if you join the circle, to send you news. We never sell your data.';
-const PRIVACY = [
+const PRIVACY_PARTS = [
   'Ambara ("we") runs the shop at ambarafashion.com and the Ambara app for Android and iOS. This policy explains what we collect, why, and the choices you have.',
   'What we collect: when you create an account or order, your name, email address, phone number, and shipping and billing addresses; your orders, bag and wishlist; and, if you join the circle, your email for news. Payments are handled by our payment partner; we never see or store your full card details. The app and site also keep basic technical logs (such as IP address and device type) to keep the service secure.',
   'Why we use it: to take and deliver your orders, to reply to your messages, to keep your account secure, and, only if you agree, to send you news. We never sell your data and we do not use it for third-party advertising.',
@@ -124,6 +124,13 @@ const PRIVACY = [
   'Security: all data travels over HTTPS and is stored in secured systems with restricted access.',
   'Children: the shop is meant for adults; we do not knowingly collect data from children under 13.',
   'Contact: for any privacy question or request, write to us through the contact details on this site. We will update this page if anything changes.'
+];
+// v1 of the full policy, before AI try-on.
+const PRIVACY_V1 = PRIVACY_PARTS.join('\n\n');
+const PRIVACY = [
+  ...PRIVACY_PARTS.slice(0, -1),
+  'Photo try-on: if you use AI try-on in the app, the photo you choose is sent securely to our AI partner (such as Google or FASHN) only to make your try-on picture. We do not store your photo or the picture on our servers, and we do not use them for anything else.',
+  PRIVACY_PARTS.at(-1)
 ].join('\n\n');
 
 const PAGES = [
@@ -156,7 +163,7 @@ export async function seed(db, { adminEmail, adminPassword, demo, hashPassword }
     await db.query('INSERT INTO pages (slug, title, body, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [pg.slug, pg.title, pg.body, pg.sort]);
   }
   // Replace the old one-line privacy note with the full policy, unless it was edited in admin.
-  await db.query(`UPDATE pages SET title = 'Privacy policy', body = $1 WHERE slug = 'privacy' AND body = $2`, [PRIVACY, PRIVACY_OLD]);
+  await db.query(`UPDATE pages SET title = 'Privacy policy', body = $1 WHERE slug = 'privacy' AND body IN ($2, $3)`, [PRIVACY, PRIVACY_OLD, PRIVACY_V1]);
   // Older orders: copy the flat address columns into the JSON shape and give them a first timeline event.
   await db.query(`UPDATE orders SET shipping = jsonb_build_object('name', ship_name, 'phone', ship_phone, 'line1', ship_address, 'city', ship_city, 'pin', ship_pin, 'country', 'India')
                    WHERE shipping IS NULL AND ship_name IS NOT NULL`);

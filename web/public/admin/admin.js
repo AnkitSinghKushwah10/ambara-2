@@ -562,6 +562,78 @@ views.notifications = async () => {
   })));
 };
 
+// ---------- AI photo try-on ----------
+views.tryon = async () => {
+  const [c, products] = await Promise.all([api('/admin/settings/tryon'), api('/products')]);
+  const sec = (has) => (has ? 'Saved. Type a new one to replace it.' : 'Paste the API key');
+  main.innerHTML = head('AI try-on', 'Customers upload a photo in the app and get a picture of themselves wearing the piece, made by AI. Each picture is a paid call to the service you choose here.') + `
+  <form id="tof" class="stack" novalidate autocomplete="off">
+  <div class="grid2">
+    <div class="panel"><h3>Service ${c.ready ? pill('delivered', 'On') : pill('off', 'Off')}</h3>
+      <label>Which AI makes the picture<select name="prov">${[['off', 'Off (app shows the simple photo overlay)'], ['gemini', 'Google Gemini image'], ['fashn', 'FASHN try-on (via fal.ai)']].map(([v, l]) => `<option value="${v}" ${c.provider === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div data-prov="gemini"><p class="note">Create a key at aistudio.google.com → Get API key, on a Google Cloud project with billing turned on (paid keys are not used to train Google's models). Handles a full lehenga, choli and dupatta well.</p>
+        <label>Google AI Studio API key<input name="gKey" type="password" placeholder="${sec(c.gemini.hasApiKey)}" autocomplete="new-password"></label>
+        <label>Model<input name="gModel" value="${esc(c.gemini.model)}"></label></div>
+      <div data-prov="fashn"><p class="note">Create a key at fal.ai → Dashboard → Keys, and add credit. A model made only for try-on; keeps the garment's detail sharp.</p>
+        <label>fal.ai API key<input name="fKey" type="password" placeholder="${sec(c.fashn.hasApiKey)}" autocomplete="new-password"></label>
+        <label>Quality<select name="fMode">${['performance', 'balanced', 'quality'].map((m) => `<option ${c.fashn.mode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label></div>
+    </div>
+    <div class="panel"><h3>Limits</h3>
+      <p class="note">Limits keep the bill under control. Admins have no per-person limit, so you can test.</p>
+      <div class="grid2"><label>Pictures per customer per day<input name="perCust" type="number" min="0" max="100" value="${c.perCustomerDaily}"></label>
+      <label>Pictures for everyone per day<input name="total" type="number" min="0" max="10000" value="${c.totalDaily}"></label></div>
+      <p>Last 24 hours: <b>${c.today.ok}</b> made, <b>${c.today.failed}</b> failed.${c.today.lastError ? `<br><small class="muted">Last error: ${esc(c.today.lastError)}</small>` : ''}</p>
+    </div>
+  </div>
+  <div><button class="btn gold" type="submit">Save AI try-on settings</button></div>
+  </form>
+  <div class="panel"><h3>Try it yourself</h3>
+    <p class="note">Saves the settings above, then makes one picture from your photo. Use a clear, full-length photo, standing straight, in good light.</p>
+    <div class="grid2"><label>Your photo<input id="toPhoto" type="file" accept="image/*"></label>
+    <label>Piece<select id="toPiece">${products.filter((p) => p.kind !== 'pair').map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label></div>
+    <div class="tools"><button class="btn line" type="button" id="toRun">Make the picture</button><span id="toStatus" class="muted"></span></div>
+    <div id="toOut" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+  </div>`;
+  const f = $('#tof');
+  const prov = () => $$('[data-prov]', f).forEach((d) => (d.hidden = d.dataset.prov !== f.prov.value));
+  f.prov.onchange = prov; prov();
+  const body = () => ({
+    provider: f.prov.value,
+    gemini: { apiKey: f.gKey.value.trim(), model: f.gModel.value.trim() },
+    fashn: { apiKey: f.fKey.value.trim(), mode: f.fMode.value },
+    perCustomerDaily: Number(f.perCust.value), totalDaily: Number(f.total.value)
+  });
+  const save = () => api('/admin/settings/tryon', { method: 'PUT', body: body() });
+  f.onsubmit = guard(async (ev) => { ev.preventDefault(); await save(); toast('AI try-on settings saved'); route(); });
+  // Shrink the photo in the browser first, as the app does, so uploads stay small.
+  const shrink = (file) => new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      ok(cv.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => no(new Error('That file is not a photo.'));
+    img.src = URL.createObjectURL(file);
+  });
+  $('#toRun').onclick = guard(async () => {
+    const file = $('#toPhoto').files[0];
+    if (!file) throw new Error('Choose your photo first.');
+    await save();
+    const st = $('#toStatus'), out = $('#toOut');
+    const photo = await shrink(file);
+    st.textContent = 'Making the picture… this takes 10 to 40 seconds.';
+    const t0 = Date.now();
+    try {
+      const r = await api('/tryon/photo', { method: 'POST', body: { image: photo.split(',')[1], productId: $('#toPiece').value } });
+      const src = r.url || `data:${r.mime || 'image/png'};base64,${r.image}`;
+      out.innerHTML = `<figure><img src="${photo}" alt="Your photo" style="height:420px;border-radius:4px"><figcaption class="muted">Before</figcaption></figure><figure><img src="${esc(src)}" alt="AI try-on" style="height:420px;border-radius:4px"><figcaption class="muted">After, ${Math.round((Date.now() - t0) / 1000)} s</figcaption></figure>`;
+    } finally { st.textContent = ''; }
+  });
+};
+
 // ---------- currencies ----------
 views.currencies = async () => {
   const { currencies: c } = await api('/admin/settings');

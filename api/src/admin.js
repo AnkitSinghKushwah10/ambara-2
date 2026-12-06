@@ -6,6 +6,7 @@ import {
   db, wrap, HttpError, adminOnly, getSetting, setSetting, razorpayReady, paymentMethods, str, toProduct, loadOrder,
   orderNumber, ORDER_STATUSES, publicUser
 } from './lib.js';
+import { getTryOnSettings, aiTryOnReady } from './tryon.js';
 import { getNotifySettings, notifyLater, notifyOrder, sendEmail, sendSms, sendPush, parseServiceAccount, EVENTS, EVENT_LABELS } from './notify.js';
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.resolve('uploads');
@@ -387,6 +388,37 @@ export function adminRouter({ cancelOrder }) {
     const o = await loadOrder(Number(req.params.id));
     const ev = EVENTS.includes(req.body?.event) ? req.body.event : o.status;
     res.json(await notifyOrder(o.id, ev));
+  }));
+
+  // ---------- settings: AI photo try-on ----------
+  r.get('/settings/tryon', wrap(async (_req, res) => {
+    const c = await getTryOnSettings();
+    const { rows: [use] } = await db.query(
+      `SELECT count(*) FILTER (WHERE ok)::int AS ok, count(*) FILTER (WHERE NOT ok)::int AS failed,
+              (SELECT error FROM tryon_runs WHERE NOT ok ORDER BY id DESC LIMIT 1) AS "lastError"
+         FROM tryon_runs WHERE created_at > now() - interval '1 day'`);
+    res.json({
+      provider: c.provider,
+      gemini: { model: c.gemini.model, hasApiKey: !!c.gemini.apiKey },
+      fashn: { mode: c.fashn.mode, hasApiKey: !!c.fashn.apiKey },
+      perCustomerDaily: c.perCustomerDaily, totalDaily: c.totalDaily,
+      ready: aiTryOnReady(c), today: use
+    });
+  }));
+  r.put('/settings/tryon', wrap(async (req, res) => {
+    const old = await getTryOnSettings();
+    const b = req.body || {};
+    const keep = (v, prev) => str(v, 400) || prev || '';
+    const next = {
+      provider: ['off', 'gemini', 'fashn'].includes(b.provider) ? b.provider : 'off',
+      gemini: { apiKey: b.gemini?.clearKey ? '' : keep(b.gemini?.apiKey, old.gemini.apiKey), model: str(b.gemini?.model, 80) || old.gemini.model },
+      fashn: { apiKey: b.fashn?.clearKey ? '' : keep(b.fashn?.apiKey, old.fashn.apiKey), mode: ['performance', 'balanced', 'quality'].includes(b.fashn?.mode) ? b.fashn.mode : 'balanced' },
+      perCustomerDaily: Math.max(0, Math.min(100, int(b.perCustomerDaily, 5))),
+      totalDaily: Math.max(0, Math.min(10000, int(b.totalDaily, 200)))
+    };
+    if (next.provider !== 'off' && !aiTryOnReady(next)) throw new HttpError(400, 'Paste the API key for that service before switching it on.');
+    await setSetting('tryon', next);
+    res.json({ ok: true });
   }));
 
   // ---------- CMS pages ----------

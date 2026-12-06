@@ -79,6 +79,9 @@ class Site {
 
   /// True when the server has a real 360° try-on service switched on.
   final bool tryOn360;
+
+  /// True when the shop has an AI photo try-on service switched on (admin → AI try-on).
+  final bool tryOnAI;
   Site.fromJson(Map<String, dynamic> j)
       : content = Map<String, dynamic>.from(j['content'] ?? {}),
         categories = [for (final c in j['categories'] ?? []) Category.fromJson(c)],
@@ -87,7 +90,8 @@ class Site {
         defaultCurrency = j['currencies']?['default'] ?? 'INR',
         payMethods = List<String>.from(j['payments']?['methods'] ?? ['cod']),
         razorpayKeyId = j['payments']?['razorpayKeyId'],
-        tryOn360 = j['features']?['tryOn360'] == true;
+        tryOn360 = j['features']?['tryOn360'] == true,
+        tryOnAI = j['features']?['tryOnAI'] == true;
   /// CMS text, in the app's language when the text still matches a known translation.
   String text(String k, [String fallback = '']) => tr((content[k] ?? fallback).toString().replaceAll(RegExp(r'<[^>]+>'), ''));
 }
@@ -131,14 +135,14 @@ class Api {
   String? token;
   final _c = http.Client();
 
-  Future<dynamic> call(String path, {String method = 'GET', Object? body}) async {
+  Future<dynamic> call(String path, {String method = 'GET', Object? body, Duration timeout = const Duration(seconds: 20)}) async {
     final uri = Uri.parse('${Config.baseUrl}/api$path');
     final h = {'Accept': 'application/json', if (body != null) 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
     http.Response r;
     try {
       final req = http.Request(method, uri)..headers.addAll(h);
       if (body != null) req.body = jsonEncode(body);
-      r = await http.Response.fromStream(await _c.send(req).timeout(const Duration(seconds: 20)));
+      r = await http.Response.fromStream(await _c.send(req).timeout(timeout));
     } catch (_) {
       throw ApiError('We could not reach the atelier. Check your connection and try again.');
     }

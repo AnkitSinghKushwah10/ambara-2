@@ -7,7 +7,7 @@ import { notifyLater } from './notify.js';
 import { seed } from './seed.js';
 import { adminRouter, UPLOAD_DIR } from './admin.js';
 import { appointmentsRouter, adminAppointmentsRouter } from './appointments.js';
-import { tryOnRouter, tryOnReady } from './tryon.js';
+import { tryOnRouter, tryOnReady, getTryOnSettings, aiTryOnReady } from './tryon.js';
 import {
   db, wrap, HttpError, auth, hashPassword, checkPassword, sign, publicUser, getSetting, razorpayReady, paymentMethods,
   EMAIL, str, cleanAddress, toProduct, loadOrder, orderNumber, JWT_SECRET
@@ -47,10 +47,11 @@ app.get('/api/health', wrap(async (_req, res) => {
 
 // ---------- public: site content, catalogue, CMS pages ----------
 app.get('/api/site', wrap(async (_req, res) => {
-  const [content, currencies, payments, { rows: categories }, { rows: pages }] = await Promise.all([
+  const [content, currencies, payments, { rows: categories }, { rows: pages }, tryon] = await Promise.all([
     getSetting('content'), getSetting('currencies'), getSetting('payments'),
     db.query('SELECT name, slug, in_nav AS "inNav" FROM categories WHERE active ORDER BY sort, name'),
-    db.query('SELECT slug, title FROM pages WHERE published ORDER BY sort, title')
+    db.query('SELECT slug, title FROM pages WHERE published ORDER BY sort, title'),
+    getTryOnSettings()
   ]);
   res.json({
     content: content || {},
@@ -64,7 +65,7 @@ app.get('/api/site', wrap(async (_req, res) => {
       methods: paymentMethods(payments),
       razorpayKeyId: razorpayReady(payments) ? payments.razorpay.keyId : null
     },
-    features: { tryOn360: tryOnReady() }
+    features: { tryOn360: tryOnReady(), tryOnAI: aiTryOnReady(tryon) }
   });
 }));
 
